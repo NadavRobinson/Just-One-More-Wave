@@ -2,18 +2,20 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
-  tags: []
+  serializedVersion: 3
+  tags:
+  - Wall
+  - Enemy
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Enemy
   - Water
   - UI
-  - 
-  - 
-  - 
+  - Defender
+  - Wall
+  - EnemyAttackRange
   - 
   - 
   - 
@@ -41,3 +43,21 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Mountains
+    uniqueID: 2475292649
+    locked: 0
+  - name: Ground
+    uniqueID: 1299826435
+    locked: 0
+  - name: Wall
+    uniqueID: 1826075227
+    locked: 0
+  - name: Enemy
+    uniqueID: 2005255655
+    locked: 0
+  - name: Defender
+    uniqueID: 2081301517
+    locked: 0
+  m_RenderingLayers:
+  - Default
+  - Defender

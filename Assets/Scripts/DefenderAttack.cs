@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class DefenderAttack : MonoBehaviour
+{
+    [Header("Attack Settings")]
+    [SerializeField] private int damage = 1;
+    [SerializeField] private float attackDelay = 1f;
+
+    // Stores all enemies currently inside the defender attack range.
+    private readonly List<EnemyHealth> enemiesInRange = new List<EnemyHealth>();
+
+    private float attackTimer;
+
+    private void Update()
+    {
+        // Remove destroyed enemies or missing references from the list.
+        RemoveInvalidEnemies();
+
+        // Stop if there are no enemies inside the attack range.
+        if (enemiesInRange.Count == 0)
+        {
+            return;
+        }
+
+        // Count down the attack cooldown.
+        attackTimer -= Time.deltaTime;
+
+        // Attack only when the cooldown reaches zero.
+        if (attackTimer <= 0f)
+        {
+            AttackFirstEnemyInRange();
+
+            // Reset the attack cooldown.
+            attackTimer = attackDelay;
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        TryAddEnemy(collision);
+    }
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        TryAddEnemy(collision);
+    }
+
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        // Ignore anything that is not tagged as Enemy.
+        if (!collision.CompareTag("Enemy"))
+        {
+            return;
+        }
+
+        // Get the EnemyHealth component from the enemy or its parent.
+        EnemyHealth enemyHealth = collision.GetComponentInParent<EnemyHealth>();
+
+        // Remove the enemy from the list when it leaves the range.
+        if (enemyHealth != null && enemiesInRange.Contains(enemyHealth))
+        {
+            enemiesInRange.Remove(enemyHealth);
+
+            Debug.Log("Enemy removed from defender range: " + enemyHealth.name);
+        }
+    }
+
+    private void AttackFirstEnemyInRange()
+    {
+        // Get the first enemy currently inside the range.
+        EnemyHealth target = enemiesInRange[0];
+
+        // Safety check in case the enemy was destroyed.
+        if (target == null)
+        {
+            return;
+        }
+
+        // Damage the selected enemy.
+        target.TakeDamage(damage);
+
+        Debug.Log("Defender attacked enemy: " + target.name);
+    }
+
+    private void RemoveInvalidEnemies()
+    {
+        // Remove enemies that were destroyed from the list.
+        enemiesInRange.RemoveAll(enemy => enemy == null);
+    }
+
+    private void TryAddEnemy(Collider2D collision)
+    {
+        // Try to find EnemyHealth on the collider object or its parent.
+        EnemyHealth enemyHealth = collision.GetComponentInParent<EnemyHealth>();
+
+        // Stop if this collider does not belong to an enemy.
+        if (enemyHealth == null)
+        {
+            return;
+        }
+
+        // Avoid adding the same enemy more than once.
+        if (!enemiesInRange.Contains(enemyHealth))
+        {
+            enemiesInRange.Add(enemyHealth);
+
+           // Debug.Log("Enemy added to defender range: " + enemyHealth.name);
+        }
+    }
+}
