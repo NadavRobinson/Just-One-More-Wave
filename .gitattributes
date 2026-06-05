@@ -58,77 +58,61 @@
 *.tsv            text
 
 ###############################################################################
-# Git LFS: Large binary types (recommend committing at least one placeholder)
+# Binary assets
+# Keep them as regular Git files so collaborators can clone the project without
+# requiring Git LFS.
 ###############################################################################
-
-# Textures / Images
-*.png  filter=lfs diff=lfs merge=lfs -text
-*.jpg  filter=lfs diff=lfs merge=lfs -text
-*.jpeg filter=lfs diff=lfs merge=lfs -text
-*.tga  filter=lfs diff=lfs merge=lfs -text
-*.psd  filter=lfs diff=lfs merge=lfs -text
-*.tif  filter=lfs diff=lfs merge=lfs -text
-*.tiff filter=lfs diff=lfs merge=lfs -text
-*.exr  filter=lfs diff=lfs merge=lfs -text
-*.hdr  filter=lfs diff=lfs merge=lfs -text
-*.dds  filter=lfs diff=lfs merge=lfs -text
-*.ktx  filter=lfs diff=lfs merge=lfs -text
-*.ktx2 filter=lfs diff=lfs merge=lfs -text
-*.basis filter=lfs diff=lfs merge=lfs -text
-*.heic filter=lfs diff=lfs merge=lfs -text
-*.webp filter=lfs diff=lfs merge=lfs -text
-
-# Audio
-*.wav  filter=lfs diff=lfs merge=lfs -text
-*.aiff filter=lfs diff=lfs merge=lfs -text
-*.aif  filter=lfs diff=lfs merge=lfs -text
-*.mp3  filter=lfs diff=lfs merge=lfs -text
-*.ogg  filter=lfs diff=lfs merge=lfs -text
-*.flac filter=lfs diff=lfs merge=lfs -text
-
-# 3D Models / Geometry
-*.fbx  filter=lfs diff=lfs merge=lfs -text
-*.obj  filter=lfs diff=lfs merge=lfs -text
-*.blend filter=lfs diff=lfs merge=lfs -text
-*.dae  filter=lfs diff=lfs merge=lfs -text
-*.3ds  filter=lfs diff=lfs merge=lfs -text
-*.ply  filter=lfs diff=lfs merge=lfs -text
-*.stl  filter=lfs diff=lfs merge=lfs -text
-*.gltf filter=lfs diff=lfs merge=lfs -text
-*.glb  filter=lfs diff=lfs merge=lfs -text
-
-# Video
-*.mp4  filter=lfs diff=lfs merge=lfs -text
-*.mov  filter=lfs diff=lfs merge=lfs -text
-*.avi  filter=lfs diff=lfs merge=lfs -text
-*.webm filter=lfs diff=lfs merge=lfs -text
-
-# Fonts
-*.ttf  filter=lfs diff=lfs merge=lfs -text
-*.otf  filter=lfs diff=lfs merge=lfs -text
-*.woff filter=lfs diff=lfs merge=lfs -text
-*.woff2 filter=lfs diff=lfs merge=lfs -text
-
-# Native plugins / Libraries (if you must commit them)
-*.dll   filter=lfs diff=lfs merge=lfs -text
-*.so    filter=lfs diff=lfs merge=lfs -text
-*.dylib filter=lfs diff=lfs merge=lfs -text
-*.a     filter=lfs diff=lfs merge=lfs -text
-
-# Archives / Packages / Large binary blobs
-*.unitypackage filter=lfs diff=lfs merge=lfs -text
-*.zip  filter=lfs diff=lfs merge=lfs -text
-*.7z   filter=lfs diff=lfs merge=lfs -text
-*.rar  filter=lfs diff=lfs merge=lfs -text
-*.tar  filter=lfs diff=lfs merge=lfs -text
-*.gz   filter=lfs diff=lfs merge=lfs -text
-
-# AssetBundles / Addressables (discourage committing; if you do, store via LFS)
-*.bundle    filter=lfs diff=lfs merge=lfs -text
-*.unity3d   filter=lfs diff=lfs merge=lfs -text
-*.addressable  filter=lfs diff=lfs merge=lfs -text
-*.content    filter=lfs diff=lfs merge=lfs -text
-
-# ML / data weights (optional)
-*.onnx filter=lfs diff=lfs merge=lfs -text
-*.bytes filter=lfs diff=lfs merge=lfs -text
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.tga  binary
+*.psd  binary
+*.tif  binary
+*.tiff binary
+*.exr  binary
+*.hdr  binary
+*.dds  binary
+*.ktx  binary
+*.ktx2 binary
+*.basis binary
+*.heic binary
+*.webp binary
+*.wav  binary
+*.aiff binary
+*.aif  binary
+*.mp3  binary
+*.ogg  binary
+*.flac binary
+*.fbx  binary
+*.obj  binary
+*.blend binary
+*.dae  binary
+*.3ds  binary
+*.ply  binary
+*.stl  binary
+*.gltf binary
+*.glb  binary
+*.mp4  binary
+*.mov  binary
+*.avi  binary
+*.webm binary
+*.ttf  binary
+*.otf  binary
+*.woff binary
+*.woff2 binary
+*.dll  binary
+*.so   binary
+*.dylib binary
+*.a    binary
+*.unitypackage binary
+*.zip  binary
+*.7z   binary
+*.rar  binary
+*.tar  binary
+*.gz   binary
+*.bundle binary
+*.unity3d binary
+*.addressable binary
+*.content binary
+*.onnx binary
+*.bytes binary
