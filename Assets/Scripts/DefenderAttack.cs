@@ -107,4 +107,13 @@ public class DefenderAttack : MonoBehaviour
            // Debug.Log("Enemy added to defender range: " + enemyHealth.name);
         }
     }
+
+    public void IncreaseDamage(float amount)
+    {
+        int damageIncrease = Mathf.RoundToInt(amount);
+
+        damage += damageIncrease;
+
+        Debug.Log("Defender damage increased by " + damageIncrease + ". New damage: " + damage);
+    }
 }

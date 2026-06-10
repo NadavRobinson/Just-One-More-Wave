@@ -1,0 +1,31 @@
+using UnityEngine;
+
+public enum UpgradeRarity
+{
+    Common,
+    Rare,
+    Epic,
+    Legendary
+}
+
+public enum UpgradeType
+{
+    DefenderDamage,
+    DefenderRange,
+    CastleMaxHealth,
+    CastleHeal
+}
+
+[CreateAssetMenu(fileName = "NewUpgradeData", menuName = "Upgrades/Upgrade Data")]
+public class UpgradeData : ScriptableObject
+{
+    [Header("Upgrade Info")]
+    public string upgradeName;
+    public string description;
+    public Sprite icon;
+
+    [Header("Upgrade Settings")]
+    public UpgradeRarity rarity;
+    public UpgradeType upgradeType;
+    public float amount;
+}

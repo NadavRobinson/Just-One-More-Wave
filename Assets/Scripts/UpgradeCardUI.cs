@@ -1,0 +1,65 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+[RequireComponent(typeof(Button))]
+public class UpgradeCardUI : MonoBehaviour
+{
+    [Header("Text References")]
+    [SerializeField] private TextMeshProUGUI titleText;
+    [SerializeField] private TextMeshProUGUI descriptionText;
+    [SerializeField] private TextMeshProUGUI rarityText;
+
+    private UpgradeData currentUpgrade;
+    private UpgradeManager upgradeManager;
+    private Button button;
+
+    private void Awake()
+    {
+        // Get the Button on this card.
+        button = GetComponent<Button>();
+
+        // Register the click event through code.
+        button.onClick.AddListener(OnCardClicked);
+    }
+
+    // Purpose: Gives this card access to the manager that controls upgrade selection.
+    public void SetManager(UpgradeManager manager)
+    {
+        upgradeManager = manager;
+    }
+
+    // Purpose: Displays one upgrade on this card.
+    public void SetUpgrade(UpgradeData upgradeData)
+    {
+        currentUpgrade = upgradeData;
+
+        if (currentUpgrade == null)
+        {
+            Debug.LogWarning("UpgradeCardUI received null upgrade data.");
+            return;
+        }
+
+        titleText.text = currentUpgrade.upgradeName;
+        descriptionText.text = currentUpgrade.description;
+        rarityText.text = currentUpgrade.rarity.ToString();
+    }
+
+    // Purpose: Called when the player clicks this card.
+    private void OnCardClicked()
+    {
+        if (currentUpgrade == null)
+        {
+            Debug.LogWarning("Clicked card has no upgrade assigned.");
+            return;
+        }
+
+        if (upgradeManager == null)
+        {
+            Debug.LogWarning("UpgradeCardUI has no UpgradeManager assigned.");
+            return;
+        }
+
+        upgradeManager.OnUpgradeSelected(currentUpgrade);
+    }
+}

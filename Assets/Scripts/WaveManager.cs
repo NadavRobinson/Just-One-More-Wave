@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -15,10 +16,14 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private float timeBetweenWaves = 3f;
     [SerializeField] private int enemyIncreasePerWave = 2;
 
+    [Header("Upgrade setting")]
+    [SerializeField] private UpgradeManager upgradeManager;
+
     private int enemiesAlive;
     private int enemiesSpawned;
     private int waveNumber = 1;
     private int enemyRnd;
+    private int availableEnemyTypes = 1;
 
     private bool finishedSpawning;
     private bool isChangingWave;
@@ -45,11 +50,15 @@ public class WaveManager : MonoBehaviour
             Debug.LogWarning("WaveManager is missing EnemySpawner or EnemyPrefab.");
             yield break;
         }
-        enemyRnd = Random.Range(0, enemyPrefab.Length);
         // Spawn enemies one by one.
         for (int i = 0; i < enemyCount; i++)
         {
             // Spawn one enemy through the EnemySpawner.
+            if (waveNumber == 1) availableEnemyTypes = 1;
+            else if (waveNumber >= 2) availableEnemyTypes = 2;
+            if (availableEnemyTypes > enemyPrefab.Length) availableEnemyTypes = enemyPrefab.Length;
+            enemyRnd = Random.Range(0, availableEnemyTypes);
+
             GameObject spawnedEnemy = enemySpawner.SpawnEnemy(enemyPrefab[enemyRnd]);
 
             // Count only successful spawns.
@@ -108,11 +117,12 @@ public class WaveManager : MonoBehaviour
         isChangingWave = true;
 
         Debug.Log("Wave " + waveNumber + " completed! Next wave starts in " + timeBetweenWaves + " seconds.");
+        upgradeManager.ShowUpgradeChoices();
 
-        StartCoroutine(StartNextWaveAfterDelay());
+        //StartCoroutine(StartNextWaveAfterDelay());
     }
 
-    private IEnumerator StartNextWaveAfterDelay()
+    public IEnumerator StartNextWaveAfterDelay()
     {
         // Wait before starting the next wave.
         yield return new WaitForSeconds(timeBetweenWaves);
