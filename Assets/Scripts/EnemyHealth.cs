@@ -15,6 +15,11 @@ public class EnemyHealth : MonoBehaviour
 
     private void Awake()
     {
+        if (GameCheatSettings.HasEnemyMaxHealthOverride)
+        {
+            maxHealth = Mathf.Max(1, GameCheatSettings.EnemyMaxHealthOverride);
+        }
+
         // Set the enemy health when it is created.
         currentHealth = maxHealth;
         Debug.Log("max health increased. New max health: " + maxHealth);
@@ -85,8 +90,18 @@ public class EnemyHealth : MonoBehaviour
     }
     public void SetMaxHealth(int newMaxHealth)
     {
-        maxHealth += newMaxHealth;
-        currentHealth = maxHealth;
+        maxHealth = Mathf.Max(1, newMaxHealth);
+        currentHealth = Mathf.Min(currentHealth, maxHealth);
         UpdateHealthBar();
     }
+
+    public void SetCurrentHealth(int newCurrentHealth)
+    {
+        currentHealth = Mathf.Clamp(newCurrentHealth, 0, maxHealth);
+        UpdateHealthBar();
+    }
+
+    public int MaxHealth => maxHealth;
+
+    public int CurrentHealth => currentHealth;
 }

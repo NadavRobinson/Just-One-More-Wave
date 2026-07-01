@@ -7,10 +7,22 @@ public class DefenderAttack : MonoBehaviour
     [SerializeField] private int damage = 1;
     [SerializeField] private float attackDelay = 1f;
 
+    [Header("Range Settings")]
+    [SerializeField] private CircleCollider2D attackRangeCollider;
+
     // Stores all enemies currently inside the defender attack range.
     private readonly List<EnemyHealth> enemiesInRange = new List<EnemyHealth>();
 
     private float attackTimer;
+
+    private void Awake()
+    {
+        // If no collider was assigned manually, try to use the CircleCollider2D on this object.
+        if (attackRangeCollider == null)
+        {
+            attackRangeCollider = GetComponent<CircleCollider2D>();
+        }
+    }
 
     private void Update()
     {
@@ -40,6 +52,7 @@ public class DefenderAttack : MonoBehaviour
     {
         TryAddEnemy(collision);
     }
+
     private void OnTriggerStay2D(Collider2D collision)
     {
         TryAddEnemy(collision);
@@ -104,16 +117,60 @@ public class DefenderAttack : MonoBehaviour
         {
             enemiesInRange.Add(enemyHealth);
 
-           // Debug.Log("Enemy added to defender range: " + enemyHealth.name);
+            // Debug.Log("Enemy added to defender range: " + enemyHealth.name);
         }
     }
 
     public void IncreaseDamage(float amount)
     {
+        // Convert upgrade amount to a whole number because damage is currently an int.
         int damageIncrease = Mathf.RoundToInt(amount);
 
+        // Increase defender damage.
         damage += damageIncrease;
 
         Debug.Log("Defender damage increased by " + damageIncrease + ". New damage: " + damage);
+    }
+
+    public void IncreaseRange(float amount)
+    {
+        // Stop safely if the attack range collider is missing.
+        if (attackRangeCollider == null)
+        {
+            Debug.LogWarning("DefenderAttack is missing AttackRangeCollider reference.");
+            return;
+        }
+
+        // Increase attack range by increasing the trigger radius.
+        attackRangeCollider.radius += amount;
+
+        Debug.Log("Defender range increased by " + amount + ". New range: " + attackRangeCollider.radius);
+    }
+
+    public int Damage
+    {
+        get => damage;
+        set => damage = Mathf.Max(1, value);
+    }
+
+    public float AttackDelay
+    {
+        get => attackDelay;
+        set => attackDelay = Mathf.Max(0.05f, value);
+    }
+
+    public float AttackRange
+    {
+        get => attackRangeCollider != null ? attackRangeCollider.radius : 0f;
+        set
+        {
+            if (attackRangeCollider == null)
+            {
+                Debug.LogWarning("DefenderAttack is missing AttackRangeCollider reference.");
+                return;
+            }
+
+            attackRangeCollider.radius = Mathf.Max(0.1f, value);
+        }
     }
 }

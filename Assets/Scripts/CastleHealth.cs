@@ -7,13 +7,15 @@ public class CastleHealth : MonoBehaviour
     [SerializeField] private int maxHealth = 100;
     [SerializeField] private Image healthFill;
 
-
     private int currentHealth;
 
     private void Awake()
     {
-        // Set the enemy health when it is created.
+        // Set castle health when the game starts.
         currentHealth = maxHealth;
+
+        // Make sure the health bar starts full.
+        UpdateHealthBar();
     }
 
     public void TakeDamage(int damageAmount)
@@ -21,18 +23,86 @@ public class CastleHealth : MonoBehaviour
         // Reduce health by the received damage.
         currentHealth -= damageAmount;
 
-        Debug.Log(gameObject.name + "castle took damage. Health: " + currentHealth);
-        healthFill.fillAmount = (float)currentHealth / maxHealth;
-        // Destroy enemy when health reaches zero.
+        // Prevent health from going below zero.
+        currentHealth = Mathf.Max(currentHealth, 0);
+
+        Debug.Log(gameObject.name + " castle took damage. Health: " + currentHealth + "/" + maxHealth);
+
+        // Update the health bar after taking damage.
+        UpdateHealthBar();
+
+        // Trigger castle death when health reaches zero.
         if (currentHealth <= 0)
         {
             Die();
         }
     }
 
+    public void IncreaseMaxHealth(float amount)
+    {
+        // Convert upgrade amount to a whole number because health is currently an int.
+        int healthIncrease = Mathf.RoundToInt(amount);
+
+        // Increase both max health and current health.
+        maxHealth += healthIncrease;
+        currentHealth += healthIncrease;
+
+        Debug.Log("Castle max health increased by " + healthIncrease + ". Health: " + currentHealth + "/" + maxHealth);
+
+        // Update the health bar after increasing max health.
+        UpdateHealthBar();
+    }
+
+    public void Heal(float amount)
+    {
+        // Convert upgrade amount to a whole number because health is currently an int.
+        int healAmount = Mathf.RoundToInt(amount);
+
+        // Heal the castle, but do not go above max health.
+        currentHealth = Mathf.Min(currentHealth + healAmount, maxHealth);
+
+        Debug.Log("Castle healed by " + healAmount + ". Health: " + currentHealth + "/" + maxHealth);
+
+        // Update the health bar after healing.
+        UpdateHealthBar();
+    }
+
+    public int MaxHealth
+    {
+        get => maxHealth;
+        set
+        {
+            maxHealth = Mathf.Max(1, value);
+            currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+            UpdateHealthBar();
+        }
+    }
+
+    public int CurrentHealth
+    {
+        get => currentHealth;
+        set
+        {
+            currentHealth = Mathf.Clamp(value, 0, maxHealth);
+            UpdateHealthBar();
+        }
+    }
+
+    private void UpdateHealthBar()
+    {
+        // Stop safely if the health bar image is missing.
+        if (healthFill == null)
+        {
+            Debug.LogWarning("CastleHealth is missing HealthFill reference.");
+            return;
+        }
+
+        healthFill.fillAmount = (float)currentHealth / maxHealth;
+    }
+
     private void Die()
     {
-        // Remove enemy from the scene.
+        // Later this should trigger game over instead of destroying the castle.
         Destroy(gameObject);
     }
 }

@@ -2392,6 +2392,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 1
   attackDelay: 1
+  attackRangeCollider: {fileID: 0}
 --- !u!1 &1002261197
 GameObject:
   m_ObjectHideFlags: 0
@@ -4301,6 +4302,7 @@ MonoBehaviour:
   defenderAttack: {fileID: 995290417}
   upgradePanel: {fileID: 786323547}
   waveManager: {fileID: 1680427164}
+  castleHealth: {fileID: 123898932}
 --- !u!1 &2021250897
 GameObject:
   m_ObjectHideFlags: 0

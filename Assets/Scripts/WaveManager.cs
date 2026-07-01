@@ -136,4 +136,30 @@ public class WaveManager : MonoBehaviour
         // Start the next wave.
         StartCoroutine(SpawnWave());
     }
+
+    public int EnemyCount
+    {
+        get => enemyCount;
+        set => enemyCount = Mathf.Max(1, value);
+    }
+
+    public float SpawnDelay
+    {
+        get => spawnDelay;
+        set => spawnDelay = Mathf.Max(0.05f, value);
+    }
+
+    public float TimeBetweenWaves
+    {
+        get => timeBetweenWaves;
+        set => timeBetweenWaves = Mathf.Max(0f, value);
+    }
+
+    public int EnemyIncreasePerWave
+    {
+        get => enemyIncreasePerWave;
+        set => enemyIncreasePerWave = Mathf.Max(0, value);
+    }
+
+    public int WaveNumber => waveNumber;
 }

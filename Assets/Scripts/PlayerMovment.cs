@@ -22,6 +22,11 @@ public class PlayerMovement : MonoBehaviour
         // Gets required components from the root character object.
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+
+        if (GameCheatSettings.HasEnemyMoveSpeedOverride)
+        {
+            moveSpeed = Mathf.Max(0f, GameCheatSettings.EnemyMoveSpeedOverride);
+        }
     }
 
     private void Update()
@@ -56,5 +61,11 @@ public class PlayerMovement : MonoBehaviour
             // Immediately tells the Animator to return to idle.
             animator.SetBool("isMoving", false);
         }
+    }
+
+    public float MoveSpeed
+    {
+        get => moveSpeed;
+        set => moveSpeed = Mathf.Max(0f, value);
     }
 }

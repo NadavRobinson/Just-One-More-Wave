@@ -6,6 +6,15 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private int damage = 10;
 
     private CastleHealth currentTargetHealth;
+
+    private void Awake()
+    {
+        if (GameCheatSettings.HasEnemyAttackDamageOverride)
+        {
+            damage = Mathf.Max(0, GameCheatSettings.EnemyAttackDamageOverride);
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         // Ignore objects that are not the castle/wall.
@@ -64,5 +73,11 @@ public class EnemyAttack : MonoBehaviour
         currentTargetHealth.TakeDamage(damage);
 
         Debug.Log("Enemy attacked castle from animation event.");
+    }
+
+    public int Damage
+    {
+        get => damage;
+        set => damage = Mathf.Max(0, value);
     }
 }
