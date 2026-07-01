@@ -13,8 +13,14 @@ public class WaveManager : MonoBehaviour
     [Header("Wave Settings")]
     [SerializeField] private int enemyCount = 5;
     [SerializeField] private float spawnDelay = 2f;
+    [SerializeField] private float spawnDelayReductionPerWave = 0.01f;
+    [SerializeField] private float minimumSpawnDelay = 0.1f;
     [SerializeField] private float timeBetweenWaves = 3f;
     [SerializeField] private int enemyIncreasePerWave = 2;
+
+    [Header("Enemy Scaling")]
+    [SerializeField] private float enemyHealthScalePerWave = 0.01f;
+    [SerializeField] private float enemyDamageScalePerWave = 0.01f;
 
     [Header("Upgrade setting")]
     [SerializeField] private UpgradeManager upgradeManager;
@@ -64,6 +70,7 @@ public class WaveManager : MonoBehaviour
             // Count only successful spawns.
             if (spawnedEnemy != null)
             {
+                ApplyWaveScaling(spawnedEnemy);
                 enemiesSpawned++;
                 enemiesAlive++;
 
@@ -71,7 +78,7 @@ public class WaveManager : MonoBehaviour
             }
 
             // Wait before spawning the next enemy.
-            yield return new WaitForSeconds(spawnDelay);
+            yield return new WaitForSeconds(GetCurrentSpawnDelay());
         }
 
         // Mark that this wave finished spawning all enemies.
@@ -162,4 +169,24 @@ public class WaveManager : MonoBehaviour
     }
 
     public int WaveNumber => waveNumber;
+
+    private float GetCurrentSpawnDelay()
+    {
+        return Mathf.Max(minimumSpawnDelay, spawnDelay - (waveNumber * spawnDelayReductionPerWave));
+    }
+
+    private void ApplyWaveScaling(GameObject spawnedEnemy)
+    {
+        EnemyHealth enemyHealth = spawnedEnemy.GetComponentInChildren<EnemyHealth>();
+        if (enemyHealth != null)
+        {
+            enemyHealth.ScaleForWave(waveNumber, enemyHealthScalePerWave);
+        }
+
+        EnemyAttack enemyAttack = spawnedEnemy.GetComponentInChildren<EnemyAttack>();
+        if (enemyAttack != null)
+        {
+            enemyAttack.ScaleForWave(waveNumber, enemyDamageScalePerWave);
+        }
+    }
 }

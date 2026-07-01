@@ -175,6 +175,16 @@ public class UpgradeManager : MonoBehaviour
 
                 castleHealth.Heal(selectedUpgrade.amount);
                 break;
+
+            case UpgradeType.DefenderAttackSpeed:
+                if (defenderAttack == null)
+                {
+                    Debug.LogWarning("UpgradeManager is missing DefenderAttack reference.");
+                    return;
+                }
+
+                defenderAttack.ReduceAttackDelay(selectedUpgrade.amount);
+                break;
             default:
                 Debug.Log("Upgrade type not implemented yet: " + selectedUpgrade.upgradeType);
                 break;

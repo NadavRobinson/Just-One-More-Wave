@@ -147,6 +147,13 @@ public class DefenderAttack : MonoBehaviour
         Debug.Log("Defender range increased by " + amount + ". New range: " + attackRangeCollider.radius);
     }
 
+    public void ReduceAttackDelay(float amount)
+    {
+        attackDelay = Mathf.Max(0.1f, attackDelay - amount);
+
+        Debug.Log("Defender attack delay reduced by " + amount + ". New delay: " + attackDelay);
+    }
+
     public int Damage
     {
         get => damage;

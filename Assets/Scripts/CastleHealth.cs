@@ -102,6 +102,11 @@ public class CastleHealth : MonoBehaviour
 
     private void Die()
     {
+        WaveManager waveManager = FindAnyObjectByType<WaveManager>();
+        int waveReached = waveManager != null ? waveManager.WaveNumber : 1;
+
+        RunProgressionManager.RegisterRunEnded(waveReached);
+
         // Later this should trigger game over instead of destroying the castle.
         Destroy(gameObject);
     }

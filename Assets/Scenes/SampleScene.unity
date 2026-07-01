@@ -2377,7 +2377,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 10
+  m_Radius: 12
 --- !u!114 &995290417
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4081,8 +4081,12 @@ MonoBehaviour:
   - {fileID: 5062783331932680264, guid: f11beb6cfde16814c8d68b12c2bfa8d3, type: 3}
   enemyCount: 5
   spawnDelay: 2
+  spawnDelayReductionPerWave: 0.01
+  minimumSpawnDelay: 0.1
   timeBetweenWaves: 3
   enemyIncreasePerWave: 2
+  enemyHealthScalePerWave: 0.01
+  enemyDamageScalePerWave: 0.01
   upgradeManager: {fileID: 1773650556}
 --- !u!1001 &1705195480
 PrefabInstance:
@@ -4298,7 +4302,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bfb48e441f424894bb4b75bed9396f17, type: 2}
   - {fileID: 11400000, guid: e7c0b863b78702749b8c38649f4aee47, type: 2}
   - {fileID: 11400000, guid: 59825c1af54d90e4098ca64967479fc0, type: 2}
+  - {fileID: 11400000, guid: 51f9d1072ca14254396ddb2841856807, type: 2}
+  - {fileID: 11400000, guid: 54df57a146634b37bf4912483ea56d8d, type: 2}
   cardsToShow: 3
+  rarityWeights:
+  - rarity: 0
+    weight: 60
+  - rarity: 1
+    weight: 25
+  - rarity: 2
+    weight: 10
+  - rarity: 3
+    weight: 5
   defenderAttack: {fileID: 995290417}
   upgradePanel: {fileID: 786323547}
   waveManager: {fileID: 1680427164}
