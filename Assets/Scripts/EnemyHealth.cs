@@ -12,6 +12,7 @@ public class EnemyHealth : MonoBehaviour
     private int currentHealth;
     private bool isDead;
     private WaveManager waveManager;
+    private int baseMaxHealth;
 
     private void Awake()
     {
@@ -19,6 +20,8 @@ public class EnemyHealth : MonoBehaviour
         {
             maxHealth = Mathf.Max(1, GameCheatSettings.EnemyMaxHealthOverride);
         }
+
+        baseMaxHealth = maxHealth;
 
         // Set the enemy health when it is created.
         currentHealth = maxHealth;
@@ -104,4 +107,12 @@ public class EnemyHealth : MonoBehaviour
     public int MaxHealth => maxHealth;
 
     public int CurrentHealth => currentHealth;
+
+    public void ScaleForWave(int waveNumber, float healthScalePerWave)
+    {
+        float healthMultiplier = 1f + (waveNumber * healthScalePerWave);
+        maxHealth = Mathf.Max(1, Mathf.RoundToInt(baseMaxHealth * healthMultiplier));
+        currentHealth = maxHealth;
+        UpdateHealthBar();
+    }
 }

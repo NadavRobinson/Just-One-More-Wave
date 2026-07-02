@@ -13,7 +13,8 @@ public enum UpgradeType
     DefenderDamage,
     DefenderRange,
     CastleMaxHealth,
-    CastleHeal
+    CastleHeal,
+    DefenderAttackSpeed
 }
 
 [CreateAssetMenu(fileName = "NewUpgradeData", menuName = "Upgrades/Upgrade Data")]

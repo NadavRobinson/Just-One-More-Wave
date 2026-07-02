@@ -6,6 +6,7 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private int damage = 10;
 
     private CastleHealth currentTargetHealth;
+    private int baseDamage;
 
     private void Awake()
     {
@@ -13,6 +14,8 @@ public class EnemyAttack : MonoBehaviour
         {
             damage = Mathf.Max(0, GameCheatSettings.EnemyAttackDamageOverride);
         }
+
+        baseDamage = damage;
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -79,5 +82,11 @@ public class EnemyAttack : MonoBehaviour
     {
         get => damage;
         set => damage = Mathf.Max(0, value);
+    }
+
+    public void ScaleForWave(int waveNumber, float damageScalePerWave)
+    {
+        float damageMultiplier = 1f + (waveNumber * damageScalePerWave);
+        damage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * damageMultiplier));
     }
 }
