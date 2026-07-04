@@ -13,6 +13,7 @@ public class EnemyHealth : MonoBehaviour
     private bool isDead;
     private WaveManager waveManager;
     private int baseMaxHealth;
+    private EnemyEffects effects;
 
     private void Awake()
     {
@@ -29,6 +30,9 @@ public class EnemyHealth : MonoBehaviour
 
         // Find the active WaveManager in the scene.
         waveManager = FindAnyObjectByType<WaveManager>();
+
+        // Cache the hit/death effects component if one is present.
+        effects = GetComponentInChildren<EnemyEffects>();
 
         // Make sure the health bar starts full.
         UpdateHealthBar();
@@ -56,6 +60,11 @@ public class EnemyHealth : MonoBehaviour
         {
             Die();
         }
+        else if (effects != null)
+        {
+            // Play the hit reaction only when the enemy survives the hit.
+            effects.PlayHit();
+        }
     }
 
     private void UpdateHealthBar()
@@ -80,7 +89,16 @@ public class EnemyHealth : MonoBehaviour
 
         isDead = true;
 
-        // Notify WaveManager that one enemy died.
+        // Play the death effects/animation. Returns how long the death
+        // animation needs before the body should be removed.
+        float destroyDelay = 0f;
+        if (effects != null)
+        {
+            destroyDelay = effects.PlayDeath();
+        }
+
+        // Notify WaveManager immediately so wave progression is never delayed
+        // by the death animation.
         if (waveManager != null)
         {
             waveManager.OnEnemyDied();
@@ -88,8 +106,33 @@ public class EnemyHealth : MonoBehaviour
 
         Debug.Log(gameObject.name + " defeated.");
 
-        // Remove enemy from the scene.
-        Destroy(gameObject);
+        // Make the dying enemy inert so its corpse cannot move or deal damage
+        // while the death animation plays out.
+        DisableWhileDying();
+
+        // Remove the enemy after the death animation finishes.
+        Destroy(gameObject, destroyDelay);
+    }
+
+    private void DisableWhileDying()
+    {
+        // Stop the enemy from colliding, attacking, or moving as it dies.
+        foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
+        {
+            col.enabled = false;
+        }
+
+        PlayerMovement movement = GetComponentInChildren<PlayerMovement>();
+        if (movement != null)
+        {
+            movement.enabled = false;
+        }
+
+        EnemyAttack attack = GetComponentInChildren<EnemyAttack>();
+        if (attack != null)
+        {
+            attack.enabled = false;
+        }
     }
     public void SetMaxHealth(int newMaxHealth)
     {
