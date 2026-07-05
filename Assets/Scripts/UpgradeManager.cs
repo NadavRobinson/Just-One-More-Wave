@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class UpgradeManager : MonoBehaviour
 {
@@ -41,31 +43,38 @@ public class UpgradeManager : MonoBehaviour
 
     private void Awake()
     {
-        // Stop safely if the upgrade panel was not assigned.
-        if (upgradePanel == null)
+        if (!EnsureUpgradePanel())
         {
-            Debug.LogWarning("UpgradeManager is missing UpgradePanel reference.");
+            Debug.LogWarning("UpgradeManager could not resolve or create an upgrade panel.");
             return;
         }
 
-        // Find all card UI scripts under the upgrade panel.
-        cardSlots = upgradePanel.GetComponentsInChildren<UpgradeCardUI>(true);
-
-        // Give each card a reference back to this manager.
-        for (int i = 0; i < cardSlots.Length; i++)
-        {
-            cardSlots[i].SetManager(this);
-        }
+        RefreshCardSlots();
     }
 
     private void Start()
     {
         // Hide upgrade panel when the game starts.
-        upgradePanel.gameObject.SetActive(false);
+        if (upgradePanel != null)
+        {
+            upgradePanel.gameObject.SetActive(false);
+        }
     }
 
     public void ShowUpgradeChoices()
     {
+        if (!EnsureUpgradePanel())
+        {
+            Debug.LogWarning("UpgradeManager cannot show cards because the upgrade panel is missing.");
+
+            if (waveManager != null)
+            {
+                StartCoroutine(waveManager.StartNextWaveAfterDelay());
+            }
+
+            return;
+        }
+
         // Allow the player to select one card again.
         hasSelectedUpgrade = false;
 
@@ -84,6 +93,11 @@ public class UpgradeManager : MonoBehaviour
         {
             Debug.LogWarning("UpgradeManager has no card slots assigned.");
             return;
+        }
+
+        for (int i = 0; i < cardSlots.Length; i++)
+        {
+            cardSlots[i].gameObject.SetActive(false);
         }
 
         // Create a temporary list so each upgrade can only appear once.
@@ -108,6 +122,7 @@ public class UpgradeManager : MonoBehaviour
             availableUpgrades.Remove(selectedUpgrade);
 
             // Send the selected upgrade to the matching card.
+            cardSlots[i].gameObject.SetActive(true);
             cardSlots[i].SetUpgrade(selectedUpgrade);
 
             Debug.Log("Card " + (i + 1) + ": " + selectedUpgrade.upgradeName);
@@ -201,6 +216,146 @@ public class UpgradeManager : MonoBehaviour
         }
 
         StartCoroutine(waveManager.StartNextWaveAfterDelay());
+    }
+
+    private bool EnsureUpgradePanel()
+    {
+        if (upgradePanel == null)
+        {
+            upgradePanel = FindExistingUpgradePanel();
+        }
+
+        if (upgradePanel == null)
+        {
+            upgradePanel = CreateFallbackUpgradePanel();
+        }
+
+        if (upgradePanel == null)
+        {
+            return false;
+        }
+
+        if (cardSlots == null || cardSlots.Length == 0)
+        {
+            RefreshCardSlots();
+        }
+
+        return cardSlots != null && cardSlots.Length > 0;
+    }
+
+    private void RefreshCardSlots()
+    {
+        if (upgradePanel == null)
+        {
+            cardSlots = null;
+            return;
+        }
+
+        cardSlots = upgradePanel.GetComponentsInChildren<UpgradeCardUI>(true);
+
+        for (int i = 0; i < cardSlots.Length; i++)
+        {
+            cardSlots[i].SetManager(this);
+        }
+    }
+
+    private Transform FindExistingUpgradePanel()
+    {
+        UpgradeCardUI[] existingCards = FindObjectsByType<UpgradeCardUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (existingCards.Length > 0)
+        {
+            Transform commonParent = existingCards[0].transform.parent;
+            if (commonParent != null)
+            {
+                return commonParent;
+            }
+        }
+
+        RectTransform[] rectTransforms = FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < rectTransforms.Length; i++)
+        {
+            if (rectTransforms[i].name == "UpgradePanel")
+            {
+                return rectTransforms[i];
+            }
+        }
+
+        return null;
+    }
+
+    private Transform CreateFallbackUpgradePanel()
+    {
+        Canvas canvas = FindAnyObjectByType<Canvas>();
+        if (canvas == null)
+        {
+            return null;
+        }
+
+        GameObject panelObject = new GameObject("UpgradePanel", typeof(RectTransform), typeof(Image));
+        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
+        panelRect.SetParent(canvas.transform, false);
+        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.sizeDelta = new Vector2(900f, 320f);
+        panelRect.anchoredPosition = Vector2.zero;
+
+        Image panelImage = panelObject.GetComponent<Image>();
+        panelImage.color = new Color(0.1f, 0.08f, 0.05f, 0.92f);
+
+        for (int i = 0; i < 3; i++)
+        {
+            CreateFallbackCard(panelRect, i);
+        }
+
+        return panelRect;
+    }
+
+    private void CreateFallbackCard(RectTransform parent, int index)
+    {
+        GameObject cardObject = new GameObject("UpgradeCard" + (index + 1), typeof(RectTransform), typeof(Image), typeof(Button), typeof(UpgradeCardUI));
+        RectTransform cardRect = cardObject.GetComponent<RectTransform>();
+        cardRect.SetParent(parent, false);
+        cardRect.anchorMin = new Vector2(0.5f, 0.5f);
+        cardRect.anchorMax = new Vector2(0.5f, 0.5f);
+        cardRect.pivot = new Vector2(0.5f, 0.5f);
+        cardRect.sizeDelta = new Vector2(240f, 240f);
+        cardRect.anchoredPosition = new Vector2((index - 1) * 280f, 0f);
+
+        Image cardImage = cardObject.GetComponent<Image>();
+        cardImage.color = new Color(0.95f, 0.89f, 0.73f, 1f);
+        Button button = cardObject.GetComponent<Button>();
+        button.targetGraphic = cardImage;
+
+        TextMeshProUGUI title = CreateCardText(cardRect, "Title", new Vector2(0f, 76f), new Vector2(210f, 44f), 24f, FontStyles.Bold);
+        TextMeshProUGUI rarity = CreateCardText(cardRect, "Rarity", new Vector2(0f, 30f), new Vector2(180f, 32f), 18f, FontStyles.Normal);
+        TextMeshProUGUI description = CreateCardText(cardRect, "Description", new Vector2(0f, -36f), new Vector2(210f, 110f), 18f, FontStyles.Normal);
+        description.enableWordWrapping = true;
+
+        UpgradeCardUI cardUi = cardObject.GetComponent<UpgradeCardUI>();
+        cardUi.ConfigureTextReferences(title, description, rarity);
+        cardUi.SetManager(this);
+    }
+
+    private TextMeshProUGUI CreateCardText(RectTransform parent, string objectName, Vector2 anchoredPosition, Vector2 size, float fontSize, FontStyles style)
+    {
+        GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.SetParent(parent, false);
+        textRect.anchorMin = new Vector2(0.5f, 0.5f);
+        textRect.anchorMax = new Vector2(0.5f, 0.5f);
+        textRect.pivot = new Vector2(0.5f, 0.5f);
+        textRect.sizeDelta = size;
+        textRect.anchoredPosition = anchoredPosition;
+
+        TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+        text.text = string.Empty;
+        text.fontSize = fontSize;
+        text.fontStyle = style;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = new Color(0.16f, 0.11f, 0.06f, 1f);
+
+        return text;
     }
 
     public int CardsToShow

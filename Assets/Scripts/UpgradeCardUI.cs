@@ -29,6 +29,13 @@ public class UpgradeCardUI : MonoBehaviour
         upgradeManager = manager;
     }
 
+    public void ConfigureTextReferences(TextMeshProUGUI title, TextMeshProUGUI description, TextMeshProUGUI rarity)
+    {
+        titleText = title;
+        descriptionText = description;
+        rarityText = rarity;
+    }
+
     // Purpose: Displays one upgrade on this card.
     public void SetUpgrade(UpgradeData upgradeData)
     {
@@ -37,6 +44,12 @@ public class UpgradeCardUI : MonoBehaviour
         if (currentUpgrade == null)
         {
             Debug.LogWarning("UpgradeCardUI received null upgrade data.");
+            return;
+        }
+
+        if (titleText == null || descriptionText == null || rarityText == null)
+        {
+            Debug.LogWarning("UpgradeCardUI is missing one or more text references.");
             return;
         }
 
