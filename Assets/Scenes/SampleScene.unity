@@ -1864,6 +1864,8 @@ MonoBehaviour:
   damage: 1
   attackDelay: 1
   attackRangeCollider: {fileID: 0}
+  arrowPrefab: {fileID: 3498556646709908929, guid: a7bd5f735d45f404ab86447c6554e467, type: 3}
+  firePoint: {fileID: 0}
 --- !u!1 &1158883921
 GameObject:
   m_ObjectHideFlags: 0
@@ -2699,6 +2701,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 59825c1af54d90e4098ca64967479fc0, type: 2}
   - {fileID: 11400000, guid: 51f9d1072ca14254396ddb2841856807, type: 2}
   - {fileID: 11400000, guid: 54df57a146634b37bf4912483ea56d8d, type: 2}
+  - {fileID: 11400000, guid: 5cf15c91449a4683b31055fc2a79a792, type: 2}
   cardsToShow: 3
   rarityWeights:
   - rarity: 0

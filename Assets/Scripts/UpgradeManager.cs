@@ -101,7 +101,15 @@ public class UpgradeManager : MonoBehaviour
         }
 
         // Create a temporary list so each upgrade can only appear once.
-        List<UpgradeData> availableUpgrades = new List<UpgradeData>(allUpgrades);
+        List<UpgradeData> availableUpgrades = new List<UpgradeData>();
+
+        for (int i = 0; i < allUpgrades.Length; i++)
+        {
+            if (allUpgrades[i] != null && IsUpgradeAvailableThisRun(allUpgrades[i]))
+            {
+                availableUpgrades.Add(allUpgrades[i]);
+            }
+        }
 
         // Pick only as many cards as we can actually display.
         int amountToPick = Mathf.Min(cardsToShow, availableUpgrades.Count, cardSlots.Length);
@@ -199,6 +207,9 @@ public class UpgradeManager : MonoBehaviour
                 }
 
                 defenderAttack.ReduceAttackDelay(selectedUpgrade.amount);
+                break;
+            case UpgradeType.FreezeAbilityUnlock:
+                FreezeAbilityController.UnlockForRun();
                 break;
             default:
                 Debug.Log("Upgrade type not implemented yet: " + selectedUpgrade.upgradeType);
@@ -410,5 +421,15 @@ public class UpgradeManager : MonoBehaviour
         }
 
         return 0;
+    }
+
+    private bool IsUpgradeAvailableThisRun(UpgradeData upgradeData)
+    {
+        if (upgradeData.upgradeType == UpgradeType.FreezeAbilityUnlock && FreezeAbilityController.IsUnlockedForRun)
+        {
+            return false;
+        }
+
+        return true;
     }
 }

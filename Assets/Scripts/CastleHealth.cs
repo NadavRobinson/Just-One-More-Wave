@@ -11,6 +11,11 @@ public class CastleHealth : MonoBehaviour
 
     private void Awake()
     {
+        if (healthFill == null)
+        {
+            healthFill = FindHealthFill();
+        }
+
         // Set castle health when the game starts.
         currentHealth = maxHealth;
 
@@ -109,5 +114,35 @@ public class CastleHealth : MonoBehaviour
 
         // Later this should trigger game over instead of destroying the castle.
         Destroy(gameObject);
+    }
+
+    private Image FindHealthFill()
+    {
+        Image[] images = FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Image fallbackFilledImage = null;
+
+        for (int i = 0; i < images.Length; i++)
+        {
+            Image image = images[i];
+            if (image == null)
+            {
+                continue;
+            }
+
+            string objectName = image.gameObject.name.ToLowerInvariant();
+            bool looksLikeHealth = objectName.Contains("health") || objectName.Contains("fill") || objectName.Contains("bar");
+
+            if (looksLikeHealth && image.type == Image.Type.Filled)
+            {
+                return image;
+            }
+
+            if (fallbackFilledImage == null && image.type == Image.Type.Filled)
+            {
+                fallbackFilledImage = image;
+            }
+        }
+
+        return fallbackFilledImage;
     }
 }

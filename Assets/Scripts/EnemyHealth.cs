@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 public class EnemyHealth : MonoBehaviour
@@ -9,11 +10,26 @@ public class EnemyHealth : MonoBehaviour
     [Header("UI Health Bar")]
     [SerializeField] private Image healthFill;
 
+    [Header("Reward Settings")]
+    [SerializeField] private int waveGoldReward = 2;
+
+    [Header("Freeze Visual Settings")]
+    [SerializeField] private Color freezeOverlayColor = new Color(0.7f, 0.9f, 1f, 0.45f);
+    [SerializeField] private Vector2 freezeOverlayPadding = new Vector2(0.2f, 0.2f);
+    [SerializeField] private Vector2 freezeOverlayOffset = new Vector2(-0.24f, 0f);
+    [SerializeField] private Vector2 freezeOverlayExtraSize = new Vector2(1.5f, 1.25f);
+
     private int currentHealth;
     private bool isDead;
     private WaveManager waveManager;
     private int baseMaxHealth;
     private EnemyEffects effects;
+    private PlayerMovement enemyMovement;
+    private EnemyAttack enemyAttack;
+    private GameObject freezeOverlayObject;
+    private float freezeVisualEndTime;
+
+    private static Sprite freezeOverlaySprite;
 
     private void Awake()
     {
@@ -23,6 +39,7 @@ public class EnemyHealth : MonoBehaviour
         }
 
         baseMaxHealth = maxHealth;
+        waveGoldReward = GetConfiguredWaveGoldReward();
 
         // Set the enemy health when it is created.
         currentHealth = maxHealth;
@@ -33,9 +50,19 @@ public class EnemyHealth : MonoBehaviour
 
         // Cache the hit/death effects component if one is present.
         effects = GetComponentInChildren<EnemyEffects>();
+        enemyMovement = GetComponentInParent<PlayerMovement>();
+        enemyAttack = GetComponentInChildren<EnemyAttack>();
 
         // Make sure the health bar starts full.
         UpdateHealthBar();
+    }
+
+    private void Update()
+    {
+        if (freezeOverlayObject != null && Time.time >= freezeVisualEndTime)
+        {
+            HideFreezeVisual();
+        }
     }
 
     public void TakeDamage(int damageAmount)
@@ -89,6 +116,8 @@ public class EnemyHealth : MonoBehaviour
 
         isDead = true;
 
+        RunProgressionManager.RegisterEnemyDefeated(waveGoldReward, GetRewardPopupPosition());
+
         // Play the death effects/animation. Returns how long the death
         // animation needs before the body should be removed.
         float destroyDelay = 0f;
@@ -106,6 +135,11 @@ public class EnemyHealth : MonoBehaviour
 
         Debug.Log(gameObject.name + " defeated.");
 
+        if (freezeOverlayObject != null)
+        {
+            Destroy(freezeOverlayObject);
+        }
+
         // Make the dying enemy inert so its corpse cannot move or deal damage
         // while the death animation plays out.
         DisableWhileDying();
@@ -122,16 +156,14 @@ public class EnemyHealth : MonoBehaviour
             col.enabled = false;
         }
 
-        PlayerMovement movement = GetComponentInChildren<PlayerMovement>();
-        if (movement != null)
+        if (enemyMovement != null)
         {
-            movement.enabled = false;
+            enemyMovement.enabled = false;
         }
 
-        EnemyAttack attack = GetComponentInChildren<EnemyAttack>();
-        if (attack != null)
+        if (enemyAttack != null)
         {
-            attack.enabled = false;
+            enemyAttack.enabled = false;
         }
     }
     public void SetMaxHealth(int newMaxHealth)
@@ -151,11 +183,250 @@ public class EnemyHealth : MonoBehaviour
 
     public int CurrentHealth => currentHealth;
 
+    public bool IsDead => isDead;
+
     public void ScaleForWave(int waveNumber, float healthScalePerWave)
     {
         float healthMultiplier = 1f + (waveNumber * healthScalePerWave);
         maxHealth = Mathf.Max(1, Mathf.RoundToInt(baseMaxHealth * healthMultiplier));
         currentHealth = maxHealth;
         UpdateHealthBar();
+    }
+
+    public void ApplyFreeze(float duration)
+    {
+        if (duration <= 0f || isDead)
+        {
+            return;
+        }
+
+        if (enemyMovement != null)
+        {
+            enemyMovement.ApplyFreeze(duration);
+        }
+
+        if (enemyAttack != null)
+        {
+            enemyAttack.ApplyFreeze(duration);
+        }
+
+        ShowFreezeVisual(duration);
+    }
+
+    private int GetConfiguredWaveGoldReward()
+    {
+        string objectName = transform.root.name.ToLowerInvariant();
+
+        if (objectName.Contains("fast"))
+        {
+            return 1;
+        }
+
+        if (objectName.Contains("slow") || objectName.Contains("tank"))
+        {
+            return 2;
+        }
+
+        return Mathf.Max(1, waveGoldReward);
+    }
+
+    private Vector3 GetRewardPopupPosition()
+    {
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0)
+        {
+            return transform.position + (Vector3.up * 0.8f);
+        }
+
+        Bounds combinedBounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+        {
+            if (renderers[i] != null && renderers[i].enabled)
+            {
+                combinedBounds.Encapsulate(renderers[i].bounds);
+            }
+        }
+
+        return new Vector3(combinedBounds.center.x, combinedBounds.max.y, combinedBounds.center.z);
+    }
+
+    private void ShowFreezeVisual(float duration)
+    {
+        freezeVisualEndTime = Mathf.Max(freezeVisualEndTime, Time.time + duration);
+
+        if (!TryGetVisualBounds(out Bounds visualBounds))
+        {
+            return;
+        }
+
+        if (freezeOverlayObject == null)
+        {
+            freezeOverlayObject = new GameObject("FreezeOverlay");
+            Transform overlayParent = transform.root.parent != null ? transform.root.parent : null;
+            freezeOverlayObject.transform.SetParent(overlayParent, true);
+
+            SpriteRenderer overlayRenderer = freezeOverlayObject.AddComponent<SpriteRenderer>();
+            overlayRenderer.sprite = GetFreezeOverlaySprite();
+            overlayRenderer.color = freezeOverlayColor;
+            overlayRenderer.sortingOrder = 100;
+        }
+
+        SpriteRenderer spriteRenderer = freezeOverlayObject.GetComponent<SpriteRenderer>();
+        spriteRenderer.color = freezeOverlayColor;
+        CopySortingFromEnemy(spriteRenderer);
+
+        Vector3 overlayPosition = visualBounds.center + new Vector3(freezeOverlayOffset.x, freezeOverlayOffset.y, 0f);
+        Vector3 overlayScale = GetFreezeOverlayScale(spriteRenderer, visualBounds);
+        overlayScale += GetExtraOverlayScaleFromWorldSize(spriteRenderer, freezeOverlayExtraSize);
+
+        freezeOverlayObject.transform.position = overlayPosition;
+        freezeOverlayObject.transform.localScale = overlayScale;
+        freezeOverlayObject.SetActive(true);
+    }
+
+    private void HideFreezeVisual()
+    {
+        if (freezeOverlayObject != null)
+        {
+            freezeOverlayObject.SetActive(false);
+        }
+    }
+
+    private bool TryGetVisualBounds(out Bounds combinedBounds)
+    {
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        combinedBounds = default;
+        bool hasBounds = false;
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            Renderer rendererComponent = renderers[i];
+            if (rendererComponent == null || !rendererComponent.enabled)
+            {
+                continue;
+            }
+
+            if (!hasBounds)
+            {
+                combinedBounds = rendererComponent.bounds;
+                hasBounds = true;
+                continue;
+            }
+
+            combinedBounds.Encapsulate(rendererComponent.bounds);
+        }
+
+        return hasBounds;
+    }
+
+    private static Sprite GetFreezeOverlaySprite()
+    {
+        if (freezeOverlaySprite != null)
+        {
+            return freezeOverlaySprite;
+        }
+
+        freezeOverlaySprite = Resources.Load<Sprite>("FreezeOverlay");
+        if (freezeOverlaySprite != null)
+        {
+            return freezeOverlaySprite;
+        }
+
+        Texture2D texture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        texture.SetPixel(0, 0, Color.white);
+        texture.Apply();
+
+        freezeOverlaySprite = Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+        return freezeOverlaySprite;
+    }
+
+    private Vector3 GetFreezeOverlayScale(SpriteRenderer overlayRenderer, Bounds visualBounds)
+    {
+        if (overlayRenderer == null || overlayRenderer.sprite == null)
+        {
+            return new Vector3(
+                visualBounds.size.x + freezeOverlayPadding.x,
+                visualBounds.size.y + freezeOverlayPadding.y,
+                1f);
+        }
+
+        Vector2 targetSize = new Vector2(
+            visualBounds.size.x + freezeOverlayPadding.x,
+            visualBounds.size.y + freezeOverlayPadding.y);
+
+        Vector2 spriteSize = overlayRenderer.sprite.bounds.size;
+        float safeWidth = Mathf.Max(0.01f, spriteSize.x);
+        float safeHeight = Mathf.Max(0.01f, spriteSize.y);
+
+        return new Vector3(
+            targetSize.x / safeWidth,
+            targetSize.y / safeHeight,
+            1f);
+    }
+
+    private Vector3 GetExtraOverlayScaleFromWorldSize(SpriteRenderer overlayRenderer, Vector2 extraWorldSize)
+    {
+        if (overlayRenderer == null || overlayRenderer.sprite == null)
+        {
+            return new Vector3(extraWorldSize.x, extraWorldSize.y, 0f);
+        }
+
+        Vector2 spriteSize = overlayRenderer.sprite.bounds.size;
+        float safeWidth = Mathf.Max(0.01f, spriteSize.x);
+        float safeHeight = Mathf.Max(0.01f, spriteSize.y);
+
+        return new Vector3(
+            extraWorldSize.x / safeWidth,
+            extraWorldSize.y / safeHeight,
+            0f);
+    }
+
+    private void CopySortingFromEnemy(SpriteRenderer overlayRenderer)
+    {
+        if (overlayRenderer == null)
+        {
+            return;
+        }
+
+        SpriteRenderer[] sourceRenderers = GetComponentsInChildren<SpriteRenderer>();
+        if (sourceRenderers == null || sourceRenderers.Length == 0)
+        {
+            return;
+        }
+
+        SortingGroup sourceSortingGroup = GetComponentInParent<SortingGroup>();
+        SpriteRenderer highestRenderer = null;
+        int highestSortingOrder = int.MinValue;
+
+        for (int i = 0; i < sourceRenderers.Length; i++)
+        {
+            SpriteRenderer sourceRenderer = sourceRenderers[i];
+            if (sourceRenderer == null)
+            {
+                continue;
+            }
+
+            if (highestRenderer == null || sourceRenderer.sortingOrder > highestSortingOrder)
+            {
+                highestRenderer = sourceRenderer;
+                highestSortingOrder = sourceRenderer.sortingOrder;
+            }
+        }
+
+        if (highestRenderer == null)
+        {
+            return;
+        }
+
+        overlayRenderer.sortingLayerID = highestRenderer.sortingLayerID;
+        int overlaySortingOrder = highestSortingOrder + 20;
+
+        if (sourceSortingGroup != null)
+        {
+            overlayRenderer.sortingLayerID = sourceSortingGroup.sortingLayerID;
+            overlaySortingOrder = Mathf.Max(overlaySortingOrder, sourceSortingGroup.sortingOrder + 20);
+        }
+
+        overlayRenderer.sortingOrder = overlaySortingOrder;
     }
 }
