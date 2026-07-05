@@ -7,6 +7,8 @@ public class EnemyAttack : MonoBehaviour
 
     private CastleHealth currentTargetHealth;
     private int baseDamage;
+    private bool isFrozen;
+    private float freezeEndTime;
 
     private void Awake()
     {
@@ -20,6 +22,11 @@ public class EnemyAttack : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (isFrozen && Time.time >= freezeEndTime)
+        {
+            isFrozen = false;
+        }
+
         // Ignore objects that are not the castle/wall.
         if (!collision.CompareTag("Wall"))
         {
@@ -65,6 +72,18 @@ public class EnemyAttack : MonoBehaviour
 
     private void AttackTarget()
     {
+        if (isFrozen)
+        {
+            if (Time.time >= freezeEndTime)
+            {
+                isFrozen = false;
+            }
+            else
+            {
+                return;
+            }
+        }
+
         // Stop safely if there is no wall/castle currently inside attack range.
         if (currentTargetHealth == null)
         {
@@ -88,5 +107,16 @@ public class EnemyAttack : MonoBehaviour
     {
         float damageMultiplier = 1f + (waveNumber * damageScalePerWave);
         damage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * damageMultiplier));
+    }
+
+    public void ApplyFreeze(float duration)
+    {
+        if (duration <= 0f)
+        {
+            return;
+        }
+
+        isFrozen = true;
+        freezeEndTime = Mathf.Max(freezeEndTime, Time.time + duration);
     }
 }

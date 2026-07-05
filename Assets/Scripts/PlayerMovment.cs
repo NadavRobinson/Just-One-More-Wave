@@ -16,6 +16,8 @@ public class PlayerMovement : MonoBehaviour
 
     // Purpose: Prevents the enemy from continuing movement after hitting the wall.
     private bool isStop = false;
+    private bool isFrozen;
+    private float freezeEndTime;
 
     private void Awake()
     {
@@ -31,16 +33,23 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (isFrozen && Time.time >= freezeEndTime)
+        {
+            SetFrozen(false);
+        }
+
         // Updates the animation state based on whether the enemy is stopped.
-        animator.SetBool("isMoving", !isStop);
-        animator.SetBool("isAttacking", isStop);
+        animator.SetBool("isMoving", !isStop && !isFrozen);
+        animator.SetBool("isAttacking", isStop && !isFrozen);
+        animator.speed = isFrozen ? 0f : 1f;
     }
 
     private void FixedUpdate()
     {
         // Stops applying movement after the enemy hits the wall.
-        if (isStop)
+        if (isStop || isFrozen)
         {
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             return;
         }
 
@@ -67,5 +76,31 @@ public class PlayerMovement : MonoBehaviour
     {
         get => moveSpeed;
         set => moveSpeed = Mathf.Max(0f, value);
+    }
+
+    public void ApplyFreeze(float duration)
+    {
+        if (duration <= 0f)
+        {
+            return;
+        }
+
+        freezeEndTime = Mathf.Max(freezeEndTime, Time.time + duration);
+        SetFrozen(true);
+    }
+
+    private void SetFrozen(bool frozen)
+    {
+        isFrozen = frozen;
+
+        if (rb != null && frozen)
+        {
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        }
+
+        if (animator != null)
+        {
+            animator.speed = frozen ? 0f : 1f;
+        }
     }
 }

@@ -36,6 +36,8 @@ public class WaveManager : MonoBehaviour
 
     private void Start()
     {
+        RunProgressionManager.BeginRun();
+
         // Start the first wave when the game begins.
         StartCoroutine(SpawnWave());
     }
@@ -122,6 +124,8 @@ public class WaveManager : MonoBehaviour
         }
 
         isChangingWave = true;
+
+        RunProgressionManager.CommitPendingWaveGold();
 
         Debug.Log("Wave " + waveNumber + " completed! Next wave starts in " + timeBetweenWaves + " seconds.");
         upgradeManager.ShowUpgradeChoices();

@@ -10,6 +10,10 @@ public class DefenderAttack : MonoBehaviour
     [Header("Range Settings")]
     [SerializeField] private CircleCollider2D attackRangeCollider;
 
+    [Header("Projectile Settings")]
+    [SerializeField] private GameObject arrowPrefab;
+    [SerializeField] private Transform firePoint;
+
     // Stores all enemies currently inside the defender attack range.
     private readonly List<EnemyHealth> enemiesInRange = new List<EnemyHealth>();
 
@@ -21,6 +25,11 @@ public class DefenderAttack : MonoBehaviour
         if (attackRangeCollider == null)
         {
             attackRangeCollider = GetComponent<CircleCollider2D>();
+        }
+
+        if (firePoint == null)
+        {
+            firePoint = transform;
         }
     }
 
@@ -89,16 +98,19 @@ public class DefenderAttack : MonoBehaviour
             return;
         }
 
-        // Damage the selected enemy.
-        target.TakeDamage(damage);
+        if (!TryFireArrowAtTarget(target))
+        {
+            // Fall back to direct damage if the arrow setup is missing.
+            target.TakeDamage(damage);
+        }
 
         Debug.Log("Defender attacked enemy: " + target.name);
     }
 
     private void RemoveInvalidEnemies()
     {
-        // Remove enemies that were destroyed from the list.
-        enemiesInRange.RemoveAll(enemy => enemy == null);
+        // Remove enemies that were destroyed or are already in their death state.
+        enemiesInRange.RemoveAll(enemy => enemy == null || enemy.IsDead);
     }
 
     private void TryAddEnemy(Collider2D collision)
@@ -108,6 +120,11 @@ public class DefenderAttack : MonoBehaviour
 
         // Stop if this collider does not belong to an enemy.
         if (enemyHealth == null)
+        {
+            return;
+        }
+
+        if (enemyHealth.IsDead)
         {
             return;
         }
@@ -179,5 +196,26 @@ public class DefenderAttack : MonoBehaviour
 
             attackRangeCollider.radius = Mathf.Max(0.1f, value);
         }
+    }
+
+    private bool TryFireArrowAtTarget(EnemyHealth target)
+    {
+        if (arrowPrefab == null || firePoint == null || target == null)
+        {
+            return false;
+        }
+
+        GameObject arrowInstance = Instantiate(arrowPrefab, firePoint.position, Quaternion.identity);
+        ArrowProjectile arrowProjectile = arrowInstance.GetComponent<ArrowProjectile>();
+
+        if (arrowProjectile == null)
+        {
+            Debug.LogWarning("Arrow prefab is missing ArrowProjectile.");
+            Destroy(arrowInstance);
+            return false;
+        }
+
+        arrowProjectile.Initialize(target, damage);
+        return true;
     }
 }
