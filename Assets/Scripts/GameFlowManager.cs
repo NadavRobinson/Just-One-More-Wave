@@ -202,16 +202,14 @@ public class GameFlowManager : MonoBehaviour
 
     private void RestartRun()
     {
-        // Reload the current gameplay scene for a fresh run.
+        // Reload the current gameplay scene for a fresh run, with a fade.
         runOver = false;
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        ScreenFader.Instance.FadeToScene(SceneManager.GetActiveScene().name);
     }
 
     private void ReturnToMainMenu()
     {
         runOver = false;
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(MainMenuSceneName);
+        ScreenFader.Instance.FadeToScene(MainMenuSceneName);
     }
 }
