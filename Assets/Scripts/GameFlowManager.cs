@@ -18,8 +18,6 @@ public class GameFlowManager : MonoBehaviour
     private bool stylesBuilt;
     private Texture2D dimTexture;
     private Texture2D panelTexture;
-    private Texture2D primaryButtonTexture;
-    private Texture2D secondaryButtonTexture;
     private GUIStyle panelStyle;
     private GUIStyle titleStyle;
     private GUIStyle subtitleStyle;
@@ -129,8 +127,6 @@ public class GameFlowManager : MonoBehaviour
 
         dimTexture = MakeTexture(new Color(0f, 0f, 0f, 0.72f));
         panelTexture = MakeTexture(new Color(0.11f, 0.10f, 0.13f, 1f));
-        primaryButtonTexture = MakeTexture(new Color(0.72f, 0.19f, 0.20f, 1f));
-        secondaryButtonTexture = MakeTexture(new Color(0.24f, 0.23f, 0.28f, 1f));
 
         panelStyle = new GUIStyle
         {
@@ -154,14 +150,20 @@ public class GameFlowManager : MonoBehaviour
         };
         subtitleStyle.normal.textColor = new Color(0.80f, 0.80f, 0.84f, 1f);
 
-        primaryButtonStyle = MakeButtonStyle(primaryButtonTexture, Color.white);
-        secondaryButtonStyle = MakeButtonStyle(secondaryButtonTexture, new Color(0.90f, 0.90f, 0.92f, 1f));
+        primaryButtonStyle = MakeButtonStyle(new Color(0.72f, 0.19f, 0.20f, 1f), Color.white);
+        secondaryButtonStyle = MakeButtonStyle(new Color(0.24f, 0.23f, 0.28f, 1f), new Color(0.90f, 0.90f, 0.92f, 1f));
 
         stylesBuilt = true;
     }
 
-    private static GUIStyle MakeButtonStyle(Texture2D background, Color textColor)
+    // Builds a button style that reacts to the mouse: lighter when hovered,
+    // darker when pressed, so the buttons feel responsive.
+    private static GUIStyle MakeButtonStyle(Color baseColor, Color textColor)
     {
+        Texture2D normalTexture = MakeTexture(baseColor);
+        Texture2D hoverTexture = MakeTexture(ScaleColor(baseColor, 1.18f));
+        Texture2D activeTexture = MakeTexture(ScaleColor(baseColor, 0.82f));
+
         GUIStyle style = new GUIStyle
         {
             fontSize = 22,
@@ -169,14 +171,24 @@ public class GameFlowManager : MonoBehaviour
             alignment = TextAnchor.MiddleCenter
         };
 
-        style.normal.background = background;
-        style.hover.background = background;
-        style.active.background = background;
+        style.normal.background = normalTexture;
+        style.hover.background = hoverTexture;
+        style.active.background = activeTexture;
         style.normal.textColor = textColor;
         style.hover.textColor = textColor;
         style.active.textColor = textColor;
 
         return style;
+    }
+
+    // Multiplies the RGB channels by a factor and clamps, keeping alpha intact.
+    private static Color ScaleColor(Color color, float factor)
+    {
+        return new Color(
+            Mathf.Clamp01(color.r * factor),
+            Mathf.Clamp01(color.g * factor),
+            Mathf.Clamp01(color.b * factor),
+            color.a);
     }
 
     private static Texture2D MakeTexture(Color color)
