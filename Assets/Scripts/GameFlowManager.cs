@@ -14,6 +14,11 @@ public class GameFlowManager : MonoBehaviour
 
     private bool runOver;
 
+    // Drives the defeat banner fade-in so it appears with a short transition
+    // instead of popping in, matching the panel fades elsewhere.
+    private const float FadeDuration = 0.3f;
+    private float fadeElapsed;
+
     // Cached GUI styles and textures, built once on first draw.
     private bool stylesBuilt;
     private Texture2D dimTexture;
@@ -69,11 +74,22 @@ public class GameFlowManager : MonoBehaviour
         }
 
         instance.runOver = true;
+        instance.fadeElapsed = 0f;
 
         Debug.Log("Run finished with outcome: Defeat");
 
         // Freeze all gameplay while the outcome banner is shown.
         Time.timeScale = 0f;
+    }
+
+    private void Update()
+    {
+        // Keep repainting while the banner fades in. OnGUI only repaints on change,
+        // and gameplay is frozen, so without this the fade would not animate.
+        if (runOver && fadeElapsed < FadeDuration)
+        {
+            fadeElapsed += Time.unscaledDeltaTime;
+        }
     }
 
     private void OnGUI()
@@ -84,6 +100,14 @@ public class GameFlowManager : MonoBehaviour
         }
 
         BuildStyles();
+
+        // Fade progress is advanced in Update using unscaled time, since gameplay
+        // is frozen (Time.timeScale == 0) while the banner is shown.
+        float fade = FadeDuration <= 0f ? 1f : Mathf.Clamp01(fadeElapsed / FadeDuration);
+
+        // Tint everything by the fade alpha so the whole banner eases in.
+        Color previousColor = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, fade);
 
         // Dim the whole screen behind the panel to focus attention.
         GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), dimTexture);
@@ -116,6 +140,8 @@ public class GameFlowManager : MonoBehaviour
         GUILayout.Space(28f);
 
         GUILayout.EndArea();
+
+        GUI.color = previousColor;
     }
 
     private void BuildStyles()
