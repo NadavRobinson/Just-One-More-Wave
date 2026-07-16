@@ -443,7 +443,7 @@ MonoBehaviour:
   maxHealth: 3
   healthFill: {fileID: 8821008057876398372}
   waveGoldReward: 2
-  deathSound: {fileID: 8300000, guid: bd8857660a16ba549b8cc522d93d9117, type: 3}
+  deathSound: {fileID: 8300000, guid: 558f9f56f603a954b8d45e17e89341d9, type: 3}
   freezeOverlayColor: {r: 0.7, g: 0.9, b: 1, a: 0.45}
   freezeOverlayPadding: {x: 0.2, y: 0.2}
   freezeOverlayOffset: {x: -0.24, y: 0}

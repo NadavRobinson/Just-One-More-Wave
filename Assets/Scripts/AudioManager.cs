@@ -32,6 +32,12 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip menuMusicClip;
     [SerializeField] private AudioClip gameplayMusicClip;
 
+    [Header("Music")]
+    [Tooltip("Seconds to crossfade between music tracks.")]
+    [SerializeField] private float musicFadeDuration = 1f;
+
+    private Coroutine musicFadeRoutine;
+
     // Exposed AudioMixer parameter names. These must match the names exposed
     // on the mixer in the Unity editor exactly.
     public const string MasterParam = "MasterVolume";
@@ -82,8 +88,9 @@ public class AudioManager : MonoBehaviour
         SetSFXVolume(PlayerPrefs.GetFloat(SFXPrefKey, 1f), save: false);
     }
 
-    /// <summary>Play a looping music track. Passing the same clip that is already
-    /// playing is a no-op so we don't restart music on every scene load.</summary>
+    /// <summary>Play a looping music track, crossfading from whatever is currently
+    /// playing. Passing the same clip that is already playing is a no-op so we
+    /// don't restart music on every scene load.</summary>
     public void PlayMusic(AudioClip clip)
     {
         if (musicSource == null || clip == null)
@@ -96,15 +103,58 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
-        musicSource.clip = clip;
+        // Fade out the old track, swap, fade the new one in. Restart cleanly if a
+        // previous fade is still running.
+        if (musicFadeRoutine != null)
+        {
+            StopCoroutine(musicFadeRoutine);
+        }
+        musicFadeRoutine = StartCoroutine(CrossfadeMusic(clip));
+    }
+
+    private System.Collections.IEnumerator CrossfadeMusic(AudioClip nextClip)
+    {
+        // Fade out the current track (only if something is actually playing).
+        if (musicSource.isPlaying)
+        {
+            yield return FadeMusicVolume(musicSource.volume, 0f);
+        }
+
+        musicSource.clip = nextClip;
         musicSource.loop = true;
+        musicSource.volume = 0f;
         musicSource.Play();
+
+        // Fade the new track up to full source volume. The mixer's MusicVolume
+        // param still governs the user-facing level, so this stays at 1.
+        yield return FadeMusicVolume(0f, 1f);
+
+        musicFadeRoutine = null;
+    }
+
+    private System.Collections.IEnumerator FadeMusicVolume(float from, float to)
+    {
+        float elapsed = 0f;
+        while (elapsed < musicFadeDuration)
+        {
+            // Unscaled so the fade still runs while the game is paused (timeScale 0).
+            elapsed += Time.unscaledDeltaTime;
+            musicSource.volume = Mathf.Lerp(from, to, elapsed / musicFadeDuration);
+            yield return null;
+        }
+
+        musicSource.volume = to;
     }
 
     public void StopMusic()
     {
         if (musicSource != null)
         {
+            if (musicFadeRoutine != null)
+            {
+                StopCoroutine(musicFadeRoutine);
+                musicFadeRoutine = null;
+            }
             musicSource.Stop();
         }
     }
