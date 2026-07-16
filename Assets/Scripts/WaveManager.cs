@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class WaveManager : MonoBehaviour
 {
+    private const int BaseWaveNumber = 1;
+
     [Header("Spawner Reference")]
     [SerializeField] private EnemySpawner enemySpawner;
 
@@ -25,17 +27,24 @@ public class WaveManager : MonoBehaviour
     [Header("Upgrade setting")]
     [SerializeField] private UpgradeManager upgradeManager;
 
+    private int startingEnemyCount;
     private int enemiesAlive;
     private int enemiesSpawned;
-    private int waveNumber = 1;
+    private int waveNumber = BaseWaveNumber;
     private int enemyRnd;
     private int availableEnemyTypes = 1;
 
     private bool finishedSpawning;
     private bool isChangingWave;
 
+    private void Awake()
+    {
+        startingEnemyCount = enemyCount;
+    }
+
     private void Start()
     {
+        ApplyPermanentStartingWave();
         RunProgressionManager.BeginRun();
 
         // Start the first wave when the game begins.
@@ -192,5 +201,12 @@ public class WaveManager : MonoBehaviour
         {
             enemyAttack.ScaleForWave(waveNumber, enemyDamageScalePerWave);
         }
+    }
+
+    private void ApplyPermanentStartingWave()
+    {
+        int configuredStartingWave = Mathf.Max(BaseWaveNumber, PermanentUpgradeManager.GetStartingWave());
+        waveNumber = configuredStartingWave;
+        enemyCount = startingEnemyCount + ((configuredStartingWave - BaseWaveNumber) * enemyIncreasePerWave);
     }
 }
