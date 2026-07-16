@@ -7,6 +7,10 @@ public class CastleHealth : MonoBehaviour
     [SerializeField] private int maxHealth = 100;
     [SerializeField] private Image healthFill;
 
+    [Header("Audio")]
+    [Tooltip("Optional sound played through the AudioManager when the castle is hit.")]
+    [SerializeField] private AudioClip hitSound;
+
     private int currentHealth;
 
     private void Awake()
@@ -25,6 +29,11 @@ public class CastleHealth : MonoBehaviour
 
     public void TakeDamage(int damageAmount)
     {
+        if (AudioManager.Instance != null && hitSound != null)
+        {
+            AudioManager.Instance.PlaySFX(hitSound);
+        }
+
         // Reduce health by the received damage.
         currentHealth -= damageAmount;
 

@@ -6,7 +6,9 @@ using TMPro; // For TextMeshPro Dropdowns
 public class SettingsMenu : MonoBehaviour
 {
     [Header("UI References")]
-    [SerializeField] private Slider volumeSlider;
+    [SerializeField] private Slider volumeSlider; // Master volume
+    [SerializeField] private Slider musicSlider;  // Optional
+    [SerializeField] private Slider sfxSlider;    // Optional
     [SerializeField] private Toggle fullscreenToggle;
     [SerializeField] private TMP_Dropdown resolutionDropdown;
 
@@ -48,8 +50,20 @@ public class SettingsMenu : MonoBehaviour
         // 2. Load Saved Settings (Volume & Fullscreen)
         if (volumeSlider != null)
         {
-            volumeSlider.value = PlayerPrefs.GetFloat("VolumePreference", 1f); // Default max volume
+            volumeSlider.value = PlayerPrefs.GetFloat(AudioManager.MasterPrefKey, 1f); // Default max volume
             SetVolume(volumeSlider.value);
+        }
+
+        if (musicSlider != null)
+        {
+            musicSlider.value = PlayerPrefs.GetFloat(AudioManager.MusicPrefKey, 1f);
+            SetMusicVolume(musicSlider.value);
+        }
+
+        if (sfxSlider != null)
+        {
+            sfxSlider.value = PlayerPrefs.GetFloat(AudioManager.SFXPrefKey, 1f);
+            SetSFXVolume(sfxSlider.value);
         }
 
         if (fullscreenToggle != null)
@@ -61,15 +75,41 @@ public class SettingsMenu : MonoBehaviour
         }
     }
 
-    // Called when the Volume Slider is changed
+    // Called when the Master Volume Slider is changed
     public void SetVolume(float volume)
     {
-        // This changes the global volume of the entire game
-        AudioListener.volume = volume;
-        
-        // Save the setting
-        PlayerPrefs.SetFloat("VolumePreference", volume);
-        PlayerPrefs.Save();
+        if (AudioManager.Instance != null)
+        {
+            // Route through the mixer + PlayerPrefs.
+            AudioManager.Instance.SetMasterVolume(volume);
+        }
+        else
+        {
+            // Fallback only when no AudioManager exists in the scene at all
+            // (e.g. a standalone menu). Here the AudioListener is the only gain
+            // stage, so driving it directly is correct.
+            AudioListener.volume = volume;
+            PlayerPrefs.SetFloat(AudioManager.MasterPrefKey, volume);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // Called when the Music Volume Slider is changed
+    public void SetMusicVolume(float volume)
+    {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.SetMusicVolume(volume);
+        }
+    }
+
+    // Called when the SFX Volume Slider is changed
+    public void SetSFXVolume(float volume)
+    {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.SetSFXVolume(volume);
+        }
     }
 
     // Called when the Fullscreen Toggle is changed
