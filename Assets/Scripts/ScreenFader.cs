@@ -7,9 +7,9 @@ using UnityEngine.SceneManagement;
 // Self-creates at runtime, so no scene setup is needed.
 public class ScreenFader : MonoBehaviour
 {
-    // Duration of a single fade (out or in). Kept short so it reads as a
-    // transition without slowing the game down.
-    private const float FadeDuration = 0.3f;
+    // Duration of a single fade (out or in). Long enough to read as a smooth
+    // transition without dragging.
+    private const float FadeDuration = 0.7f;
 
     private static ScreenFader instance;
 
@@ -85,6 +85,13 @@ public class ScreenFader : MonoBehaviour
     private IEnumerator FadeAndLoad(string sceneName)
     {
         isTransitioning = true;
+
+        // Fade the music down in sync with the screen fading to black. The next
+        // scene's MusicPlayer fades its own track back in after the load.
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.FadeOutMusic(FadeDuration);
+        }
 
         // Fade out over the current (possibly paused) game.
         yield return Fade(alpha, 1f);

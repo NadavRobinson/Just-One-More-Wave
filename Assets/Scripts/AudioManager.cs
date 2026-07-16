@@ -98,8 +98,19 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
+        // Already playing this track at (near) full volume: nothing to do. But if
+        // it was ducked to silence (e.g. by a scene-change fade-out), fade it back
+        // in rather than leaving it muted.
         if (musicSource.clip == clip && musicSource.isPlaying)
         {
+            if (musicSource.volume < 0.99f)
+            {
+                if (musicFadeRoutine != null)
+                {
+                    StopCoroutine(musicFadeRoutine);
+                }
+                musicFadeRoutine = StartCoroutine(FadeMusicIn());
+            }
             return;
         }
 
@@ -132,6 +143,12 @@ public class AudioManager : MonoBehaviour
         musicFadeRoutine = null;
     }
 
+    private System.Collections.IEnumerator FadeMusicIn()
+    {
+        yield return FadeMusicVolume(musicSource.volume, 1f);
+        musicFadeRoutine = null;
+    }
+
     private System.Collections.IEnumerator FadeMusicVolume(float from, float to)
     {
         float elapsed = 0f;
@@ -157,6 +174,38 @@ public class AudioManager : MonoBehaviour
             }
             musicSource.Stop();
         }
+    }
+
+    /// <summary>Fade the current music down to silence over the given time, without
+    /// swapping tracks. Used to sync the music with a screen fade-to-black before a
+    /// scene change; the next scene's MusicPlayer then fades its track back in.</summary>
+    public void FadeOutMusic(float duration)
+    {
+        if (musicSource == null || !musicSource.isPlaying)
+        {
+            return;
+        }
+
+        if (musicFadeRoutine != null)
+        {
+            StopCoroutine(musicFadeRoutine);
+        }
+        musicFadeRoutine = StartCoroutine(FadeOutRoutine(duration));
+    }
+
+    private System.Collections.IEnumerator FadeOutRoutine(float duration)
+    {
+        float from = musicSource.volume;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            musicSource.volume = Mathf.Lerp(from, 0f, elapsed / duration);
+            yield return null;
+        }
+
+        musicSource.volume = 0f;
+        musicFadeRoutine = null;
     }
 
     /// <summary>Play a one-shot sound effect.</summary>
