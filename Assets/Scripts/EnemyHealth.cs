@@ -13,6 +13,10 @@ public class EnemyHealth : MonoBehaviour
     [Header("Reward Settings")]
     [SerializeField] private int waveGoldReward = 2;
 
+    [Header("Audio")]
+    [Tooltip("Optional death sound played through the AudioManager (SFX channel).")]
+    [SerializeField] private AudioClip deathSound;
+
     [Header("Freeze Visual Settings")]
     [SerializeField] private Color freezeOverlayColor = new Color(0.7f, 0.9f, 1f, 0.45f);
     [SerializeField] private Vector2 freezeOverlayPadding = new Vector2(0.2f, 0.2f);
@@ -115,6 +119,11 @@ public class EnemyHealth : MonoBehaviour
         }
 
         isDead = true;
+
+        if (AudioManager.Instance != null && deathSound != null)
+        {
+            AudioManager.Instance.PlaySFX(deathSound);
+        }
 
         RunProgressionManager.RegisterEnemyDefeated(waveGoldReward, GetRewardPopupPosition());
 

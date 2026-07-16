@@ -341,7 +341,7 @@ public class UpgradeManager : MonoBehaviour
         TextMeshProUGUI title = CreateCardText(cardRect, "Title", new Vector2(0f, 76f), new Vector2(210f, 44f), 24f, FontStyles.Bold);
         TextMeshProUGUI rarity = CreateCardText(cardRect, "Rarity", new Vector2(0f, 30f), new Vector2(180f, 32f), 18f, FontStyles.Normal);
         TextMeshProUGUI description = CreateCardText(cardRect, "Description", new Vector2(0f, -36f), new Vector2(210f, 110f), 18f, FontStyles.Normal);
-        description.enableWordWrapping = true;
+        description.textWrappingMode = TextWrappingModes.Normal;
 
         UpgradeCardUI cardUi = cardObject.GetComponent<UpgradeCardUI>();
         cardUi.ConfigureTextReferences(title, description, rarity);

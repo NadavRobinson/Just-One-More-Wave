@@ -442,6 +442,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 3
   healthFill: {fileID: 8821008057876398372}
+  waveGoldReward: 2
+  deathSound: {fileID: 8300000, guid: bd8857660a16ba549b8cc522d93d9117, type: 3}
+  freezeOverlayColor: {r: 0.7, g: 0.9, b: 1, a: 0.45}
+  freezeOverlayPadding: {x: 0.2, y: 0.2}
+  freezeOverlayOffset: {x: -0.24, y: 0}
+  freezeOverlayExtraSize: {x: 1.5, y: 1.25}
 --- !u!114 &7880034698277599973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,6 +460,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86cff3f8625a8a34081123c31adf9462, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1122334455667788990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3558591469369097991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd5e421588cb4c559df8ab0e85b5939e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bloodEffectPrefab: {fileID: 0}
+  hitBloodScale: 0.6
+  deathBloodScale: 1.4
+  bloodColor: {r: 0.7, g: 0, b: 0, a: 1}
+  flashColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  flashDuration: 0.1
+  hitPunchScale: 1.12
+  hitPunchDuration: 0.1
+  playSpawnEffect: 1
+  spawnDuration: 0.25
+  spawnStartScale: 0.2
+  useFadeDeath: 1
+  useAnimatorDeath: 0
+  deathTrigger: Death
+  useAnimatorHurt: 0
+  hurtTrigger: Hurt
+  deathFadeDuration: 0.45
+  hitSound: {fileID: 0}
+  deathSound: {fileID: 0}
+  soundVolume: 0.7
 --- !u!1 &3721420240793580670
 GameObject:
   m_ObjectHideFlags: 0
@@ -604,35 +642,3 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &1122334455667788990
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3558591469369097991}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fd5e421588cb4c559df8ab0e85b5939e, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  bloodEffectPrefab: {fileID: 0}
-  hitBloodScale: 0.6
-  deathBloodScale: 1.4
-  bloodColor: {r: 0.7, g: 0, b: 0, a: 1}
-  flashColor: {r: 1, g: 0.25, b: 0.25, a: 1}
-  flashDuration: 0.1
-  hitPunchScale: 1.12
-  hitPunchDuration: 0.1
-  playSpawnEffect: 1
-  spawnDuration: 0.25
-  spawnStartScale: 0.2
-  useFadeDeath: 1
-  useAnimatorDeath: 0
-  deathTrigger: Death
-  useAnimatorHurt: 0
-  hurtTrigger: Hurt
-  deathFadeDuration: 0.45
-  hitSound: {fileID: 0}
-  deathSound: {fileID: 0}
-  soundVolume: 0.7
