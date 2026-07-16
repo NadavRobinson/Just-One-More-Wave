@@ -37,3 +37,6 @@
 # Crash reports
 sysinfo.txt
 
+# Claude Code local working memory (not part of the game)
+/memory/
+
