@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // Purpose: Central place for scene navigation and quitting the game.
 // Button OnClick events call these public methods so scene names live in one file.
@@ -22,6 +21,7 @@ public class SceneLoader : MonoBehaviour
     }
 
     // Load any scene by name, with a safety check and time-scale reset.
+    // Routed through ScreenFader so the change fades to black and back.
     public void LoadSceneByName(string sceneName)
     {
         if (string.IsNullOrEmpty(sceneName))
@@ -30,10 +30,8 @@ public class SceneLoader : MonoBehaviour
             return;
         }
 
-        // Make sure gameplay is not left paused after a scene change (pause menu safety).
-        Time.timeScale = 1f;
-
-        SceneManager.LoadScene(sceneName);
+        // ScreenFader resets the time scale before loading (pause menu safety).
+        ScreenFader.Instance.FadeToScene(sceneName);
     }
 
     // Quit the game. Stops play mode in the editor, quits the app in a build.

@@ -71,11 +71,21 @@ public class MainMenuController : MonoBehaviour
     }
 
     // Safely toggle a panel that may not be assigned yet.
+    // Showing a panel fades it in; hiding is immediate.
     private void SetPanel(GameObject panel, bool visible)
     {
-        if (panel != null)
+        if (panel == null)
         {
-            panel.SetActive(visible);
+            return;
+        }
+
+        if (visible)
+        {
+            UIPanelTransition.Show(panel);
+        }
+        else
+        {
+            panel.SetActive(false);
         }
     }
 }

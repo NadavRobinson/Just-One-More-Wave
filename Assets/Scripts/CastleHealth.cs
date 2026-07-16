@@ -112,8 +112,11 @@ public class CastleHealth : MonoBehaviour
 
         RunProgressionManager.RegisterRunEnded(waveReached);
 
-        // Later this should trigger game over instead of destroying the castle.
-        Destroy(gameObject);
+        // Trigger the game-over (defeat) flow: freeze gameplay and show the outcome banner.
+        GameFlowManager.TriggerDefeat();
+
+        // Hide the fallen castle without leaving the scene, so the defeat banner stays visible.
+        gameObject.SetActive(false);
     }
 
     private Image FindHealthFill()

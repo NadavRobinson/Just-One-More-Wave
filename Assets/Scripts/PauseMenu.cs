@@ -35,8 +35,8 @@ public class PauseMenu : MonoBehaviour
     {
         isPaused = true;
         Time.timeScale = 0f; // Stops the game time
-        pauseMenuPanel.SetActive(true);
         settingsPanel.SetActive(false); // Make sure settings isn't open by default
+        UIPanelTransition.Show(pauseMenuPanel); // Fade the pause menu in
     }
 
     public void ResumeGame()
@@ -49,16 +49,16 @@ public class PauseMenu : MonoBehaviour
 
     public void OpenSettings()
     {
-        // Hide the pause menu and show settings
+        // Hide the pause menu and fade settings in
         pauseMenuPanel.SetActive(false);
-        settingsPanel.SetActive(true);
+        UIPanelTransition.Show(settingsPanel);
     }
 
     public void CloseSettings()
     {
-        // Hide the settings and return to pause menu
+        // Hide the settings and fade the pause menu back in
         settingsPanel.SetActive(false);
-        pauseMenuPanel.SetActive(true);
+        UIPanelTransition.Show(pauseMenuPanel);
     }
 
     public void QuitGame()
@@ -69,8 +69,8 @@ public class PauseMenu : MonoBehaviour
 
     public void GoToMainMenu()
     {
-        // Resume time so the next scene isn't frozen
-        Time.timeScale = 1f;
-        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+        // Fade to the main menu. ScreenFader resets the time scale before loading
+        // so the next scene isn't frozen.
+        ScreenFader.Instance.FadeToScene("MainMenu");
     }
 }
