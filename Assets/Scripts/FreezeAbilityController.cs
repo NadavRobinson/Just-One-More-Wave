@@ -3,7 +3,7 @@ using UnityEngine;
 public class FreezeAbilityController : MonoBehaviour
 {
     private const float FreezeDuration = 3f;
-    private const float FreezeCooldown = 15f;
+    private const float BaseFreezeCooldown = 15f;
 
     private static FreezeAbilityController instance;
 
@@ -102,7 +102,12 @@ public class FreezeAbilityController : MonoBehaviour
             }
         }
 
-        nextReadyTime = Time.time + FreezeCooldown;
+        nextReadyTime = Time.time + GetCurrentCooldown();
         Debug.Log("Freeze ability activated for " + enemies.Length + " enemies.");
+    }
+
+    private float GetCurrentCooldown()
+    {
+        return Mathf.Max(4f, BaseFreezeCooldown - PermanentUpgradeManager.GetFreezeCooldownReduction());
     }
 }

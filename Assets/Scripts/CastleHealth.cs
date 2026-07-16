@@ -20,6 +20,8 @@ public class CastleHealth : MonoBehaviour
             healthFill = FindHealthFill();
         }
 
+        maxHealth += PermanentUpgradeManager.GetCastleStartHealthBonus();
+
         // Set castle health when the game starts.
         currentHealth = maxHealth;
 

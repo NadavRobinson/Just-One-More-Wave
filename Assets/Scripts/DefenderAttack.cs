@@ -35,6 +35,13 @@ public class DefenderAttack : MonoBehaviour
         {
             firePoint = transform;
         }
+
+        damage += PermanentUpgradeManager.GetArcherDamageBonus();
+
+        if (attackRangeCollider != null)
+        {
+            attackRangeCollider.radius += PermanentUpgradeManager.GetArcherRangeBonus();
+        }
     }
 
     private void Update()
