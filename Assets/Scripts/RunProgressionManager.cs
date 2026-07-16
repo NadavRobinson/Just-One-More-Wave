@@ -39,6 +39,11 @@ public class RunProgressionManager : MonoBehaviour
 
     public static bool TrySpendCurrency(int amount)
     {
+        if (GameCheatSettings.HasInfiniteCurrency)
+        {
+            return true;
+        }
+
         int safeAmount = Mathf.Max(0, amount);
         if (safeAmount <= 0)
         {
@@ -54,6 +59,44 @@ public class RunProgressionManager : MonoBehaviour
         PlayerPrefs.SetInt(TotalCurrencyKey, totalCurrency - safeAmount);
         PlayerPrefs.Save();
         return true;
+    }
+
+    public static void AddCurrency(int amount)
+    {
+        int safeAmount = Mathf.Max(0, amount);
+        if (safeAmount <= 0)
+        {
+            return;
+        }
+
+        PlayerPrefs.SetInt(TotalCurrencyKey, TotalCurrency + safeAmount);
+        PlayerPrefs.Save();
+    }
+
+    public static void SetTotalCurrency(int amount)
+    {
+        PlayerPrefs.SetInt(TotalCurrencyKey, Mathf.Max(0, amount));
+        PlayerPrefs.Save();
+    }
+
+    public static void SetCurrentRunGold(int amount)
+    {
+        if (instance == null)
+        {
+            EnsureInstance();
+        }
+
+        instance.currentRunGold = Mathf.Max(0, amount);
+    }
+
+    public static void SetPendingWaveGold(int amount)
+    {
+        if (instance == null)
+        {
+            EnsureInstance();
+        }
+
+        instance.pendingWaveGold = Mathf.Max(0, amount);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

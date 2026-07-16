@@ -128,6 +128,11 @@ public static class PermanentUpgradeManager
             return false;
         }
 
+        if (GameCheatSettings.HasInfiniteCurrency)
+        {
+            return true;
+        }
+
         return RunProgressionManager.TotalCurrency >= GetCurrentCost(id);
     }
 
@@ -281,6 +286,51 @@ public static class PermanentUpgradeManager
     public static int GetStartingWave()
     {
         return 1 + GetLevel(PermanentUpgradeId.WaveStart);
+    }
+
+    public static int GetRefundValue()
+    {
+        int totalRefund = 0;
+
+        for (int i = 0; i < Definitions.Length; i++)
+        {
+            PermanentUpgradeDefinition definition = Definitions[i];
+            int level = GetLevel(definition.Id);
+            if (level <= 0)
+            {
+                continue;
+            }
+
+            if (!definition.IsRepeatable)
+            {
+                totalRefund += definition.Cost;
+                continue;
+            }
+
+            for (int purchaseIndex = 0; purchaseIndex < level; purchaseIndex++)
+            {
+                totalRefund += definition.Cost + (purchaseIndex * 5000);
+            }
+        }
+
+        return totalRefund;
+    }
+
+    public static int RefundAndResetAll()
+    {
+        int refund = GetRefundValue();
+        if (refund > 0)
+        {
+            RunProgressionManager.AddCurrency(refund);
+        }
+
+        for (int i = 0; i < Definitions.Length; i++)
+        {
+            PlayerPrefs.DeleteKey(GetKey(Definitions[i].Id));
+        }
+
+        PlayerPrefs.Save();
+        return refund;
     }
 
     private static string GetKey(PermanentUpgradeId id)
