@@ -25,6 +25,7 @@ public class MainMenuController : MonoBehaviour
     private void Start()
     {
         EnsureShopUi();
+        EnsureQuitButtonLabel();
 
         // Always begin on the main panel with the others hidden.
         ShowMainPanel();
@@ -167,7 +168,7 @@ public class MainMenuController : MonoBehaviour
             "ShopButton",
             mainPanel.transform,
             templateRect,
-            new Vector2(0f, -180f),
+            new Vector2(0f, -270f),
             "Shop",
             ShowShopPanel);
     }
@@ -195,6 +196,7 @@ public class MainMenuController : MonoBehaviour
         CreatePanelTextBlock(panelRect, "ShopStatsText", new Vector2(0f, 255f), new Vector2(760f, 110f), 24f, TextAlignmentOptions.Center);
         CreatePanelTextBlock(panelRect, "ShopInfoText", new Vector2(0f, 185f), new Vector2(960f, 70f), 19f, TextAlignmentOptions.Center);
         CreateUpgradeTree(panelRect);
+        CreateResetButton(panelRect);
         CreateBackButton(panelRect);
 
         panelObject.SetActive(false);
@@ -291,6 +293,29 @@ public class MainMenuController : MonoBehaviour
             ShowMainPanel);
     }
 
+    private void CreateResetButton(RectTransform parent)
+    {
+        RectTransform templateRect = FindButtonTemplateRect();
+        if (templateRect == null)
+        {
+            return;
+        }
+
+        GameObject buttonObject = CreateMenuButton(
+            "ResetShopButton",
+            parent,
+            templateRect,
+            new Vector2(320f, -560f),
+            "Reset Shop",
+            ResetShopProgress);
+
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        if (buttonRect != null)
+        {
+            buttonRect.sizeDelta = new Vector2(260f, templateRect.sizeDelta.y);
+        }
+    }
+
     private void CreatePanelTitle(RectTransform parent, string objectName, string text, Vector2 anchoredPosition, float fontSize)
     {
         GameObject titleObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -334,7 +359,8 @@ public class MainMenuController : MonoBehaviour
         infoText.text =
             "Permanent upgrades are the next step." +
             "\nUnlock the tree first, then build each branch toward stronger runs." +
-            "\nCurrent run start: wave " + startingWave + ".";
+            "\nCurrent run start: wave " + startingWave + "." +
+            "\nReset Shop refunds all spent gold and clears permanent upgrades.";
 
         RefreshUpgradeButtons();
     }
@@ -394,6 +420,12 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
+        RefreshShopPanelText();
+    }
+
+    private void ResetShopProgress()
+    {
+        PermanentUpgradeManager.RefundAndResetAll();
         RefreshShopPanelText();
     }
 
@@ -508,5 +540,27 @@ public class MainMenuController : MonoBehaviour
 
         Transform panelTransform = parent.Find(panelName);
         return panelTransform != null ? panelTransform.gameObject : null;
+    }
+
+    private void EnsureQuitButtonLabel()
+    {
+        if (mainPanel == null)
+        {
+            return;
+        }
+
+        Transform exitButton = mainPanel.transform.Find("ExitButton");
+        if (exitButton == null)
+        {
+            return;
+        }
+
+        TextMeshProUGUI exitText = exitButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (exitText != null)
+        {
+            exitText.text = "Quit to Desktop";
+            exitText.enableWordWrapping = false;
+            exitText.fontSize = Mathf.Min(exitText.fontSize, 34f);
+        }
     }
 }
