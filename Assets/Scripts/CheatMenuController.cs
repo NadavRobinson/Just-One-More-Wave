@@ -412,7 +412,7 @@ public class CheatMenuController : MonoBehaviour
     private void RefreshReferences()
     {
         waveManager = FindAnyObjectByType<WaveManager>();
-        defenderAttack = FindAnyObjectByType<DefenderAttack>();
+        defenderAttack = FindAnyObjectByType<DefenderAttack>(FindObjectsInactive.Include);
         castleHealth = FindAnyObjectByType<CastleHealth>();
         upgradeManager = FindAnyObjectByType<UpgradeManager>();
     }
