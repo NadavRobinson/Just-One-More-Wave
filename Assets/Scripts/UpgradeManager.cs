@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class UpgradeManager : MonoBehaviour
 {
+    public static bool IsUpgradeMenuOpen = false;
+
     [System.Serializable]
     private struct RarityWeight
     {
@@ -80,6 +82,7 @@ public class UpgradeManager : MonoBehaviour
 
         // Show the upgrade card panel.
         upgradePanel.gameObject.SetActive(true);
+        IsUpgradeMenuOpen = true;
 
         // Stop safely if no upgrades were assigned.
         if (allUpgrades == null || allUpgrades.Length == 0)
@@ -218,6 +221,7 @@ public class UpgradeManager : MonoBehaviour
 
         // Hide the upgrade panel after one card is selected.
         upgradePanel.gameObject.SetActive(false);
+        IsUpgradeMenuOpen = false;
 
         // Continue to the next wave after the upgrade selection.
         if (waveManager == null)

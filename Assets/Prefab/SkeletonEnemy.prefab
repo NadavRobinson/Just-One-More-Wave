@@ -1551,16 +1551,71 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 5.371
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 6211993830717898621, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       insertIndex: 1
       addedObject: {fileID: 7251154981759832255}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3558591469369097991, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5421608189218094007}
   m_SourcePrefab: {fileID: 100100000, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
 --- !u!4 &4581990436585366760 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6211993830717898621, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
   m_PrefabInstance: {fileID: 7612191125707938709}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6395471463117825170 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3558591469369097991, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+  m_PrefabInstance: {fileID: 7612191125707938709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!61 &5421608189218094007
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6395471463117825170}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: -0.7, y: 2.6}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2.2, y: 5.2}
+  m_EdgeRadius: 0
