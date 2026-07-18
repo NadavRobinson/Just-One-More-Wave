@@ -1,5 +1,7 @@
 public static class GameCheatSettings
 {
+    public static bool HasInfiniteCurrency { get; set; }
+
     public static bool HasEnemyAttackDamageOverride { get; set; }
     public static int EnemyAttackDamageOverride { get; set; }
 

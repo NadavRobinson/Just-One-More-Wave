@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
+using System.Collections;
 
 public class EnemyHealth : MonoBehaviour
 {
@@ -12,6 +13,10 @@ public class EnemyHealth : MonoBehaviour
 
     [Header("Reward Settings")]
     [SerializeField] private int waveGoldReward = 2;
+
+    [Header("Audio")]
+    [Tooltip("Optional death sound played through the AudioManager (SFX channel).")]
+    [SerializeField] private AudioClip deathSound;
 
     [Header("Freeze Visual Settings")]
     [SerializeField] private Color freezeOverlayColor = new Color(0.7f, 0.9f, 1f, 0.45f);
@@ -28,6 +33,8 @@ public class EnemyHealth : MonoBehaviour
     private EnemyAttack enemyAttack;
     private GameObject freezeOverlayObject;
     private float freezeVisualEndTime;
+    private float freezeDamageEndTime;
+    private Coroutine freezeDamageCoroutine;
 
     private static Sprite freezeOverlaySprite;
 
@@ -115,6 +122,11 @@ public class EnemyHealth : MonoBehaviour
         }
 
         isDead = true;
+
+        if (AudioManager.Instance != null && deathSound != null)
+        {
+            AudioManager.Instance.PlaySFX(deathSound);
+        }
 
         RunProgressionManager.RegisterEnemyDefeated(waveGoldReward, GetRewardPopupPosition());
 
@@ -210,7 +222,41 @@ public class EnemyHealth : MonoBehaviour
             enemyAttack.ApplyFreeze(duration);
         }
 
+        ApplyFreezeDamageOverTime(duration);
         ShowFreezeVisual(duration);
+    }
+
+    private void ApplyFreezeDamageOverTime(float duration)
+    {
+        int damagePerSecond = PermanentUpgradeManager.GetFreezeDamagePerSecond();
+        if (damagePerSecond <= 0)
+        {
+            return;
+        }
+
+        freezeDamageEndTime = Mathf.Max(freezeDamageEndTime, Time.time + duration);
+
+        if (freezeDamageCoroutine == null)
+        {
+            freezeDamageCoroutine = StartCoroutine(FreezeDamageRoutine(damagePerSecond));
+        }
+    }
+
+    private IEnumerator FreezeDamageRoutine(int damagePerSecond)
+    {
+        while (!isDead && Time.time < freezeDamageEndTime)
+        {
+            yield return new WaitForSeconds(1f);
+
+            if (isDead || Time.time > freezeDamageEndTime)
+            {
+                break;
+            }
+
+            TakeDamage(damagePerSecond);
+        }
+
+        freezeDamageCoroutine = null;
     }
 
     private int GetConfiguredWaveGoldReward()

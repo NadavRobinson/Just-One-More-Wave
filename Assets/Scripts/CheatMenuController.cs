@@ -31,6 +31,11 @@ public class CheatMenuController : MonoBehaviour
     private string castleMaxHealthText = string.Empty;
     private string castleCurrentHealthText = string.Empty;
 
+    private string totalCurrencyText = string.Empty;
+    private string currentRunGoldText = string.Empty;
+    private string pendingWaveGoldText = string.Empty;
+    private string freezeCooldownText = string.Empty;
+
     private string enemyAttackDamageText = string.Empty;
     private string enemyMaxHealthText = string.Empty;
     private string enemyMoveSpeedText = string.Empty;
@@ -94,6 +99,14 @@ public class CheatMenuController : MonoBehaviour
         GUILayout.Space(8f);
         GUILayout.Label("Defender");
         DrawDefenderSection();
+
+        GUILayout.Space(8f);
+        GUILayout.Label("Progression");
+        DrawProgressionSection();
+
+        GUILayout.Space(8f);
+        GUILayout.Label("Abilities");
+        DrawAbilitySection();
 
         GUILayout.Space(8f);
         GUILayout.Label("Castle");
@@ -175,6 +188,61 @@ public class CheatMenuController : MonoBehaviour
         {
             ApplyCastleSettings();
         }
+    }
+
+    private void DrawProgressionSection()
+    {
+        DrawTextFieldRow("Total gold", ref totalCurrencyText);
+        DrawTextFieldRow("Run gold", ref currentRunGoldText);
+        DrawTextFieldRow("Pending gold", ref pendingWaveGoldText);
+
+        GameCheatSettings.HasInfiniteCurrency = GUILayout.Toggle(GameCheatSettings.HasInfiniteCurrency, "Infinite money");
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Apply Money"))
+        {
+            ApplyProgressionSettings();
+        }
+
+        if (GUILayout.Button("+1000 Gold"))
+        {
+            RunProgressionManager.AddCurrency(1000);
+            SyncFieldsFromGame();
+        }
+        GUILayout.EndHorizontal();
+    }
+
+    private void DrawAbilitySection()
+    {
+        GUILayout.Label("Freeze unlocked: " + (FreezeAbilityController.IsUnlockedForRun ? "Yes" : "No"));
+        DrawTextFieldRow("Freeze cooldown", ref freezeCooldownText);
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Unlock Freeze"))
+        {
+            FreezeAbilityController.UnlockForRun();
+            SyncFieldsFromGame();
+        }
+
+        if (GUILayout.Button("Remove Freeze"))
+        {
+            FreezeAbilityController.LockForRun();
+            SyncFieldsFromGame();
+        }
+        GUILayout.EndHorizontal();
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Freeze Ready"))
+        {
+            FreezeAbilityController.SetCooldownRemaining(0f);
+            SyncFieldsFromGame();
+        }
+
+        if (GUILayout.Button("Apply Ability"))
+        {
+            ApplyAbilitySettings();
+        }
+        GUILayout.EndHorizontal();
     }
 
     private void DrawEnemySection()
@@ -269,6 +337,36 @@ public class CheatMenuController : MonoBehaviour
         SyncFieldsFromGame();
     }
 
+    private void ApplyProgressionSettings()
+    {
+        if (TryParseInt(totalCurrencyText, out int totalCurrency))
+        {
+            RunProgressionManager.SetTotalCurrency(totalCurrency);
+        }
+
+        if (TryParseInt(currentRunGoldText, out int currentRunGold))
+        {
+            RunProgressionManager.SetCurrentRunGold(currentRunGold);
+        }
+
+        if (TryParseInt(pendingWaveGoldText, out int pendingWaveGold))
+        {
+            RunProgressionManager.SetPendingWaveGold(pendingWaveGold);
+        }
+
+        SyncFieldsFromGame();
+    }
+
+    private void ApplyAbilitySettings()
+    {
+        if (TryParseFloat(freezeCooldownText, out float freezeCooldown))
+        {
+            FreezeAbilityController.SetCooldownRemaining(freezeCooldown);
+        }
+
+        SyncFieldsFromGame();
+    }
+
     private void ApplyEnemySettings()
     {
         if (TryParseInt(enemyAttackDamageText, out int enemyAttackDamage))
@@ -348,6 +446,11 @@ public class CheatMenuController : MonoBehaviour
             castleMaxHealthText = castleHealth != null ? castleHealth.MaxHealth.ToString(CultureInfo.InvariantCulture) : castleMaxHealthText;
             castleCurrentHealthText = castleHealth != null ? castleHealth.CurrentHealth.ToString(CultureInfo.InvariantCulture) : castleCurrentHealthText;
         }
+
+        totalCurrencyText = RunProgressionManager.TotalCurrency.ToString(CultureInfo.InvariantCulture);
+        currentRunGoldText = RunProgressionManager.CurrentRunGold.ToString(CultureInfo.InvariantCulture);
+        pendingWaveGoldText = RunProgressionManager.PendingWaveGold.ToString(CultureInfo.InvariantCulture);
+        freezeCooldownText = FreezeAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
 
         EnemyAttack firstEnemyAttack = FindAnyObjectByType<EnemyAttack>();
         EnemyHealth firstEnemyHealth = FindAnyObjectByType<EnemyHealth>();

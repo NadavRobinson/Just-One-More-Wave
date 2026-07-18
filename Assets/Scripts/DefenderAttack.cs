@@ -14,6 +14,10 @@ public class DefenderAttack : MonoBehaviour
     [SerializeField] private GameObject arrowPrefab;
     [SerializeField] private Transform firePoint;
 
+    [Header("Audio")]
+    [Tooltip("Optional sound played through the AudioManager when an arrow is fired.")]
+    [SerializeField] private AudioClip fireSound;
+
     // Stores all enemies currently inside the defender attack range.
     private readonly List<EnemyHealth> enemiesInRange = new List<EnemyHealth>();
 
@@ -30,6 +34,13 @@ public class DefenderAttack : MonoBehaviour
         if (firePoint == null)
         {
             firePoint = transform;
+        }
+
+        damage += PermanentUpgradeManager.GetArcherDamageBonus();
+
+        if (attackRangeCollider != null)
+        {
+            attackRangeCollider.radius += PermanentUpgradeManager.GetArcherRangeBonus();
         }
     }
 
@@ -216,6 +227,12 @@ public class DefenderAttack : MonoBehaviour
         }
 
         arrowProjectile.Initialize(target, damage);
+
+        if (AudioManager.Instance != null && fireSound != null)
+        {
+            AudioManager.Instance.PlaySFX(fireSound);
+        }
+
         return true;
     }
 }

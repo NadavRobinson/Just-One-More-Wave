@@ -37,6 +37,68 @@ public class RunProgressionManager : MonoBehaviour
     public static int CurrentRunGold => instance != null ? instance.currentRunGold : 0;
     public static int PendingWaveGold => instance != null ? instance.pendingWaveGold : 0;
 
+    public static bool TrySpendCurrency(int amount)
+    {
+        if (GameCheatSettings.HasInfiniteCurrency)
+        {
+            return true;
+        }
+
+        int safeAmount = Mathf.Max(0, amount);
+        if (safeAmount <= 0)
+        {
+            return true;
+        }
+
+        int totalCurrency = TotalCurrency;
+        if (totalCurrency < safeAmount)
+        {
+            return false;
+        }
+
+        PlayerPrefs.SetInt(TotalCurrencyKey, totalCurrency - safeAmount);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    public static void AddCurrency(int amount)
+    {
+        int safeAmount = Mathf.Max(0, amount);
+        if (safeAmount <= 0)
+        {
+            return;
+        }
+
+        PlayerPrefs.SetInt(TotalCurrencyKey, TotalCurrency + safeAmount);
+        PlayerPrefs.Save();
+    }
+
+    public static void SetTotalCurrency(int amount)
+    {
+        PlayerPrefs.SetInt(TotalCurrencyKey, Mathf.Max(0, amount));
+        PlayerPrefs.Save();
+    }
+
+    public static void SetCurrentRunGold(int amount)
+    {
+        if (instance == null)
+        {
+            EnsureInstance();
+        }
+
+        instance.currentRunGold = Mathf.Max(0, amount);
+    }
+
+    public static void SetPendingWaveGold(int amount)
+    {
+        if (instance == null)
+        {
+            EnsureInstance();
+        }
+
+        instance.pendingWaveGold = Mathf.Max(0, amount);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstance()
     {
@@ -150,10 +212,12 @@ public class RunProgressionManager : MonoBehaviour
             return;
         }
 
-        instance.pendingWaveGold += clampedReward;
+        int adjustedReward = Mathf.Max(1, Mathf.RoundToInt(clampedReward * PermanentUpgradeManager.GetCurrencyMultiplier()));
+
+        instance.pendingWaveGold += adjustedReward;
         instance.goldPopups.Add(new GoldPopupEntry
         {
-            Amount = clampedReward,
+            Amount = adjustedReward,
             WorldPosition = worldPosition,
             ExpireTime = Time.unscaledTime + GoldPopupDuration
         });
@@ -186,7 +250,7 @@ public class RunProgressionManager : MonoBehaviour
         }
 
         int waveBonus = Mathf.Max(1, waveReached * 10);
-        int rewardAmount = instance.currentRunGold + waveBonus;
+        int rewardAmount = Mathf.Max(1, Mathf.RoundToInt((instance.currentRunGold + waveBonus) * PermanentUpgradeManager.GetCurrencyMultiplier()));
         int totalCurrency = TotalCurrency + rewardAmount;
 
         PlayerPrefs.SetInt(TotalCurrencyKey, totalCurrency);
