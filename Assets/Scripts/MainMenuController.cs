@@ -24,11 +24,29 @@ public class MainMenuController : MonoBehaviour
 
     private void Start()
     {
+        EnsureSharedMenuFont();
         EnsureShopUi();
+        EnsureHowToPlayUi();
         EnsureQuitButtonLabel();
 
         // Always begin on the main panel with the others hidden.
         ShowMainPanel();
+    }
+
+    // Capture the font used by the main menu buttons so panels built at
+    // runtime (Shop / How to Play) share the exact same typeface.
+    private void EnsureSharedMenuFont()
+    {
+        if (sharedMenuFont != null || mainPanel == null)
+        {
+            return;
+        }
+
+        TextMeshProUGUI existingText = mainPanel.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (existingText != null)
+        {
+            sharedMenuFont = existingText.font;
+        }
     }
 
     // --- Play ---
@@ -123,14 +141,7 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
-        if (sharedMenuFont == null)
-        {
-            TextMeshProUGUI existingText = mainPanel.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (existingText != null)
-            {
-                sharedMenuFont = existingText.font;
-            }
-        }
+        EnsureSharedMenuFont();
 
         if (shopPanel == null)
         {
@@ -168,7 +179,7 @@ public class MainMenuController : MonoBehaviour
             "ShopButton",
             mainPanel.transform,
             templateRect,
-            new Vector2(0f, -270f),
+            new Vector2(0f, -180f),
             "Shop",
             ShowShopPanel);
     }
@@ -198,6 +209,100 @@ public class MainMenuController : MonoBehaviour
         CreateUpgradeTree(panelRect);
         CreateResetButton(panelRect);
         CreateBackButton(panelRect);
+
+        panelObject.SetActive(false);
+        return panelObject;
+    }
+
+    // --- How to Play (issue #2) ---
+    // Build the How to Play panel at runtime so it reuses the main menu's
+    // font, button sprites, and shared backdrop without hand-editing the scene.
+    private void EnsureHowToPlayUi()
+    {
+        if (mainPanel == null)
+        {
+            return;
+        }
+
+        EnsureSharedMenuFont();
+
+        if (howToPlayPanel == null)
+        {
+            howToPlayPanel = FindPanelByName("HowToPlayPanel");
+        }
+
+        if (howToPlayPanel == null)
+        {
+            howToPlayPanel = CreateHowToPlayPanel();
+        }
+    }
+
+    private GameObject CreateHowToPlayPanel()
+    {
+        Transform parent = mainPanel.transform.parent;
+        if (parent == null)
+        {
+            return null;
+        }
+
+        GameObject panelObject = new GameObject("HowToPlayPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
+        panelRect.SetParent(parent, false);
+        panelRect.anchorMin = Vector2.zero;
+        panelRect.anchorMax = Vector2.one;
+        panelRect.offsetMin = Vector2.zero;
+        panelRect.offsetMax = Vector2.zero;
+
+        // Light scrim only: keeps the main menu background visible behind the
+        // text while dimming it enough to stay readable.
+        Image panelImage = panelObject.GetComponent<Image>();
+        panelImage.color = new Color(0.04f, 0.05f, 0.08f, 0.66f);
+
+        CreatePanelTitle(panelRect, "HowToPlayTitle", "How to Play", new Vector2(0f, 400f), 66f);
+
+        GameObject bodyObject = new GameObject("HowToPlayBody", typeof(RectTransform), typeof(TextMeshProUGUI));
+        RectTransform bodyRect = bodyObject.GetComponent<RectTransform>();
+        bodyRect.SetParent(panelRect, false);
+        bodyRect.anchorMin = new Vector2(0.5f, 0.5f);
+        bodyRect.anchorMax = new Vector2(0.5f, 0.5f);
+        bodyRect.pivot = new Vector2(0.5f, 0.5f);
+        bodyRect.sizeDelta = new Vector2(1200f, 700f);
+        bodyRect.anchoredPosition = new Vector2(0f, -10f);
+
+        TextMeshProUGUI bodyText = bodyObject.GetComponent<TextMeshProUGUI>();
+        bodyText.font = sharedMenuFont;
+        bodyText.fontSize = 30f;
+        bodyText.alignment = TextAlignmentOptions.TopLeft;
+        bodyText.color = new Color(0.90f, 0.90f, 0.84f, 1f);
+        bodyText.enableWordWrapping = true;
+        bodyText.lineSpacing = 6f;
+        // Section headers are drawn larger and in the menu's gold accent so
+        // they read as distinct headings above each block of body text.
+        const string headerOpen = "<size=42><b><color=#E9C978>";
+        const string headerClose = "</color></b></size>";
+        bodyText.text =
+            headerOpen + "GOAL" + headerClose + "\n" +
+            "Defend your castle from the waves of enemies marching in from the left. Survive as long as you can!\n\n" +
+            headerOpen + "CONTROLS" + headerClose + "\n" +
+            "Aim  —  Move the mouse to point your crosshair.\n" +
+            "Shoot  —  Left Mouse Button fires an arrow toward the crosshair.\n\n" +
+            headerOpen + "MECHANICS" + headerClose + "\n" +
+            "Enemies damage the castle when they reach it. If its health drops to zero, the castle falls and the run ends.\n" +
+            "After each wave, choose one of three upgrade cards to grow stronger before the next wave begins.\n" +
+            "Surviving waves also earns gold to spend in the Shop on permanent upgrades that carry across every run.";
+
+        // Reuse the menu button style for a matching Back button.
+        RectTransform templateRect = FindButtonTemplateRect();
+        if (templateRect != null)
+        {
+            CreateMenuButton(
+                "BackButton",
+                panelRect,
+                templateRect,
+                new Vector2(0f, -430f),
+                "Back",
+                ShowMainPanel);
+        }
 
         panelObject.SetActive(false);
         return panelObject;
@@ -451,6 +556,9 @@ public class MainMenuController : MonoBehaviour
         Button button = buttonObject.GetComponent<Button>();
         CopyTemplateButtonStyle(templateRect.gameObject, image, button);
 
+        // Match the scene buttons: play the shared UI click when pressed.
+        buttonObject.AddComponent<UIButtonSound>();
+
         if (onClick != null)
         {
             button.onClick.AddListener(onClick);
@@ -553,6 +661,13 @@ public class MainMenuController : MonoBehaviour
         if (exitButton == null)
         {
             return;
+        }
+
+        // Sit the Quit button below the Shop button so Shop reads above Quit.
+        RectTransform exitRect = exitButton as RectTransform;
+        if (exitRect != null)
+        {
+            exitRect.anchoredPosition = new Vector2(exitRect.anchoredPosition.x, -270f);
         }
 
         TextMeshProUGUI exitText = exitButton.GetComponentInChildren<TextMeshProUGUI>(true);
