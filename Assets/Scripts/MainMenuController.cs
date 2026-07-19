@@ -266,8 +266,8 @@ public class MainMenuController : MonoBehaviour
         bodyRect.anchorMin = new Vector2(0.5f, 0.5f);
         bodyRect.anchorMax = new Vector2(0.5f, 0.5f);
         bodyRect.pivot = new Vector2(0.5f, 0.5f);
-        bodyRect.sizeDelta = new Vector2(1200f, 620f);
-        bodyRect.anchoredPosition = new Vector2(0f, 20f);
+        bodyRect.sizeDelta = new Vector2(1200f, 700f);
+        bodyRect.anchoredPosition = new Vector2(0f, -10f);
 
         TextMeshProUGUI bodyText = bodyObject.GetComponent<TextMeshProUGUI>();
         bodyText.font = sharedMenuFont;
@@ -276,16 +276,21 @@ public class MainMenuController : MonoBehaviour
         bodyText.color = new Color(0.90f, 0.90f, 0.84f, 1f);
         bodyText.enableWordWrapping = true;
         bodyText.lineSpacing = 6f;
+        // Section headers are drawn larger and in the menu's gold accent so
+        // they read as distinct headings above each block of body text.
+        const string headerOpen = "<size=42><b><color=#E9C978>";
+        const string headerClose = "</color></b></size>";
         bodyText.text =
-            "<b>GOAL</b>\n" +
-            "Defend your castle from the waves of enemies marching in from the right. Survive as long as you can!\n\n" +
-            "<b>CONTROLS</b>\n" +
+            headerOpen + "GOAL" + headerClose + "\n" +
+            "Defend your castle from the waves of enemies marching in from the left. Survive as long as you can!\n\n" +
+            headerOpen + "CONTROLS" + headerClose + "\n" +
             "Aim  —  Move the mouse to point your crosshair.\n" +
             "Shoot  —  Left Mouse Button fires an arrow toward the crosshair.\n" +
             "Freeze  —  Press Q to freeze every enemy for a few seconds (once unlocked in the Shop).\n\n" +
-            "<b>MECHANICS</b>\n" +
+            headerOpen + "MECHANICS" + headerClose + "\n" +
             "Enemies damage the castle when they reach it. If its health drops to zero, the castle falls and the run ends.\n" +
-            "Clear waves to earn gold, then spend it in the Shop on permanent upgrades that carry across every run.";
+            "After each wave, choose one of three upgrade cards to grow stronger before the next wave begins.\n" +
+            "Surviving waves also earns gold to spend in the Shop on permanent upgrades that carry across every run.";
 
         // Reuse the menu button style for a matching Back button.
         RectTransform templateRect = FindButtonTemplateRect();
