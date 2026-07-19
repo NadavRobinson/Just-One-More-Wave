@@ -285,8 +285,7 @@ public class MainMenuController : MonoBehaviour
             "Defend your castle from the waves of enemies marching in from the left. Survive as long as you can!\n\n" +
             headerOpen + "CONTROLS" + headerClose + "\n" +
             "Aim  —  Move the mouse to point your crosshair.\n" +
-            "Shoot  —  Left Mouse Button fires an arrow toward the crosshair.\n" +
-            "Freeze  —  Press Q to freeze every enemy for a few seconds (once unlocked in the Shop).\n\n" +
+            "Shoot  —  Left Mouse Button fires an arrow toward the crosshair.\n\n" +
             headerOpen + "MECHANICS" + headerClose + "\n" +
             "Enemies damage the castle when they reach it. If its health drops to zero, the castle falls and the run ends.\n" +
             "After each wave, choose one of three upgrade cards to grow stronger before the next wave begins.\n" +
