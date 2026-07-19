@@ -15,6 +15,7 @@ public class ArrowProjectile : MonoBehaviour
     private Collider2D targetCollider;
     private Renderer[] targetRenderers;
     private SpriteRenderer projectileSpriteRenderer;
+    private bool isInitialized;
 
     private void Awake()
     {
@@ -23,6 +24,7 @@ public class ArrowProjectile : MonoBehaviour
 
     public void Initialize(EnemyHealth targetEnemy, int projectileDamage)
     {
+        isInitialized = true;
         target = targetEnemy;
         damage = Mathf.Max(1, projectileDamage);
         targetCollider = targetEnemy != null ? targetEnemy.GetComponentInChildren<Collider2D>() : null;
@@ -31,6 +33,11 @@ public class ArrowProjectile : MonoBehaviour
 
     private void Update()
     {
+        if (!isInitialized)
+        {
+            return;
+        }
+
         if (target == null || target.IsDead)
         {
             Destroy(gameObject);
