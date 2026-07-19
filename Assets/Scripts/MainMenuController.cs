@@ -179,7 +179,7 @@ public class MainMenuController : MonoBehaviour
             "ShopButton",
             mainPanel.transform,
             templateRect,
-            new Vector2(0f, -270f),
+            new Vector2(0f, -180f),
             "Shop",
             ShowShopPanel);
     }
@@ -658,6 +658,13 @@ public class MainMenuController : MonoBehaviour
         if (exitButton == null)
         {
             return;
+        }
+
+        // Sit the Quit button below the Shop button so Shop reads above Quit.
+        RectTransform exitRect = exitButton as RectTransform;
+        if (exitRect != null)
+        {
+            exitRect.anchoredPosition = new Vector2(exitRect.anchoredPosition.x, -270f);
         }
 
         TextMeshProUGUI exitText = exitButton.GetComponentInChildren<TextMeshProUGUI>(true);
