@@ -9,6 +9,7 @@ public class UpgradeCardUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI titleText;
     [SerializeField] private TextMeshProUGUI descriptionText;
     [SerializeField] private TextMeshProUGUI rarityText;
+    [SerializeField] private Image iconImage;
 
     private UpgradeData currentUpgrade;
     private UpgradeManager upgradeManager;
@@ -36,6 +37,11 @@ public class UpgradeCardUI : MonoBehaviour
         rarityText = rarity;
     }
 
+    public void ConfigureIconReference(Image icon)
+    {
+        iconImage = icon;
+    }
+
     // Purpose: Displays one upgrade on this card.
     public void SetUpgrade(UpgradeData upgradeData)
     {
@@ -56,6 +62,12 @@ public class UpgradeCardUI : MonoBehaviour
         titleText.text = currentUpgrade.upgradeName;
         descriptionText.text = currentUpgrade.description;
         rarityText.text = currentUpgrade.rarity.ToString();
+
+        if (iconImage != null)
+        {
+            iconImage.sprite = currentUpgrade.icon;
+            iconImage.enabled = currentUpgrade.icon != null;
+        }
     }
 
     // Purpose: Called when the player clicks this card.

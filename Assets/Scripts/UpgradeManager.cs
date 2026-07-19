@@ -214,6 +214,9 @@ public class UpgradeManager : MonoBehaviour
             case UpgradeType.FreezeAbilityUnlock:
                 FreezeAbilityController.UnlockForRun();
                 break;
+            case UpgradeType.CandyShowerAbilityUnlock:
+                CandyShowerAbilityController.UnlockForRun();
+                break;
             default:
                 Debug.Log("Upgrade type not implemented yet: " + selectedUpgrade.upgradeType);
                 break;
@@ -342,14 +345,33 @@ public class UpgradeManager : MonoBehaviour
         Button button = cardObject.GetComponent<Button>();
         button.targetGraphic = cardImage;
 
-        TextMeshProUGUI title = CreateCardText(cardRect, "Title", new Vector2(0f, 76f), new Vector2(210f, 44f), 24f, FontStyles.Bold);
-        TextMeshProUGUI rarity = CreateCardText(cardRect, "Rarity", new Vector2(0f, 30f), new Vector2(180f, 32f), 18f, FontStyles.Normal);
-        TextMeshProUGUI description = CreateCardText(cardRect, "Description", new Vector2(0f, -36f), new Vector2(210f, 110f), 18f, FontStyles.Normal);
+        TextMeshProUGUI title = CreateCardText(cardRect, "Title", new Vector2(0f, 92f), new Vector2(210f, 38f), 22f, FontStyles.Bold);
+        Image icon = CreateCardIcon(cardRect);
+        TextMeshProUGUI rarity = CreateCardText(cardRect, "Rarity", new Vector2(0f, 18f), new Vector2(180f, 28f), 17f, FontStyles.Normal);
+        TextMeshProUGUI description = CreateCardText(cardRect, "Description", new Vector2(0f, -62f), new Vector2(210f, 100f), 17f, FontStyles.Normal);
         description.textWrappingMode = TextWrappingModes.Normal;
 
         UpgradeCardUI cardUi = cardObject.GetComponent<UpgradeCardUI>();
         cardUi.ConfigureTextReferences(title, description, rarity);
+        cardUi.ConfigureIconReference(icon);
         cardUi.SetManager(this);
+    }
+
+    private Image CreateCardIcon(RectTransform parent)
+    {
+        GameObject iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+        iconRect.SetParent(parent, false);
+        iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+        iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        iconRect.pivot = new Vector2(0.5f, 0.5f);
+        iconRect.sizeDelta = new Vector2(58f, 58f);
+        iconRect.anchoredPosition = new Vector2(0f, 53f);
+
+        Image icon = iconObject.GetComponent<Image>();
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        return icon;
     }
 
     private TextMeshProUGUI CreateCardText(RectTransform parent, string objectName, Vector2 anchoredPosition, Vector2 size, float fontSize, FontStyles style)
@@ -430,6 +452,11 @@ public class UpgradeManager : MonoBehaviour
     private bool IsUpgradeAvailableThisRun(UpgradeData upgradeData)
     {
         if (upgradeData.upgradeType == UpgradeType.FreezeAbilityUnlock && FreezeAbilityController.IsUnlockedForRun)
+        {
+            return false;
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.CandyShowerAbilityUnlock && CandyShowerAbilityController.IsUnlockedForRun)
         {
             return false;
         }
