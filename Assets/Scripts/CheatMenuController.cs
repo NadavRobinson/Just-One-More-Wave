@@ -4,7 +4,7 @@ using UnityEngine;
 public class CheatMenuController : MonoBehaviour
 {
     private const float WindowWidth = 420f;
-    private const float WindowHeight = 620f;
+    private const float WindowHeight = 700f;
     private const float LabelWidth = 185f;
     private const KeyCode ToggleKey = KeyCode.F1;
 
@@ -35,6 +35,7 @@ public class CheatMenuController : MonoBehaviour
     private string currentRunGoldText = string.Empty;
     private string pendingWaveGoldText = string.Empty;
     private string freezeCooldownText = string.Empty;
+    private string candyShowerCooldownText = string.Empty;
 
     private string enemyAttackDamageText = string.Empty;
     private string enemyMaxHealthText = string.Empty;
@@ -214,7 +215,7 @@ public class CheatMenuController : MonoBehaviour
 
     private void DrawAbilitySection()
     {
-        GUILayout.Label("Freeze unlocked: " + (FreezeAbilityController.IsUnlockedForRun ? "Yes" : "No"));
+        GUILayout.Label("Q - Freeze unlocked: " + (FreezeAbilityController.IsUnlockedForRun ? "Yes" : "No"));
         DrawTextFieldRow("Freeze cooldown", ref freezeCooldownText);
 
         GUILayout.BeginHorizontal();
@@ -237,12 +238,38 @@ public class CheatMenuController : MonoBehaviour
             FreezeAbilityController.SetCooldownRemaining(0f);
             SyncFieldsFromGame();
         }
+        GUILayout.EndHorizontal();
 
-        if (GUILayout.Button("Apply Ability"))
+        GUILayout.Space(6f);
+        GUILayout.Label("W - Candy Shower unlocked: " + (CandyShowerAbilityController.IsUnlockedForRun ? "Yes" : "No"));
+        DrawTextFieldRow("Candy cooldown", ref candyShowerCooldownText);
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Unlock Candy"))
+        {
+            CandyShowerAbilityController.UnlockForRun();
+            SyncFieldsFromGame();
+        }
+
+        if (GUILayout.Button("Remove Candy"))
+        {
+            CandyShowerAbilityController.LockForRun();
+            SyncFieldsFromGame();
+        }
+        GUILayout.EndHorizontal();
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Candy Ready"))
+        {
+            CandyShowerAbilityController.SetCooldownRemaining(0f);
+            SyncFieldsFromGame();
+        }
+        GUILayout.EndHorizontal();
+
+        if (GUILayout.Button("Apply Ability Cooldowns"))
         {
             ApplyAbilitySettings();
         }
-        GUILayout.EndHorizontal();
     }
 
     private void DrawEnemySection()
@@ -364,6 +391,11 @@ public class CheatMenuController : MonoBehaviour
             FreezeAbilityController.SetCooldownRemaining(freezeCooldown);
         }
 
+        if (TryParseFloat(candyShowerCooldownText, out float candyShowerCooldown))
+        {
+            CandyShowerAbilityController.SetCooldownRemaining(candyShowerCooldown);
+        }
+
         SyncFieldsFromGame();
     }
 
@@ -451,6 +483,7 @@ public class CheatMenuController : MonoBehaviour
         currentRunGoldText = RunProgressionManager.CurrentRunGold.ToString(CultureInfo.InvariantCulture);
         pendingWaveGoldText = RunProgressionManager.PendingWaveGold.ToString(CultureInfo.InvariantCulture);
         freezeCooldownText = FreezeAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
+        candyShowerCooldownText = CandyShowerAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
 
         EnemyAttack firstEnemyAttack = FindAnyObjectByType<EnemyAttack>();
         EnemyHealth firstEnemyHealth = FindAnyObjectByType<EnemyHealth>();

@@ -21,6 +21,8 @@ public class MainMenuController : MonoBehaviour
     private TMP_FontAsset sharedMenuFont;
     private readonly Dictionary<PermanentUpgradeId, Button> shopButtons = new Dictionary<PermanentUpgradeId, Button>();
     private readonly Dictionary<PermanentUpgradeId, TextMeshProUGUI> shopButtonTexts = new Dictionary<PermanentUpgradeId, TextMeshProUGUI>();
+    private int lastDisplayedTotalCurrency = int.MinValue;
+    private bool lastDisplayedInfiniteCurrency;
 
     private void Start()
     {
@@ -31,6 +33,21 @@ public class MainMenuController : MonoBehaviour
 
         // Always begin on the main panel with the others hidden.
         ShowMainPanel();
+    }
+
+    private void Update()
+    {
+        if (shopPanel == null || !shopPanel.activeInHierarchy)
+        {
+            return;
+        }
+
+        int currentCurrency = RunProgressionManager.TotalCurrency;
+        bool hasInfiniteCurrency = GameCheatSettings.HasInfiniteCurrency;
+        if (currentCurrency != lastDisplayedTotalCurrency || hasInfiniteCurrency != lastDisplayedInfiniteCurrency)
+        {
+            RefreshShopPanelText();
+        }
     }
 
     // Capture the font used by the main menu buttons so panels built at
@@ -466,6 +483,9 @@ public class MainMenuController : MonoBehaviour
             "\nUnlock the tree first, then build each branch toward stronger runs." +
             "\nCurrent run start: wave " + startingWave + "." +
             "\nReset Shop refunds all spent gold and clears permanent upgrades.";
+
+        lastDisplayedTotalCurrency = RunProgressionManager.TotalCurrency;
+        lastDisplayedInfiniteCurrency = GameCheatSettings.HasInfiniteCurrency;
 
         RefreshUpgradeButtons();
     }

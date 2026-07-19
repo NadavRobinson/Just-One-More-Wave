@@ -192,6 +192,7 @@ public class RunProgressionManager : MonoBehaviour
         instance.goldPopups.Clear();
 
         FreezeAbilityController.ResetForRun();
+        CandyShowerAbilityController.ResetForRun();
     }
 
     public static void RegisterEnemyDefeated(int rewardAmount, Vector3 worldPosition)

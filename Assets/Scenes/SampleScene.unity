@@ -3111,6 +3111,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 51f9d1072ca14254396ddb2841856807, type: 2}
   - {fileID: 11400000, guid: 54df57a146634b37bf4912483ea56d8d, type: 2}
   - {fileID: 11400000, guid: 5cf15c91449a4683b31055fc2a79a792, type: 2}
+  - {fileID: 11400000, guid: 13267c70e2894f4a917d0346ce2986b0, type: 2}
   cardsToShow: 3
   rarityWeights:
   - rarity: 0
