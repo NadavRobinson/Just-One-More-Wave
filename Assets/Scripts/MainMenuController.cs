@@ -556,6 +556,9 @@ public class MainMenuController : MonoBehaviour
         Button button = buttonObject.GetComponent<Button>();
         CopyTemplateButtonStyle(templateRect.gameObject, image, button);
 
+        // Match the scene buttons: play the shared UI click when pressed.
+        buttonObject.AddComponent<UIButtonSound>();
+
         if (onClick != null)
         {
             button.onClick.AddListener(onClick);
