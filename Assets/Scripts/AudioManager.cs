@@ -219,7 +219,10 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
     }
 
-    /// <summary>Play a one-shot through the SFX mixer group at a custom playback speed.</summary>
+    /// <summary>
+    /// Plays a one-shot through the SFX mixer group at a custom playback speed.
+    /// A temporary source keeps its pitch independent from other simultaneous SFX.
+    /// </summary>
     public void PlaySFXWithPitch(AudioClip clip, float pitch, float volumeScale = 1f)
     {
         if (sfxSource == null || clip == null)
@@ -250,7 +253,8 @@ public class AudioManager : MonoBehaviour
         pitchedSource.clip = clip;
         pitchedSource.Play();
 
-        StartCoroutine(DestroyTemporarySfxSource(sourceObject, (clip.length / safePitch) + 0.1f));
+        float playbackDuration = (clip.length / safePitch) + 0.1f;
+        StartCoroutine(DestroyTemporarySfxSource(sourceObject, playbackDuration));
     }
 
     private System.Collections.IEnumerator DestroyTemporarySfxSource(GameObject sourceObject, float delay)
