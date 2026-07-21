@@ -116,10 +116,10 @@ TextureImporter:
       name: Head_0
       rect:
         serializedVersion: 2
-        x: 155
-        y: 205
-        width: 941
-        height: 871
+        x: 206
+        y: 223
+        width: 861
+        height: 859
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Head_0: -5156993582514690110
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

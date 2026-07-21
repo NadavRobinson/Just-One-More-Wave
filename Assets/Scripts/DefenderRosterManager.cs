@@ -23,6 +23,7 @@ public class DefenderRosterManager : MonoBehaviour
     [SerializeField] private GameObject soldierPrefab;
     [SerializeField] private GameObject warriorPrefab;
     [SerializeField] private GameObject wizardPrefab;
+    [SerializeField] private Material defenderMaterial;
 
     [Header("Generated Bomber Sprite Parts")]
     [SerializeField] private Sprite bomberHead;
@@ -36,11 +37,11 @@ public class DefenderRosterManager : MonoBehaviour
 
     [Header("Fixed Castle Tower Slots")]
     [Tooltip("Adjust these positions later to match the final castle tower artwork.")]
-    [SerializeField] private Vector3 archerSlot = new Vector3(2.2f, 1.1f, 0f);
-    [SerializeField] private Vector3 soldierSlot = new Vector3(4.9f, 2.4f, 0f);
-    [SerializeField] private Vector3 warriorSlot = new Vector3(7.8f, 2.4f, 0f);
-    [SerializeField] private Vector3 wizardSlot = new Vector3(10.6f, 1.1f, 0f);
-    [SerializeField] private Vector3 bomberSlot = new Vector3(6.35f, 3.8f, 0f);
+    [SerializeField] private Vector3 archerSlot = new Vector3(0f, 0f, 0f);
+    [SerializeField] private Vector3 soldierSlot = new Vector3(0.6f, -0.6f, 0f);
+    [SerializeField] private Vector3 warriorSlot = new Vector3(2.75f, -2.59f, 0f);
+    [SerializeField] private Vector3 wizardSlot = new Vector3(-0.75f, 3.68f, 0f);
+    [SerializeField] private Vector3 bomberSlot = new Vector3(2.35f, 6.6f, 0f);
 
     private static DefenderRosterManager instance;
     private readonly HashSet<DefenderType> activeDefenders = new HashSet<DefenderType>();
@@ -52,6 +53,8 @@ public class DefenderRosterManager : MonoBehaviour
     private void Awake()
     {
         instance = this;
+
+        ResolveDefenderMaterialFromSceneVisual();
 
         if (worldParent == null && playerDefender != null)
         {
@@ -68,9 +71,13 @@ public class DefenderRosterManager : MonoBehaviour
         Time.timeScale = 0f;
         isChoosingStarter = true;
 
+        // Keep the defender root and its current visual alive while the starter
+        // menu is open. Time is paused, so it cannot attack during selection.
+        // This also guarantees a failed visual load cannot leave an inactive
+        // shooting root with no visible character.
         if (playerDefender != null)
         {
-            playerDefender.SetActive(false);
+            playerDefender.SetActive(true);
         }
     }
 
@@ -200,14 +207,25 @@ public class DefenderRosterManager : MonoBehaviour
         playerDefender.name = "Player Defender - " + defenderType;
         playerDefender.transform.position = GetSlot(defenderType);
 
+        GameObject newVisual = CreateCharacterVisual(defenderType, playerDefender.transform);
+        if (newVisual == null)
+        {
+            Debug.LogError("Could not load the visual asset for " + defenderType +
+                           ". Keeping the current defender visual active.");
+            return;
+        }
+
         for (int i = playerDefender.transform.childCount - 1; i >= 0; i--)
         {
             GameObject oldVisual = playerDefender.transform.GetChild(i).gameObject;
+            if (oldVisual == newVisual)
+            {
+                continue;
+            }
+
             oldVisual.SetActive(false);
             Destroy(oldVisual);
         }
-
-        CreateCharacterVisual(defenderType, playerDefender.transform);
 
         DefenderAttack stats = playerDefender.GetComponent<DefenderAttack>();
         if (stats != null)
@@ -270,7 +288,10 @@ public class DefenderRosterManager : MonoBehaviour
 
         defender.name = "Party Defender - " + defenderType;
         defender.layer = LayerMask.NameToLayer("Defender");
-        SetDefenderRendering(defender);
+        SetDefenderRendering(
+            defender,
+            defenderType != DefenderType.Bomber,
+            defenderType != DefenderType.Bomber);
 
         PartyDefenderAttack attack = defender.AddComponent<PartyDefenderAttack>();
         DefenderStats stats = GetStats(defenderType);
@@ -358,10 +379,10 @@ public class DefenderRosterManager : MonoBehaviour
     {
         switch (defenderType)
         {
-            case DefenderType.Soldier: return new DefenderStats(2, 0.9f, 10f);
-            case DefenderType.Warrior: return new DefenderStats(4, 1.2f, 4f);
-            case DefenderType.Wizard: return new DefenderStats(3, 1.45f, 12f);
-            case DefenderType.Bomber: return new DefenderStats(3, 1.8f, 10f);
+            case DefenderType.Soldier: return new DefenderStats(2, 0.9f, 12f);
+            case DefenderType.Warrior: return new DefenderStats(4, 1.2f, 9f);
+            case DefenderType.Wizard: return new DefenderStats(3, 1.45f, 15f);
+            case DefenderType.Bomber: return new DefenderStats(3, 1.8f, 18f);
             default: return new DefenderStats(1, 0.5f, 12f);
         }
     }
@@ -378,6 +399,7 @@ public class DefenderRosterManager : MonoBehaviour
             GameObject prefab = GetPrefab(defenderType);
             if (prefab == null)
             {
+                Debug.LogError("The " + defenderType + " defender prefab is not assigned on DefenderRosterManager.");
                 return null;
             }
 
@@ -387,8 +409,54 @@ public class DefenderRosterManager : MonoBehaviour
         visual.name = defenderType + " Visual";
         visual.transform.localPosition = Vector3.zero;
         visual.transform.localRotation = Quaternion.identity;
-        SetDefenderRendering(visual);
+        visual.SetActive(true);
+
+        SpriteRenderer[] visualRenderers = visual.GetComponentsInChildren<SpriteRenderer>(true);
+        int assignedSpriteCount = 0;
+        for (int i = 0; i < visualRenderers.Length; i++)
+        {
+            visualRenderers[i].enabled = true;
+            if (visualRenderers[i].sprite != null)
+            {
+                assignedSpriteCount++;
+            }
+        }
+
+        if (assignedSpriteCount == 0)
+        {
+            Debug.LogError(defenderType + " visual loaded, but none of its SpriteRenderers have a sprite asset.");
+            visual.SetActive(false);
+            Destroy(visual);
+            return null;
+        }
+
+        SetDefenderRendering(
+            visual,
+            defenderType != DefenderType.Bomber,
+            defenderType != DefenderType.Bomber);
         return visual;
+    }
+
+    private void ResolveDefenderMaterialFromSceneVisual()
+    {
+        if (defenderMaterial != null || playerDefender == null)
+        {
+            return;
+        }
+
+        SpriteRenderer[] sceneRenderers = playerDefender.GetComponentsInChildren<SpriteRenderer>(true);
+        for (int i = 0; i < sceneRenderers.Length; i++)
+        {
+            if (sceneRenderers[i].sprite == null || sceneRenderers[i].sharedMaterial == null)
+            {
+                continue;
+            }
+
+            defenderMaterial = sceneRenderers[i].sharedMaterial;
+            return;
+        }
+
+        Debug.LogError("Could not resolve the defender material from the original Archer visual.");
     }
 
     private GameObject CreateBomberVisual(Transform parent)
@@ -430,11 +498,14 @@ public class DefenderRosterManager : MonoBehaviour
         renderer.sortingOrder = sortingOrder;
     }
 
-    private static void SetDefenderRendering(GameObject defender)
+    private void SetDefenderRendering(
+        GameObject defender,
+        bool applyJovialMaterial,
+        bool flipHorizontally)
     {
         int defenderLayer = LayerMask.NameToLayer("Defender");
         Vector3 scale = defender.transform.localScale;
-        scale.x = -Mathf.Abs(scale.x);
+        scale.x = flipHorizontally ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x);
         defender.transform.localScale = scale;
 
         Transform[] transforms = defender.GetComponentsInChildren<Transform>(true);
@@ -447,6 +518,10 @@ public class DefenderRosterManager : MonoBehaviour
         for (int i = 0; i < renderers.Length; i++)
         {
             renderers[i].sortingLayerName = "Defender";
+            if (applyJovialMaterial && renderers[i].sprite != null && defenderMaterial != null)
+            {
+                renderers[i].sharedMaterial = defenderMaterial;
+            }
         }
     }
 

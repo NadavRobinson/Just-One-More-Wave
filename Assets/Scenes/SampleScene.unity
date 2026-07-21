@@ -3181,17 +3181,18 @@ MonoBehaviour:
   soldierPrefab: {fileID: 2868146655731777058, guid: 81686d34e13e5144fbd152c4821228df, type: 3}
   warriorPrefab: {fileID: 9205489275907043823, guid: 7fda6d408aecc2444ae777727d1c6d4c, type: 3}
   wizardPrefab: {fileID: 7717818581488313511, guid: 4286ae5ac6290134892156745c1e7e9b, type: 3}
+  defenderMaterial: {fileID: 2100000, guid: b58354c186d9bde42ad2a4ab0545dde9, type: 2}
   bomberHead: {fileID: -5156993582514690110, guid: 29c15747319f4df46a1cf98f849bf4cb, type: 3}
   bomberBody: {fileID: -6199720543617963891, guid: 16cf77c588e6a08448c44d00b3df921c, type: 3}
   bomberLeftFoot: {fileID: -6121797413596513937, guid: 729150a2dda291949868e2fc89290a81, type: 3}
   bomberRightFoot: {fileID: 4340767374362847510, guid: 1c15a6ced1c997c468d507e9d89dc754, type: 3}
   bomberBomb: {fileID: 21300000, guid: d71b88931f2e4f89964042bafac5ca20, type: 3}
   arrowPrefab: {fileID: 3498556646709908929, guid: a7bd5f735d45f404ab86447c6554e467, type: 3}
-  archerSlot: {x: 2.2, y: 1.1, z: 0}
-  soldierSlot: {x: 4.9, y: 2.4, z: 0}
-  warriorSlot: {x: 7.8, y: 2.4, z: 0}
-  wizardSlot: {x: 10.6, y: 1.1, z: 0}
-  bomberSlot: {x: 6.35, y: 3.8, z: 0}
+  archerSlot: {x: 0, y: 0, z: 0}
+  soldierSlot: {x: 0.6, y: -0.6, z: 0}
+  warriorSlot: {x: 2.75, y: -2.59, z: 0}
+  wizardSlot: {x: -0.75, y: 3.68, z: 0}
+  bomberSlot: {x: 2.35, y: 6.6, z: 0}
 --- !u!1001 &7970800469430592298
 PrefabInstance:
   m_ObjectHideFlags: 0
