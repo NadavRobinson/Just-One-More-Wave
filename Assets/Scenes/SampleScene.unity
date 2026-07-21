@@ -3122,6 +3122,8 @@ MonoBehaviour:
     weight: 10
   - rarity: 3
     weight: 5
+  - rarity: 4
+    weight: 2
   defenderAttack: {fileID: 995290417}
   upgradePanel: {fileID: 0}
   waveManager: {fileID: 1680427164}
@@ -3135,6 +3137,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2071914322}
+  - component: {fileID: 2071914323}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -3160,6 +3163,29 @@ Transform:
   - {fileID: 1773650555}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2071914323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2071914321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4dcb2fc1cb047ab86a45239f1349d11, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  playerDefender: {fileID: 995290414}
+  worldParent: {fileID: 1308506111}
+  archerPrefab: {fileID: 7992456318929058983, guid: 1b49ac1e5afbcc24ea1e19b84b6e8f91, type: 3}
+  soldierPrefab: {fileID: 2868146655731777058, guid: 81686d34e13e5144fbd152c4821228df, type: 3}
+  warriorPrefab: {fileID: 9205489275907043823, guid: 7fda6d408aecc2444ae777727d1c6d4c, type: 3}
+  wizardPrefab: {fileID: 7717818581488313511, guid: 4286ae5ac6290134892156745c1e7e9b, type: 3}
+  arrowPrefab: {fileID: 3498556646709908929, guid: a7bd5f735d45f404ab86447c6554e467, type: 3}
+  archerSlot: {x: 2.2, y: 1.1, z: 0}
+  soldierSlot: {x: 4.9, y: 2.4, z: 0}
+  warriorSlot: {x: 7.8, y: 2.4, z: 0}
+  wizardSlot: {x: 10.6, y: 1.1, z: 0}
 --- !u!1001 &7970800469430592298
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -14,11 +14,17 @@ public class UpgradeCardUI : MonoBehaviour
     private UpgradeData currentUpgrade;
     private UpgradeManager upgradeManager;
     private Button button;
+    private Color defaultRarityColor = Color.white;
 
     private void Awake()
     {
         // Get the Button on this card.
         button = GetComponent<Button>();
+
+        if (rarityText != null)
+        {
+            defaultRarityColor = rarityText.color;
+        }
 
         // Register the click event through code.
         button.onClick.AddListener(OnCardClicked);
@@ -35,6 +41,10 @@ public class UpgradeCardUI : MonoBehaviour
         titleText = title;
         descriptionText = description;
         rarityText = rarity;
+        if (rarityText != null)
+        {
+            defaultRarityColor = rarityText.color;
+        }
     }
 
     public void ConfigureIconReference(Image icon)
@@ -62,6 +72,9 @@ public class UpgradeCardUI : MonoBehaviour
         titleText.text = currentUpgrade.upgradeName;
         descriptionText.text = currentUpgrade.description;
         rarityText.text = currentUpgrade.rarity.ToString();
+        rarityText.color = currentUpgrade.rarity == UpgradeRarity.Mystic
+            ? new Color(0.72f, 0.35f, 1f, 1f)
+            : defaultRarityColor;
 
         if (iconImage != null)
         {

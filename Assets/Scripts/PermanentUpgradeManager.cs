@@ -18,7 +18,10 @@ public enum PermanentUpgradeId
     FreezeCooldownII,
     FreezeDamageI,
     FreezeDamageII,
-    WaveStart
+    WaveStart,
+    SoldierDefender,
+    WarriorDefender,
+    WizardDefender
 }
 
 public sealed class PermanentUpgradeDefinition
@@ -31,7 +34,8 @@ public sealed class PermanentUpgradeDefinition
         int tier,
         Vector2 anchoredPosition,
         PermanentUpgradeId? prerequisite = null,
-        bool isRepeatable = false)
+        bool isRepeatable = false,
+        DefenderType? requiredDefenderDiscovery = null)
     {
         Id = id;
         Name = name;
@@ -41,6 +45,7 @@ public sealed class PermanentUpgradeDefinition
         AnchoredPosition = anchoredPosition;
         Prerequisite = prerequisite;
         IsRepeatable = isRepeatable;
+        RequiredDefenderDiscovery = requiredDefenderDiscovery;
     }
 
     public PermanentUpgradeId Id { get; }
@@ -51,6 +56,7 @@ public sealed class PermanentUpgradeDefinition
     public Vector2 AnchoredPosition { get; }
     public PermanentUpgradeId? Prerequisite { get; }
     public bool IsRepeatable { get; }
+    public DefenderType? RequiredDefenderDiscovery { get; }
 }
 
 public static class PermanentUpgradeManager
@@ -79,7 +85,11 @@ public static class PermanentUpgradeManager
         new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageI, "Frostbite I", "Freeze deals 1 damage per second.", 500, 3, new Vector2(390f, -260f), PermanentUpgradeId.FreezeCooldownII),
         new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageII, "Frostbite II", "Freeze deals 2 damage per second.", 725, 4, new Vector2(390f, -370f), PermanentUpgradeId.FreezeDamageI),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.WaveStart, "Pathfinder", "Each purchase starts the next run one wave later.", 10000, 1, new Vector2(0f, -470f), PermanentUpgradeId.ShopUnlock, true)
+        new PermanentUpgradeDefinition(PermanentUpgradeId.SoldierDefender, "Soldier", "Permanently adds the Soldier to your castle party.", 600, 2, new Vector2(-390f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Soldier),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WarriorDefender, "Warrior", "Permanently adds the Warrior to your castle party.", 850, 3, new Vector2(-130f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Warrior),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WizardDefender, "Wizard", "Permanently adds the Wizard to your castle party.", 1100, 4, new Vector2(130f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Wizard),
+
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WaveStart, "Pathfinder", "Each purchase starts the next run one wave later.", 10000, 1, new Vector2(390f, -470f), PermanentUpgradeId.ShopUnlock, true)
     };
 
     private static readonly Dictionary<PermanentUpgradeId, PermanentUpgradeDefinition> DefinitionMap =
@@ -107,6 +117,12 @@ public static class PermanentUpgradeManager
     public static bool IsUnlockedForPurchase(PermanentUpgradeId id)
     {
         PermanentUpgradeDefinition definition = GetDefinition(id);
+        if (definition.RequiredDefenderDiscovery.HasValue &&
+            !DefenderRosterManager.HasDiscoveredCard(definition.RequiredDefenderDiscovery.Value))
+        {
+            return false;
+        }
+
         if (definition.Prerequisite == null)
         {
             return true;

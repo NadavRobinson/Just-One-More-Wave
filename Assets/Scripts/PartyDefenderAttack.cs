@@ -1,0 +1,94 @@
+using UnityEngine;
+
+public class PartyDefenderAttack : MonoBehaviour
+{
+    private DefenderType defenderType;
+    private GameObject projectilePrefab;
+    private int damage;
+    private float attackDelay;
+    private float attackRange;
+    private float nextAttackTime;
+
+    public void Configure(DefenderType type, GameObject projectile, int configuredDamage, float configuredDelay, float configuredRange)
+    {
+        defenderType = type;
+        projectilePrefab = projectile;
+        damage = Mathf.Max(1, configuredDamage);
+        attackDelay = Mathf.Max(0.1f, configuredDelay);
+        attackRange = Mathf.Max(0.5f, configuredRange);
+        nextAttackTime = Time.time + Random.Range(0.05f, attackDelay);
+    }
+
+    private void Update()
+    {
+        if (Time.time < nextAttackTime || Time.timeScale == 0f)
+        {
+            return;
+        }
+
+        EnemyHealth target = FindNearestEnemy();
+        if (target == null)
+        {
+            nextAttackTime = Time.time + 0.15f;
+            return;
+        }
+
+        if (defenderType == DefenderType.Warrior || projectilePrefab == null)
+        {
+            target.TakeDamage(damage);
+        }
+        else
+        {
+            FireProjectile(target);
+        }
+
+        nextAttackTime = Time.time + attackDelay;
+    }
+
+    private EnemyHealth FindNearestEnemy()
+    {
+        EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+        EnemyHealth nearest = null;
+        float nearestDistanceSquared = attackRange * attackRange;
+
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            if (enemies[i] == null || enemies[i].IsDead)
+            {
+                continue;
+            }
+
+            float distanceSquared = (enemies[i].transform.position - transform.position).sqrMagnitude;
+            if (distanceSquared <= nearestDistanceSquared)
+            {
+                nearest = enemies[i];
+                nearestDistanceSquared = distanceSquared;
+            }
+        }
+
+        return nearest;
+    }
+
+    private void FireProjectile(EnemyHealth target)
+    {
+        GameObject projectile = Instantiate(projectilePrefab, transform.position + (Vector3.up * 0.35f), Quaternion.identity);
+        ArrowProjectile arrow = projectile.GetComponent<ArrowProjectile>();
+        if (arrow == null)
+        {
+            Destroy(projectile);
+            target.TakeDamage(damage);
+            return;
+        }
+
+        if (defenderType == DefenderType.Wizard)
+        {
+            SpriteRenderer spriteRenderer = projectile.GetComponent<SpriteRenderer>();
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = new Color(0.72f, 0.35f, 1f, 1f);
+            }
+        }
+
+        arrow.Initialize(target, damage);
+    }
+}

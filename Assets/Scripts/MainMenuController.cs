@@ -526,7 +526,10 @@ public class MainMenuController : MonoBehaviour
             }
             else if (!isUnlocked)
             {
-                status = "LOCKED";
+                status = definition.RequiredDefenderDiscovery.HasValue &&
+                         !DefenderRosterManager.HasDiscoveredCard(definition.RequiredDefenderDiscovery.Value)
+                    ? "FIND MYSTIC CARD"
+                    : "LOCKED";
             }
             else
             {
