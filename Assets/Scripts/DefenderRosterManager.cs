@@ -171,12 +171,26 @@ public class DefenderRosterManager : MonoBehaviour
 
     public static void MarkCardDiscovered(DefenderType defenderType)
     {
+        SetCardDiscoveredForCheat(defenderType, true);
+    }
+
+    public static void SetCardDiscoveredForCheat(DefenderType defenderType, bool discovered)
+    {
         if (defenderType == DefenderType.Archer)
         {
             return;
         }
 
-        PlayerPrefs.SetInt(DiscoveryPrefix + defenderType, 1);
+        string key = DiscoveryPrefix + defenderType;
+        if (discovered)
+        {
+            PlayerPrefs.SetInt(key, 1);
+        }
+        else
+        {
+            PlayerPrefs.DeleteKey(key);
+        }
+
         PlayerPrefs.Save();
     }
 
@@ -380,7 +394,7 @@ public class DefenderRosterManager : MonoBehaviour
         switch (defenderType)
         {
             case DefenderType.Soldier: return new DefenderStats(2, 0.9f, 12f);
-            case DefenderType.Warrior: return new DefenderStats(4, 1.2f, 9f);
+            case DefenderType.Warrior: return new DefenderStats(4, 1.2f, 12f);
             case DefenderType.Wizard: return new DefenderStats(3, 1.45f, 15f);
             case DefenderType.Bomber: return new DefenderStats(3, 1.8f, 18f);
             default: return new DefenderStats(1, 0.5f, 12f);

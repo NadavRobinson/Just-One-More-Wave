@@ -39,7 +39,7 @@ public class PartyDefenderAttack : MonoBehaviour
         {
             ThrowBomb(target);
         }
-        else if (defenderType == DefenderType.Warrior || projectilePrefab == null)
+        else if (projectilePrefab == null)
         {
             target.TakeDamage(damage);
         }
@@ -75,7 +75,7 @@ public class PartyDefenderAttack : MonoBehaviour
     {
         EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
         EnemyHealth nearest = null;
-        float nearestDistanceSquared = attackRange * attackRange;
+        float nearestLaneDistance = attackRange;
 
         for (int i = 0; i < enemies.Length; i++)
         {
@@ -84,11 +84,13 @@ public class PartyDefenderAttack : MonoBehaviour
                 continue;
             }
 
-            float distanceSquared = (enemies[i].transform.position - transform.position).sqrMagnitude;
-            if (distanceSquared <= nearestDistanceSquared)
+            // Party defenders stand on castle towers at very different heights.
+            // Their visual Y position should not consume their lane-facing attack range.
+            float laneDistance = Mathf.Abs(enemies[i].transform.position.x - transform.position.x);
+            if (laneDistance <= nearestLaneDistance)
             {
                 nearest = enemies[i];
-                nearestDistanceSquared = distanceSquared;
+                nearestLaneDistance = laneDistance;
             }
         }
 

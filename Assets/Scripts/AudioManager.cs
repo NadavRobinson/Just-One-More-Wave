@@ -219,6 +219,49 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
     }
 
+    /// <summary>Play a one-shot through the SFX mixer group at a custom playback speed.</summary>
+    public void PlaySFXWithPitch(AudioClip clip, float pitch, float volumeScale = 1f)
+    {
+        if (sfxSource == null || clip == null)
+        {
+            return;
+        }
+
+        float safePitch = Mathf.Clamp(pitch, 0.1f, 3f);
+        if (Mathf.Approximately(safePitch, 1f))
+        {
+            PlaySFX(clip, volumeScale);
+            return;
+        }
+
+        GameObject sourceObject = new GameObject("Pitched SFX - " + clip.name);
+        sourceObject.transform.SetParent(transform, false);
+
+        AudioSource pitchedSource = sourceObject.AddComponent<AudioSource>();
+        pitchedSource.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+        pitchedSource.volume = sfxSource.volume * Mathf.Clamp01(volumeScale);
+        pitchedSource.mute = sfxSource.mute;
+        pitchedSource.spatialBlend = sfxSource.spatialBlend;
+        pitchedSource.ignoreListenerPause = sfxSource.ignoreListenerPause;
+        pitchedSource.ignoreListenerVolume = sfxSource.ignoreListenerVolume;
+        pitchedSource.playOnAwake = false;
+        pitchedSource.loop = false;
+        pitchedSource.pitch = safePitch;
+        pitchedSource.clip = clip;
+        pitchedSource.Play();
+
+        StartCoroutine(DestroyTemporarySfxSource(sourceObject, (clip.length / safePitch) + 0.1f));
+    }
+
+    private System.Collections.IEnumerator DestroyTemporarySfxSource(GameObject sourceObject, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        if (sourceObject != null)
+        {
+            Destroy(sourceObject);
+        }
+    }
+
     /// <summary>Convenience for the shared UI click sound.</summary>
     public void PlayUIClick()
     {

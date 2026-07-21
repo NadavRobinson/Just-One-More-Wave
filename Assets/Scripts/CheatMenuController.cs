@@ -3,13 +3,32 @@ using UnityEngine;
 
 public class CheatMenuController : MonoBehaviour
 {
+    private enum CheatTab
+    {
+        WaveCastle,
+        Defender,
+        Abilities,
+        GoldShop,
+        Enemies
+    }
+
     private const float WindowWidth = 420f;
-    private const float WindowHeight = 700f;
+    private const float MaxWindowHeight = 700f;
     private const float LabelWidth = 185f;
     private const KeyCode ToggleKey = KeyCode.F1;
 
-    private Rect windowRect = new Rect(20f, 20f, WindowWidth, WindowHeight);
+    private static readonly string[] TabLabels =
+    {
+        "Wave/Castle",
+        "Defender",
+        "Abilities",
+        "Gold/Shop",
+        "Enemies"
+    };
+
+    private Rect windowRect = new Rect(20f, 20f, WindowWidth, MaxWindowHeight);
     private Vector2 scrollPosition;
+    private CheatTab selectedTab;
     private bool isVisible;
     private bool fieldsInitialized;
 
@@ -36,6 +55,7 @@ public class CheatMenuController : MonoBehaviour
     private string pendingWaveGoldText = string.Empty;
     private string freezeCooldownText = string.Empty;
     private string candyShowerCooldownText = string.Empty;
+    private string emotionalDamageCooldownText = string.Empty;
 
     private string enemyAttackDamageText = string.Empty;
     private string enemyMaxHealthText = string.Empty;
@@ -76,48 +96,45 @@ public class CheatMenuController : MonoBehaviour
             return;
         }
 
+        FitWindowToScreen();
         windowRect = GUI.Window(79131, windowRect, DrawWindow, "Cheat Menu");
+        FitWindowToScreen();
+    }
+
+    private void FitWindowToScreen()
+    {
+        float screenWidth = Mathf.Max(1f, Screen.width);
+        float screenHeight = Mathf.Max(1f, Screen.height);
+        windowRect.width = Mathf.Min(WindowWidth, Mathf.Max(1f, screenWidth - 20f));
+        windowRect.height = Mathf.Min(MaxWindowHeight, Mathf.Max(1f, screenHeight - 20f));
+        windowRect.x = Mathf.Clamp(windowRect.x, 0f, Mathf.Max(0f, screenWidth - windowRect.width));
+        windowRect.y = Mathf.Clamp(windowRect.y, 0f, Mathf.Max(0f, screenHeight - windowRect.height));
     }
 
     private void DrawWindow(int windowId)
     {
-        scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(WindowWidth - 10f), GUILayout.Height(WindowHeight - 40f));
+        DrawSpeedSection();
+        GUILayout.Space(6f);
 
-        GUILayout.Label("Speed");
-        GUILayout.BeginHorizontal();
-        DrawSpeedButton("x1", 1f);
-        DrawSpeedButton("x2", 2f);
-        DrawSpeedButton("x3", 3f);
-        DrawSpeedButton("x5", 5f);
-        DrawSpeedButton("x10", 10f);
-        GUILayout.EndHorizontal();
-        GUILayout.Label("Current time scale: " + Time.timeScale.ToString("0.##", CultureInfo.InvariantCulture));
+        int nextTab = GUILayout.Toolbar((int)selectedTab, TabLabels);
+        if (nextTab != (int)selectedTab)
+        {
+            selectedTab = (CheatTab)nextTab;
+            scrollPosition = Vector2.zero;
+            SyncFieldsFromGame();
+        }
 
-        GUILayout.Space(8f);
-        GUILayout.Label("Wave");
-        DrawWaveSection();
+        GUILayout.Space(6f);
+        scrollPosition = GUILayout.BeginScrollView(
+            scrollPosition,
+            GUILayout.Width(windowRect.width - 10f),
+            GUILayout.Height(Mathf.Max(100f, windowRect.height - 155f)));
 
-        GUILayout.Space(8f);
-        GUILayout.Label("Defender");
-        DrawDefenderSection();
+        DrawSelectedTab();
 
-        GUILayout.Space(8f);
-        GUILayout.Label("Progression");
-        DrawProgressionSection();
+        GUILayout.EndScrollView();
 
-        GUILayout.Space(8f);
-        GUILayout.Label("Abilities");
-        DrawAbilitySection();
-
-        GUILayout.Space(8f);
-        GUILayout.Label("Castle");
-        DrawCastleSection();
-
-        GUILayout.Space(8f);
-        GUILayout.Label("Enemy");
-        DrawEnemySection();
-
-        GUILayout.Space(12f);
+        GUILayout.Space(6f);
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("Refresh"))
         {
@@ -131,8 +148,52 @@ public class CheatMenuController : MonoBehaviour
         }
         GUILayout.EndHorizontal();
 
-        GUILayout.EndScrollView();
         GUI.DragWindow(new Rect(0f, 0f, WindowWidth, 24f));
+    }
+
+    private void DrawSpeedSection()
+    {
+        GUILayout.Label("Game Speed (available in every tab)");
+        GUILayout.BeginHorizontal();
+        DrawSpeedButton("x1", 1f);
+        DrawSpeedButton("x2", 2f);
+        DrawSpeedButton("x3", 3f);
+        DrawSpeedButton("x5", 5f);
+        DrawSpeedButton("x10", 10f);
+        GUILayout.EndHorizontal();
+        GUILayout.Label("Current time scale: " + Time.timeScale.ToString("0.##", CultureInfo.InvariantCulture));
+    }
+
+    private void DrawSelectedTab()
+    {
+        switch (selectedTab)
+        {
+            case CheatTab.WaveCastle:
+                GUILayout.Label("Wave");
+                DrawWaveSection();
+                GUILayout.Space(12f);
+                GUILayout.Label("Castle");
+                DrawCastleSection();
+                break;
+            case CheatTab.Defender:
+                GUILayout.Label("Active Defender");
+                DrawDefenderSection();
+                break;
+            case CheatTab.Abilities:
+                GUILayout.Label("Abilities");
+                DrawAbilitySection();
+                break;
+            case CheatTab.GoldShop:
+                GUILayout.Label("Gold");
+                DrawProgressionSection();
+                GUILayout.Space(12f);
+                DrawShopDefenderSection();
+                break;
+            case CheatTab.Enemies:
+                GUILayout.Label("Enemies");
+                DrawEnemySection();
+                break;
+        }
     }
 
     private void DrawWaveSection()
@@ -213,6 +274,69 @@ public class CheatMenuController : MonoBehaviour
         GUILayout.EndHorizontal();
     }
 
+    private void DrawShopDefenderSection()
+    {
+        GUILayout.Label("Shop & Defender Unlocks");
+        GUILayout.Label("Reveal a defender to make its Shop node available. Own it to add it permanently to the party.");
+
+        bool shopUnlocked = PermanentUpgradeManager.IsOwned(PermanentUpgradeId.ShopUnlock);
+        bool requestedShopUnlocked = GUILayout.Toggle(shopUnlocked, "Shop upgrade tree unlocked");
+        if (requestedShopUnlocked != shopUnlocked)
+        {
+            PermanentUpgradeManager.SetOwnedForCheat(PermanentUpgradeId.ShopUnlock, requestedShopUnlocked);
+            RefreshShopUi();
+        }
+
+        if (GUILayout.Button("Reveal All Defender Cards in Shop"))
+        {
+            DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Soldier, true);
+            DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Warrior, true);
+            DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Wizard, true);
+            DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Bomber, true);
+            RefreshShopUi();
+        }
+
+        GUILayout.Space(8f);
+        DrawDefenderUnlockRow(DefenderType.Soldier, PermanentUpgradeId.SoldierDefender);
+        DrawDefenderUnlockRow(DefenderType.Warrior, PermanentUpgradeId.WarriorDefender);
+        DrawDefenderUnlockRow(DefenderType.Wizard, PermanentUpgradeId.WizardDefender);
+        DrawDefenderUnlockRow(DefenderType.Bomber, PermanentUpgradeId.BomberDefender);
+    }
+
+    private void DrawDefenderUnlockRow(DefenderType defenderType, PermanentUpgradeId upgradeId)
+    {
+        GUILayout.BeginVertical(GUI.skin.box);
+        GUILayout.Label(defenderType.ToString());
+
+        bool discovered = DefenderRosterManager.HasDiscoveredCard(defenderType);
+        bool requestedDiscovery = GUILayout.Toggle(discovered, "Visible in Shop");
+        if (requestedDiscovery != discovered)
+        {
+            DefenderRosterManager.SetCardDiscoveredForCheat(defenderType, requestedDiscovery);
+            RefreshShopUi();
+        }
+
+        bool owned = PermanentUpgradeManager.IsOwned(upgradeId);
+        bool requestedOwnership = GUILayout.Toggle(owned, "Permanently owned / party enabled");
+        if (requestedOwnership != owned)
+        {
+            if (requestedOwnership)
+            {
+                DefenderRosterManager.SetCardDiscoveredForCheat(defenderType, true);
+                PermanentUpgradeManager.SetOwnedForCheat(PermanentUpgradeId.ShopUnlock, true);
+                if (!DefenderRosterManager.IsChoosingStarter)
+                {
+                    DefenderRosterManager.RecruitForRun(defenderType);
+                }
+            }
+
+            PermanentUpgradeManager.SetOwnedForCheat(upgradeId, requestedOwnership);
+            RefreshShopUi();
+        }
+
+        GUILayout.EndVertical();
+    }
+
     private void DrawAbilitySection()
     {
         GUILayout.Label("Q - Freeze unlocked: " + (FreezeAbilityController.IsUnlockedForRun ? "Yes" : "No"));
@@ -265,6 +389,30 @@ public class CheatMenuController : MonoBehaviour
             SyncFieldsFromGame();
         }
         GUILayout.EndHorizontal();
+
+        GUILayout.Space(6f);
+        GUILayout.Label("E - Emotional Damage unlocked: " + (EmotionalDamageAbilityController.IsUnlockedForRun ? "Yes" : "No"));
+        DrawTextFieldRow("Emotional cooldown", ref emotionalDamageCooldownText);
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Unlock Emotional"))
+        {
+            EmotionalDamageAbilityController.UnlockForRun();
+            SyncFieldsFromGame();
+        }
+
+        if (GUILayout.Button("Remove Emotional"))
+        {
+            EmotionalDamageAbilityController.LockForRun();
+            SyncFieldsFromGame();
+        }
+        GUILayout.EndHorizontal();
+
+        if (GUILayout.Button("Emotional Ready"))
+        {
+            EmotionalDamageAbilityController.SetCooldownRemaining(0f);
+            SyncFieldsFromGame();
+        }
 
         if (GUILayout.Button("Apply Ability Cooldowns"))
         {
@@ -396,6 +544,11 @@ public class CheatMenuController : MonoBehaviour
             CandyShowerAbilityController.SetCooldownRemaining(candyShowerCooldown);
         }
 
+        if (TryParseFloat(emotionalDamageCooldownText, out float emotionalDamageCooldown))
+        {
+            EmotionalDamageAbilityController.SetCooldownRemaining(emotionalDamageCooldown);
+        }
+
         SyncFieldsFromGame();
     }
 
@@ -484,6 +637,7 @@ public class CheatMenuController : MonoBehaviour
         pendingWaveGoldText = RunProgressionManager.PendingWaveGold.ToString(CultureInfo.InvariantCulture);
         freezeCooldownText = FreezeAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
         candyShowerCooldownText = CandyShowerAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
+        emotionalDamageCooldownText = EmotionalDamageAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
 
         EnemyAttack firstEnemyAttack = FindAnyObjectByType<EnemyAttack>();
         EnemyHealth firstEnemyHealth = FindAnyObjectByType<EnemyHealth>();
@@ -536,6 +690,15 @@ public class CheatMenuController : MonoBehaviour
         GUILayout.Label(label, GUILayout.Width(LabelWidth));
         value = GUILayout.TextField(value, GUILayout.Width(160f));
         GUILayout.EndHorizontal();
+    }
+
+    private static void RefreshShopUi()
+    {
+        MainMenuController mainMenuController = FindAnyObjectByType<MainMenuController>();
+        if (mainMenuController != null)
+        {
+            mainMenuController.RefreshShopForCheats();
+        }
     }
 
     private static bool TryParseInt(string value, out int parsedValue)

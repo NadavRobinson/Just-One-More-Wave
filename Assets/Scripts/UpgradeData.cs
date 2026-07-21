@@ -21,7 +21,8 @@ public enum UpgradeType
     SoldierDefenderRecruit,
     WarriorDefenderRecruit,
     WizardDefenderRecruit,
-    BomberDefenderRecruit
+    BomberDefenderRecruit,
+    EmotionalDamageAbilityUnlock
 }
 
 [CreateAssetMenu(fileName = "NewUpgradeData", menuName = "Upgrades/Upgrade Data")]

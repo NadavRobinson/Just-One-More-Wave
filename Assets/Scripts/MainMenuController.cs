@@ -302,7 +302,8 @@ public class MainMenuController : MonoBehaviour
             "Defend your castle from the waves of enemies marching in from the left. Survive as long as you can!\n\n" +
             headerOpen + "CONTROLS" + headerClose + "\n" +
             "Aim  —  Move the mouse to point your crosshair.\n" +
-            "Shoot  —  Left Mouse Button fires an arrow toward the crosshair.\n\n" +
+            "Shoot  —  Left Mouse Button fires an arrow toward the crosshair.\n" +
+            "Abilities  —  After unlocking their cards: Q freezes, W rains candy, and E arms Emotional Damage; click the target area to cast it.\n\n" +
             headerOpen + "MECHANICS" + headerClose + "\n" +
             "Enemies damage the castle when they reach it. If its health drops to zero, the castle falls and the run ends.\n" +
             "After each wave, choose one of three upgrade cards to grow stronger before the next wave begins.\n" +
@@ -488,6 +489,11 @@ public class MainMenuController : MonoBehaviour
         lastDisplayedInfiniteCurrency = GameCheatSettings.HasInfiniteCurrency;
 
         RefreshUpgradeButtons();
+    }
+
+    public void RefreshShopForCheats()
+    {
+        RefreshShopPanelText();
     }
 
     private void RefreshUpgradeButtons()

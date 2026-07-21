@@ -172,6 +172,27 @@ public static class PermanentUpgradeManager
         return true;
     }
 
+    public static void SetOwnedForCheat(PermanentUpgradeId id, bool owned)
+    {
+        PermanentUpgradeDefinition definition = GetDefinition(id);
+        if (definition.IsRepeatable)
+        {
+            Debug.LogWarning("Cheat ownership toggle does not support repeatable upgrade " + id + ".");
+            return;
+        }
+
+        if (owned)
+        {
+            PlayerPrefs.SetInt(GetKey(id), Mathf.Max(1, GetLevel(id)));
+        }
+        else
+        {
+            PlayerPrefs.DeleteKey(GetKey(id));
+        }
+
+        PlayerPrefs.Save();
+    }
+
     public static int GetCurrentCost(PermanentUpgradeId id)
     {
         PermanentUpgradeDefinition definition = GetDefinition(id);
