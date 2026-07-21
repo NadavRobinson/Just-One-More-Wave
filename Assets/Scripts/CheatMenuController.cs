@@ -36,6 +36,7 @@ public class CheatMenuController : MonoBehaviour
     private string pendingWaveGoldText = string.Empty;
     private string freezeCooldownText = string.Empty;
     private string candyShowerCooldownText = string.Empty;
+    private string emotionalDamageCooldownText = string.Empty;
 
     private string enemyAttackDamageText = string.Empty;
     private string enemyMaxHealthText = string.Empty;
@@ -266,6 +267,32 @@ public class CheatMenuController : MonoBehaviour
         }
         GUILayout.EndHorizontal();
 
+        GUILayout.Space(6f);
+        GUILayout.Label("E - Emotional Damage unlocked: " + (EmotionalDamageAbilityController.IsUnlockedForRun ? "Yes" : "No"));
+        DrawTextFieldRow("Emotional cooldown", ref emotionalDamageCooldownText);
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Unlock Emotional"))
+        {
+            EmotionalDamageAbilityController.UnlockForRun();
+            SyncFieldsFromGame();
+        }
+
+        if (GUILayout.Button("Remove Emotional"))
+        {
+            EmotionalDamageAbilityController.LockForRun();
+            SyncFieldsFromGame();
+        }
+        GUILayout.EndHorizontal();
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Emotional Ready"))
+        {
+            EmotionalDamageAbilityController.SetCooldownRemaining(0f);
+            SyncFieldsFromGame();
+        }
+        GUILayout.EndHorizontal();
+
         if (GUILayout.Button("Apply Ability Cooldowns"))
         {
             ApplyAbilitySettings();
@@ -396,6 +423,11 @@ public class CheatMenuController : MonoBehaviour
             CandyShowerAbilityController.SetCooldownRemaining(candyShowerCooldown);
         }
 
+        if (TryParseFloat(emotionalDamageCooldownText, out float emotionalDamageCooldown))
+        {
+            EmotionalDamageAbilityController.SetCooldownRemaining(emotionalDamageCooldown);
+        }
+
         SyncFieldsFromGame();
     }
 
@@ -484,6 +516,7 @@ public class CheatMenuController : MonoBehaviour
         pendingWaveGoldText = RunProgressionManager.PendingWaveGold.ToString(CultureInfo.InvariantCulture);
         freezeCooldownText = FreezeAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
         candyShowerCooldownText = CandyShowerAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
+        emotionalDamageCooldownText = EmotionalDamageAbilityController.GetCooldownRemaining().ToString("0.##", CultureInfo.InvariantCulture);
 
         EnemyAttack firstEnemyAttack = FindAnyObjectByType<EnemyAttack>();
         EnemyHealth firstEnemyHealth = FindAnyObjectByType<EnemyHealth>();

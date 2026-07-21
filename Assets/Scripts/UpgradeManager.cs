@@ -217,6 +217,9 @@ public class UpgradeManager : MonoBehaviour
             case UpgradeType.CandyShowerAbilityUnlock:
                 CandyShowerAbilityController.UnlockForRun();
                 break;
+            case UpgradeType.EmotionalDamageAbilityUnlock:
+                EmotionalDamageAbilityController.UnlockForRun();
+                break;
             default:
                 Debug.Log("Upgrade type not implemented yet: " + selectedUpgrade.upgradeType);
                 break;
@@ -457,6 +460,11 @@ public class UpgradeManager : MonoBehaviour
         }
 
         if (upgradeData.upgradeType == UpgradeType.CandyShowerAbilityUnlock && CandyShowerAbilityController.IsUnlockedForRun)
+        {
+            return false;
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.EmotionalDamageAbilityUnlock && EmotionalDamageAbilityController.IsUnlockedForRun)
         {
             return false;
         }
