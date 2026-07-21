@@ -16,7 +16,8 @@ public enum UpgradeType
     CastleHeal,
     DefenderAttackSpeed,
     FreezeAbilityUnlock,
-    CandyShowerAbilityUnlock
+    CandyShowerAbilityUnlock,
+    EmotionalDamageAbilityUnlock
 }
 
 [CreateAssetMenu(fileName = "NewUpgradeData", menuName = "Upgrades/Upgrade Data")]

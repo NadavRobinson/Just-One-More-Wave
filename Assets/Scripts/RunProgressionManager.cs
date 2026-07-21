@@ -193,6 +193,7 @@ public class RunProgressionManager : MonoBehaviour
 
         FreezeAbilityController.ResetForRun();
         CandyShowerAbilityController.ResetForRun();
+        EmotionalDamageAbilityController.ResetForRun();
     }
 
     public static void RegisterEnemyDefeated(int rewardAmount, Vector3 worldPosition)

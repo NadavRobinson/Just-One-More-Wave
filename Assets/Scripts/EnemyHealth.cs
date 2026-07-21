@@ -226,6 +226,24 @@ public class EnemyHealth : MonoBehaviour
         ShowFreezeVisual(duration);
     }
 
+    public void ApplyStun(float duration)
+    {
+        if (duration <= 0f || isDead)
+        {
+            return;
+        }
+
+        if (enemyMovement != null)
+        {
+            enemyMovement.ApplyFreeze(duration);
+        }
+
+        if (enemyAttack != null)
+        {
+            enemyAttack.ApplyFreeze(duration);
+        }
+    }
+
     private void ApplyFreezeDamageOverTime(float duration)
     {
         int damagePerSecond = PermanentUpgradeManager.GetFreezeDamagePerSecond();
