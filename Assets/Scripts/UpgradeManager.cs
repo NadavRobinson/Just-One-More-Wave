@@ -217,6 +217,18 @@ public class UpgradeManager : MonoBehaviour
             case UpgradeType.CandyShowerAbilityUnlock:
                 CandyShowerAbilityController.UnlockForRun();
                 break;
+            case UpgradeType.SoldierDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Soldier);
+                break;
+            case UpgradeType.WarriorDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Warrior);
+                break;
+            case UpgradeType.WizardDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Wizard);
+                break;
+            case UpgradeType.BomberDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Bomber);
+                break;
             case UpgradeType.EmotionalDamageAbilityUnlock:
                 EmotionalDamageAbilityController.UnlockForRun();
                 break;
@@ -404,6 +416,30 @@ public class UpgradeManager : MonoBehaviour
         set => cardsToShow = Mathf.Max(1, value);
     }
 
+    public void RegisterRuntimeUpgrades(UpgradeData[] upgrades)
+    {
+        if (upgrades == null || upgrades.Length == 0)
+        {
+            return;
+        }
+
+        List<UpgradeData> combined = new List<UpgradeData>();
+        if (allUpgrades != null)
+        {
+            combined.AddRange(allUpgrades);
+        }
+
+        for (int i = 0; i < upgrades.Length; i++)
+        {
+            if (upgrades[i] != null)
+            {
+                combined.Add(upgrades[i]);
+            }
+        }
+
+        allUpgrades = combined.ToArray();
+    }
+
     private UpgradeData GetWeightedRandomUpgrade(List<UpgradeData> availableUpgrades)
     {
         if (availableUpgrades == null || availableUpgrades.Count == 0)
@@ -449,7 +485,7 @@ public class UpgradeManager : MonoBehaviour
             }
         }
 
-        return 0;
+        return rarity == UpgradeRarity.Mystic ? 2 : 0;
     }
 
     private bool IsUpgradeAvailableThisRun(UpgradeData upgradeData)
@@ -467,6 +503,26 @@ public class UpgradeManager : MonoBehaviour
         if (upgradeData.upgradeType == UpgradeType.EmotionalDamageAbilityUnlock && EmotionalDamageAbilityController.IsUnlockedForRun)
         {
             return false;
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.SoldierDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Soldier);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.WarriorDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Warrior);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.WizardDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Wizard);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.BomberDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Bomber);
         }
 
         return true;

@@ -260,7 +260,6 @@ public class AudioManager : MonoBehaviour
     private System.Collections.IEnumerator DestroyTemporarySfxSource(GameObject sourceObject, float delay)
     {
         yield return new WaitForSecondsRealtime(delay);
-
         if (sourceObject != null)
         {
             Destroy(sourceObject);

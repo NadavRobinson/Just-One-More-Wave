@@ -5,7 +5,8 @@ public enum UpgradeRarity
     Common,
     Rare,
     Epic,
-    Legendary
+    Legendary,
+    Mystic
 }
 
 public enum UpgradeType
@@ -17,6 +18,10 @@ public enum UpgradeType
     DefenderAttackSpeed,
     FreezeAbilityUnlock,
     CandyShowerAbilityUnlock,
+    SoldierDefenderRecruit,
+    WarriorDefenderRecruit,
+    WizardDefenderRecruit,
+    BomberDefenderRecruit,
     EmotionalDamageAbilityUnlock
 }
 

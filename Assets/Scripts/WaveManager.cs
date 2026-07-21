@@ -42,8 +42,13 @@ public class WaveManager : MonoBehaviour
         startingEnemyCount = enemyCount;
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
+        while (DefenderRosterManager.IsChoosingStarter)
+        {
+            yield return null;
+        }
+
         ApplyPermanentStartingWave();
         RunProgressionManager.BeginRun();
 

@@ -491,6 +491,11 @@ public class MainMenuController : MonoBehaviour
         RefreshUpgradeButtons();
     }
 
+    public void RefreshShopForCheats()
+    {
+        RefreshShopPanelText();
+    }
+
     private void RefreshUpgradeButtons()
     {
         foreach (KeyValuePair<PermanentUpgradeId, Button> pair in shopButtons)
@@ -527,7 +532,10 @@ public class MainMenuController : MonoBehaviour
             }
             else if (!isUnlocked)
             {
-                status = "LOCKED";
+                status = definition.RequiredDefenderDiscovery.HasValue &&
+                         !DefenderRosterManager.HasDiscoveredCard(definition.RequiredDefenderDiscovery.Value)
+                    ? "FIND MYSTIC CARD"
+                    : "LOCKED";
             }
             else
             {
