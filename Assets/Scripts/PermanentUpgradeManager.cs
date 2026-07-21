@@ -21,7 +21,8 @@ public enum PermanentUpgradeId
     WaveStart,
     SoldierDefender,
     WarriorDefender,
-    WizardDefender
+    WizardDefender,
+    BomberDefender
 }
 
 public sealed class PermanentUpgradeDefinition
@@ -85,11 +86,12 @@ public static class PermanentUpgradeManager
         new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageI, "Frostbite I", "Freeze deals 1 damage per second.", 500, 3, new Vector2(390f, -260f), PermanentUpgradeId.FreezeCooldownII),
         new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageII, "Frostbite II", "Freeze deals 2 damage per second.", 725, 4, new Vector2(390f, -370f), PermanentUpgradeId.FreezeDamageI),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.SoldierDefender, "Soldier", "Permanently adds the Soldier to your castle party.", 600, 2, new Vector2(-390f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Soldier),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.WarriorDefender, "Warrior", "Permanently adds the Warrior to your castle party.", 850, 3, new Vector2(-130f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Warrior),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.WizardDefender, "Wizard", "Permanently adds the Wizard to your castle party.", 1100, 4, new Vector2(130f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Wizard),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.SoldierDefender, "Soldier", "Permanently adds the Soldier to your castle party.", 600, 2, new Vector2(-480f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Soldier),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WarriorDefender, "Warrior", "Permanently adds the Warrior to your castle party.", 850, 3, new Vector2(-240f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Warrior),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WizardDefender, "Wizard", "Permanently adds the Wizard to your castle party.", 1100, 4, new Vector2(0f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Wizard),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.BomberDefender, "Bomber", "Permanently adds the Bomber to your castle party.", 1350, 5, new Vector2(240f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Bomber),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.WaveStart, "Pathfinder", "Each purchase starts the next run one wave later.", 10000, 1, new Vector2(390f, -470f), PermanentUpgradeId.ShopUnlock, true)
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WaveStart, "Pathfinder", "Each purchase starts the next run one wave later.", 10000, 1, new Vector2(480f, -470f), PermanentUpgradeId.ShopUnlock, true)
     };
 
     private static readonly Dictionary<PermanentUpgradeId, PermanentUpgradeDefinition> DefinitionMap =

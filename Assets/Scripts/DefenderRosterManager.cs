@@ -6,7 +6,8 @@ public enum DefenderType
     Archer,
     Soldier,
     Warrior,
-    Wizard
+    Wizard,
+    Bomber
 }
 
 public class DefenderRosterManager : MonoBehaviour
@@ -23,6 +24,13 @@ public class DefenderRosterManager : MonoBehaviour
     [SerializeField] private GameObject warriorPrefab;
     [SerializeField] private GameObject wizardPrefab;
 
+    [Header("Generated Bomber Sprite Parts")]
+    [SerializeField] private Sprite bomberHead;
+    [SerializeField] private Sprite bomberBody;
+    [SerializeField] private Sprite bomberLeftFoot;
+    [SerializeField] private Sprite bomberRightFoot;
+    [SerializeField] private Sprite bomberBomb;
+
     [Header("Shared Projectile")]
     [SerializeField] private GameObject arrowPrefab;
 
@@ -32,6 +40,7 @@ public class DefenderRosterManager : MonoBehaviour
     [SerializeField] private Vector3 soldierSlot = new Vector3(4.9f, 2.4f, 0f);
     [SerializeField] private Vector3 warriorSlot = new Vector3(7.8f, 2.4f, 0f);
     [SerializeField] private Vector3 wizardSlot = new Vector3(10.6f, 1.1f, 0f);
+    [SerializeField] private Vector3 bomberSlot = new Vector3(6.35f, 3.8f, 0f);
 
     private static DefenderRosterManager instance;
     private readonly HashSet<DefenderType> activeDefenders = new HashSet<DefenderType>();
@@ -94,7 +103,7 @@ public class DefenderRosterManager : MonoBehaviour
             return;
         }
 
-        const float panelWidth = 760f;
+        const float panelWidth = 960f;
         const float panelHeight = 210f;
         Rect panel = new Rect(
             (Screen.width - panelWidth) * 0.5f,
@@ -111,7 +120,8 @@ public class DefenderRosterManager : MonoBehaviour
             DefenderType.Archer,
             DefenderType.Soldier,
             DefenderType.Warrior,
-            DefenderType.Wizard
+            DefenderType.Wizard,
+            DefenderType.Bomber
         };
 
         float buttonWidth = 160f;
@@ -173,6 +183,7 @@ public class DefenderRosterManager : MonoBehaviour
         SpawnOwnedDefender(DefenderType.Soldier, PermanentUpgradeId.SoldierDefender);
         SpawnOwnedDefender(DefenderType.Warrior, PermanentUpgradeId.WarriorDefender);
         SpawnOwnedDefender(DefenderType.Wizard, PermanentUpgradeId.WizardDefender);
+        SpawnOwnedDefender(DefenderType.Bomber, PermanentUpgradeId.BomberDefender);
 
         Time.timeScale = timeScaleBeforeSelection;
     }
@@ -196,15 +207,7 @@ public class DefenderRosterManager : MonoBehaviour
             Destroy(oldVisual);
         }
 
-        GameObject prefab = GetPrefab(defenderType);
-        if (prefab != null)
-        {
-            GameObject visual = Instantiate(prefab, playerDefender.transform);
-            visual.name = defenderType + " Visual";
-            visual.transform.localPosition = Vector3.zero;
-            visual.transform.localRotation = Quaternion.identity;
-            SetDefenderRendering(visual);
-        }
+        CreateCharacterVisual(defenderType, playerDefender.transform);
 
         DefenderAttack stats = playerDefender.GetComponent<DefenderAttack>();
         if (stats != null)
@@ -219,6 +222,12 @@ public class DefenderRosterManager : MonoBehaviour
             stats.Damage = defenderStats.Damage + permanentDamageBonus;
             stats.AttackDelay = defenderStats.AttackDelay;
             stats.AttackRange = defenderStats.Range + permanentRangeBonus;
+        }
+
+        BowWeapon playerWeapon = playerDefender.GetComponent<BowWeapon>();
+        if (playerWeapon != null)
+        {
+            playerWeapon.ConfigureBomberMode(defenderType == DefenderType.Bomber, bomberBomb);
         }
     }
 
@@ -240,20 +249,32 @@ public class DefenderRosterManager : MonoBehaviour
         }
 
         GameObject prefab = GetPrefab(defenderType);
-        if (prefab == null)
+        if (prefab == null && defenderType != DefenderType.Bomber)
         {
             Debug.LogWarning("No prefab is assigned for " + defenderType + ".");
             return;
         }
 
-        GameObject defender = Instantiate(prefab, GetSlot(defenderType), Quaternion.identity, worldParent);
+        GameObject defender;
+        if (defenderType == DefenderType.Bomber)
+        {
+            defender = new GameObject("Party Defender - Bomber");
+            defender.transform.SetParent(worldParent, false);
+            defender.transform.position = GetSlot(defenderType);
+            CreateCharacterVisual(defenderType, defender.transform);
+        }
+        else
+        {
+            defender = Instantiate(prefab, GetSlot(defenderType), Quaternion.identity, worldParent);
+        }
+
         defender.name = "Party Defender - " + defenderType;
         defender.layer = LayerMask.NameToLayer("Defender");
         SetDefenderRendering(defender);
 
         PartyDefenderAttack attack = defender.AddComponent<PartyDefenderAttack>();
         DefenderStats stats = GetStats(defenderType);
-        attack.Configure(defenderType, arrowPrefab, stats.Damage, stats.AttackDelay, stats.Range);
+        attack.Configure(defenderType, arrowPrefab, bomberBomb, stats.Damage, stats.AttackDelay, stats.Range);
         activeDefenders.Add(defenderType);
     }
 
@@ -263,7 +284,8 @@ public class DefenderRosterManager : MonoBehaviour
         {
             CreateRecruitmentCard(DefenderType.Soldier, UpgradeType.SoldierDefenderRecruit, "Call the Soldier", "Adds the Soldier to his castle tower for this run."),
             CreateRecruitmentCard(DefenderType.Warrior, UpgradeType.WarriorDefenderRecruit, "Call the Warrior", "Adds the Warrior to his castle tower for this run."),
-            CreateRecruitmentCard(DefenderType.Wizard, UpgradeType.WizardDefenderRecruit, "Call the Wizard", "Adds the Wizard to his castle tower for this run.")
+            CreateRecruitmentCard(DefenderType.Wizard, UpgradeType.WizardDefenderRecruit, "Call the Wizard", "Adds the Wizard to his castle tower for this run."),
+            CreateRecruitmentCard(DefenderType.Bomber, UpgradeType.BomberDefenderRecruit, "Call the Bomber", "Adds the Bomber to his castle tower for this run.")
         };
     }
 
@@ -276,6 +298,12 @@ public class DefenderRosterManager : MonoBehaviour
         card.description = description + " Finding this card also unlocks the defender in the Shop.";
         card.rarity = UpgradeRarity.Mystic;
         card.upgradeType = upgradeType;
+
+        if (defenderType == DefenderType.Bomber)
+        {
+            card.icon = bomberHead;
+            return card;
+        }
 
         GameObject prefab = GetPrefab(defenderType);
         if (prefab != null)
@@ -298,7 +326,8 @@ public class DefenderRosterManager : MonoBehaviour
     {
         return PermanentUpgradeManager.IsOwned(PermanentUpgradeId.SoldierDefender) &&
                PermanentUpgradeManager.IsOwned(PermanentUpgradeId.WarriorDefender) &&
-               PermanentUpgradeManager.IsOwned(PermanentUpgradeId.WizardDefender);
+               PermanentUpgradeManager.IsOwned(PermanentUpgradeId.WizardDefender) &&
+               PermanentUpgradeManager.IsOwned(PermanentUpgradeId.BomberDefender);
     }
 
     private GameObject GetPrefab(DefenderType defenderType)
@@ -308,6 +337,7 @@ public class DefenderRosterManager : MonoBehaviour
             case DefenderType.Soldier: return soldierPrefab;
             case DefenderType.Warrior: return warriorPrefab;
             case DefenderType.Wizard: return wizardPrefab;
+            case DefenderType.Bomber: return null;
             default: return archerPrefab;
         }
     }
@@ -319,6 +349,7 @@ public class DefenderRosterManager : MonoBehaviour
             case DefenderType.Soldier: return soldierSlot;
             case DefenderType.Warrior: return warriorSlot;
             case DefenderType.Wizard: return wizardSlot;
+            case DefenderType.Bomber: return bomberSlot;
             default: return archerSlot;
         }
     }
@@ -330,8 +361,73 @@ public class DefenderRosterManager : MonoBehaviour
             case DefenderType.Soldier: return new DefenderStats(2, 0.9f, 10f);
             case DefenderType.Warrior: return new DefenderStats(4, 1.2f, 4f);
             case DefenderType.Wizard: return new DefenderStats(3, 1.45f, 12f);
+            case DefenderType.Bomber: return new DefenderStats(3, 1.8f, 10f);
             default: return new DefenderStats(1, 0.5f, 12f);
         }
+    }
+
+    private GameObject CreateCharacterVisual(DefenderType defenderType, Transform parent)
+    {
+        GameObject visual;
+        if (defenderType == DefenderType.Bomber)
+        {
+            visual = CreateBomberVisual(parent);
+        }
+        else
+        {
+            GameObject prefab = GetPrefab(defenderType);
+            if (prefab == null)
+            {
+                return null;
+            }
+
+            visual = Instantiate(prefab, parent);
+        }
+
+        visual.name = defenderType + " Visual";
+        visual.transform.localPosition = Vector3.zero;
+        visual.transform.localRotation = Quaternion.identity;
+        SetDefenderRendering(visual);
+        return visual;
+    }
+
+    private GameObject CreateBomberVisual(Transform parent)
+    {
+        GameObject visual = new GameObject("Bomber Visual");
+        visual.transform.SetParent(parent, false);
+
+        CreateSpritePart(visual.transform, "Body", bomberBody, new Vector3(0f, 0f, 0f), 0.12f, 1);
+        CreateSpritePart(visual.transform, "Left_Foot", bomberLeftFoot, new Vector3(-0.24f, -0.62f, 0f), 0.06f, 0);
+        CreateSpritePart(visual.transform, "Right_Foot", bomberRightFoot, new Vector3(0.24f, -0.62f, 0f), 0.06f, 0);
+        CreateSpritePart(visual.transform, "Head", bomberHead, new Vector3(0f, 0.72f, 0f), 0.14f, 3);
+        CreateSpritePart(visual.transform, "Weapon", bomberBomb, new Vector3(-0.68f, 0.08f, 0f), 0.075f, 4);
+
+        return visual;
+    }
+
+    private static void CreateSpritePart(
+        Transform parent,
+        string objectName,
+        Sprite sprite,
+        Vector3 localPosition,
+        float scale,
+        int sortingOrder)
+    {
+        if (sprite == null)
+        {
+            Debug.LogWarning("Bomber sprite part is missing: " + objectName);
+            return;
+        }
+
+        GameObject part = new GameObject(objectName, typeof(SpriteRenderer));
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = Vector3.one * scale;
+
+        SpriteRenderer renderer = part.GetComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.sortingLayerName = "Defender";
+        renderer.sortingOrder = sortingOrder;
     }
 
     private static void SetDefenderRendering(GameObject defender)

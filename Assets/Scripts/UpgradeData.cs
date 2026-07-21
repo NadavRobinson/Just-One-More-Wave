@@ -20,7 +20,8 @@ public enum UpgradeType
     CandyShowerAbilityUnlock,
     SoldierDefenderRecruit,
     WarriorDefenderRecruit,
-    WizardDefenderRecruit
+    WizardDefenderRecruit,
+    BomberDefenderRecruit
 }
 
 [CreateAssetMenu(fileName = "NewUpgradeData", menuName = "Upgrades/Upgrade Data")]

@@ -226,6 +226,9 @@ public class UpgradeManager : MonoBehaviour
             case UpgradeType.WizardDefenderRecruit:
                 DefenderRosterManager.RecruitForRun(DefenderType.Wizard);
                 break;
+            case UpgradeType.BomberDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Bomber);
+                break;
             default:
                 Debug.Log("Upgrade type not implemented yet: " + selectedUpgrade.upgradeType);
                 break;
@@ -507,6 +510,11 @@ public class UpgradeManager : MonoBehaviour
         if (upgradeData.upgradeType == UpgradeType.WizardDefenderRecruit)
         {
             return DefenderRosterManager.CanRecruitForRun(DefenderType.Wizard);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.BomberDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Bomber);
         }
 
         return true;

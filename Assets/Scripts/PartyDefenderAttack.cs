@@ -4,15 +4,17 @@ public class PartyDefenderAttack : MonoBehaviour
 {
     private DefenderType defenderType;
     private GameObject projectilePrefab;
+    private Sprite bomberProjectileSprite;
     private int damage;
     private float attackDelay;
     private float attackRange;
     private float nextAttackTime;
 
-    public void Configure(DefenderType type, GameObject projectile, int configuredDamage, float configuredDelay, float configuredRange)
+    public void Configure(DefenderType type, GameObject projectile, Sprite bombSprite, int configuredDamage, float configuredDelay, float configuredRange)
     {
         defenderType = type;
         projectilePrefab = projectile;
+        bomberProjectileSprite = bombSprite;
         damage = Mathf.Max(1, configuredDamage);
         attackDelay = Mathf.Max(0.1f, configuredDelay);
         attackRange = Mathf.Max(0.5f, configuredRange);
@@ -33,7 +35,11 @@ public class PartyDefenderAttack : MonoBehaviour
             return;
         }
 
-        if (defenderType == DefenderType.Warrior || projectilePrefab == null)
+        if (defenderType == DefenderType.Bomber)
+        {
+            ThrowBomb(target);
+        }
+        else if (defenderType == DefenderType.Warrior || projectilePrefab == null)
         {
             target.TakeDamage(damage);
         }
@@ -43,6 +49,26 @@ public class PartyDefenderAttack : MonoBehaviour
         }
 
         nextAttackTime = Time.time + attackDelay;
+    }
+
+    private void ThrowBomb(EnemyHealth target)
+    {
+        if (bomberProjectileSprite == null)
+        {
+            target.TakeDamage(damage);
+            return;
+        }
+
+        GameObject bomb = new GameObject("Bomber Projectile", typeof(SpriteRenderer), typeof(BomberProjectile));
+        bomb.transform.position = transform.position + (Vector3.up * 0.35f);
+        bomb.transform.localScale = Vector3.one * 0.075f;
+
+        SpriteRenderer renderer = bomb.GetComponent<SpriteRenderer>();
+        renderer.sprite = bomberProjectileSprite;
+        renderer.sortingLayerName = "Defender";
+        renderer.sortingOrder = 100;
+
+        bomb.GetComponent<BomberProjectile>().Initialize(target, damage, 2.2f);
     }
 
     private EnemyHealth FindNearestEnemy()
