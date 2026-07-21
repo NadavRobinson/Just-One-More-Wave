@@ -477,7 +477,7 @@ public class EmotionalDamageAbilityController : MonoBehaviour
 
         if (AudioManager.Instance != null && cachedImpactSound != null)
         {
-            AudioManager.Instance.PlaySFX(cachedImpactSound);
+            AudioManager.Instance.PlaySFXWithPitch(cachedImpactSound, 2f);
         }
     }
 
