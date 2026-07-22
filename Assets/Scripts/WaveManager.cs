@@ -5,6 +5,7 @@ using UnityEngine;
 public class WaveManager : MonoBehaviour
 {
     private const int BaseWaveNumber = 1;
+    private const float WaveClearPresentationDelay = 1f;
 
     [Header("Spawner Reference")]
     [SerializeField] private EnemySpawner enemySpawner;
@@ -141,10 +142,26 @@ public class WaveManager : MonoBehaviour
 
         RunProgressionManager.CommitPendingWaveGold();
 
-        Debug.Log("Wave " + waveNumber + " completed! Next wave starts in " + timeBetweenWaves + " seconds.");
-        upgradeManager.ShowUpgradeChoices();
+        Debug.Log("Wave " + waveNumber + " completed! Showing upgrades after the clear animation delay.");
+        StartCoroutine(ShowUpgradeChoicesAfterClearDelay());
 
         //StartCoroutine(StartNextWaveAfterDelay());
+    }
+
+    private IEnumerator ShowUpgradeChoicesAfterClearDelay()
+    {
+        // Let the final enemy death and active ability visuals finish before the
+        // upgrade menu freezes scaled game time.
+        yield return new WaitForSeconds(WaveClearPresentationDelay);
+
+        if (upgradeManager != null)
+        {
+            upgradeManager.ShowUpgradeChoices();
+        }
+        else
+        {
+            Debug.LogWarning("WaveManager is missing UpgradeManager after completing a wave.");
+        }
     }
 
     public IEnumerator StartNextWaveAfterDelay()

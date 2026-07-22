@@ -95,7 +95,7 @@ public class CandyShowerAbilityController : MonoBehaviour
 
         SetHudVisible(true);
 
-        if (Input.GetKeyDown(AbilitySlotBindings.GetKey(AbilitySlot.Second)))
+        if (AbilitySlotBindings.CanUseAbilities && Input.GetKeyDown(AbilitySlotBindings.GetKey(AbilitySlot.Second)))
         {
             TryActivate();
         }
@@ -142,7 +142,7 @@ public class CandyShowerAbilityController : MonoBehaviour
 
     private void TryActivate()
     {
-        if (!isUnlockedForRun || !IsReady)
+        if (!isUnlockedForRun || !IsReady || !AbilitySlotBindings.CanUseAbilities)
         {
             return;
         }
@@ -420,7 +420,7 @@ public class CandyShowerAbilityController : MonoBehaviour
 
         bool isReady = IsReady;
         float cooldownRemaining = Mathf.Max(0f, nextReadyTime - Time.time);
-        hudButton.interactable = isReady;
+        hudButton.interactable = isReady && AbilitySlotBindings.CanUseAbilities;
         stateText.text = isReady ? "Ready" : Mathf.CeilToInt(cooldownRemaining) + "s";
         hudIconImage.color = isReady ? Color.white : new Color(0.82f, 0.52f, 0.86f, 0.82f);
         hudCooldownFillImage.enabled = !isReady;

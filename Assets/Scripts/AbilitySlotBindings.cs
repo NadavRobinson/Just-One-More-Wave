@@ -18,6 +18,13 @@ public static class AbilitySlotBindings
 
     public static bool IsGameplaySceneActive => SceneManager.GetActiveScene().name == GameplaySceneName;
 
+    public static bool CanUseAbilities =>
+        IsGameplaySceneActive &&
+        Time.timeScale > 0f &&
+        !PauseMenu.IsPaused &&
+        !UpgradeManager.IsUpgradeMenuOpen &&
+        !GameFlowManager.IsRunOver;
+
     public static KeyCode GetKey(AbilitySlot slot)
     {
         switch (slot)
