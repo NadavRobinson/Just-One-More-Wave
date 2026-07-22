@@ -81,7 +81,7 @@ public class EmotionalDamageAbilityController : MonoBehaviour
 
         SetHudVisible(true);
 
-        if (Input.GetKeyDown(AbilitySlotBindings.GetKey(AbilitySlot.Third)))
+        if (AbilitySlotBindings.CanUseAbilities && Input.GetKeyDown(AbilitySlotBindings.GetKey(AbilitySlot.Third)))
         {
             if (isTargeting)
             {
@@ -95,7 +95,14 @@ public class EmotionalDamageAbilityController : MonoBehaviour
 
         if (isTargeting)
         {
-            UpdateTargeting();
+            if (AbilitySlotBindings.CanUseAbilities)
+            {
+                UpdateTargeting();
+            }
+            else
+            {
+                CancelTargeting();
+            }
         }
 
         UpdateHudState();
@@ -142,7 +149,7 @@ public class EmotionalDamageAbilityController : MonoBehaviour
 
     private void TryBeginTargeting()
     {
-        if (!IsReady || UpgradeManager.IsUpgradeMenuOpen)
+        if (!IsReady || !AbilitySlotBindings.CanUseAbilities)
         {
             return;
         }
@@ -441,7 +448,7 @@ public class EmotionalDamageAbilityController : MonoBehaviour
 
         bool isReady = IsReady;
         float cooldownRemaining = Mathf.Max(0f, nextReadyTime - Time.time);
-        hudButton.interactable = isReady;
+        hudButton.interactable = isReady && AbilitySlotBindings.CanUseAbilities;
         stateText.text = isTargeting ? "Pick target" : (isReady ? "Ready" : Mathf.CeilToInt(cooldownRemaining) + "s");
         hudIconImage.color = isTargeting
             ? new Color(1f, 0.65f, 1f, 1f)

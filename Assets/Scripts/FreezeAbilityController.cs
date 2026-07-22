@@ -66,7 +66,7 @@ public class FreezeAbilityController : MonoBehaviour
 
         SetHudVisible(true);
 
-        if (Input.GetKeyDown(AbilitySlotBindings.GetKey(AbilitySlot.First)))
+        if (AbilitySlotBindings.CanUseAbilities && Input.GetKeyDown(AbilitySlotBindings.GetKey(AbilitySlot.First)))
         {
             TryActivate();
         }
@@ -111,7 +111,7 @@ public class FreezeAbilityController : MonoBehaviour
 
     private void TryActivate()
     {
-        if (!IsReady)
+        if (!isUnlockedForRun || !IsReady || !AbilitySlotBindings.CanUseAbilities)
         {
             return;
         }
@@ -218,7 +218,7 @@ public class FreezeAbilityController : MonoBehaviour
         bool isReady = IsReady;
         float cooldownRemaining = Mathf.Max(0f, nextReadyTime - Time.time);
         float cooldownDuration = GetCurrentCooldown();
-        hudButton.interactable = isReady;
+        hudButton.interactable = isReady && AbilitySlotBindings.CanUseAbilities;
         stateText.text = isReady ? "Ready" : Mathf.CeilToInt(cooldownRemaining) + "s";
         hudIconImage.color = isReady ? Color.white : new Color(0.55f, 0.65f, 0.9f, 0.8f);
         hudCooldownFillImage.enabled = !isReady;

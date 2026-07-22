@@ -42,6 +42,7 @@ public class UpgradeManager : MonoBehaviour
 
     private UpgradeCardUI[] cardSlots;
     private bool hasSelectedUpgrade;
+    private float timeScaleBeforeUpgradeSelection = 1f;
 
     private void Awake()
     {
@@ -83,6 +84,8 @@ public class UpgradeManager : MonoBehaviour
         // Show the upgrade card panel.
         upgradePanel.gameObject.SetActive(true);
         IsUpgradeMenuOpen = true;
+        timeScaleBeforeUpgradeSelection = Time.timeScale;
+        Time.timeScale = 0f;
 
         // Stop safely if no upgrades were assigned.
         if (allUpgrades == null || allUpgrades.Length == 0)
@@ -240,6 +243,7 @@ public class UpgradeManager : MonoBehaviour
         // Hide the upgrade panel after one card is selected.
         upgradePanel.gameObject.SetActive(false);
         IsUpgradeMenuOpen = false;
+        Time.timeScale = timeScaleBeforeUpgradeSelection;
 
         // Continue to the next wave after the upgrade selection.
         if (waveManager == null)
