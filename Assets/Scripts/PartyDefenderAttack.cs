@@ -5,16 +5,28 @@ public class PartyDefenderAttack : MonoBehaviour
     private DefenderType defenderType;
     private GameObject projectilePrefab;
     private Sprite bomberProjectileSprite;
+    private Sprite primaryAttackSprite;
+    private Sprite alternateAttackSprite;
     private int damage;
     private float attackDelay;
     private float attackRange;
     private float nextAttackTime;
 
-    public void Configure(DefenderType type, GameObject projectile, Sprite bombSprite, int configuredDamage, float configuredDelay, float configuredRange)
+    public void Configure(
+        DefenderType type,
+        GameObject projectile,
+        Sprite bombSprite,
+        Sprite primarySprite,
+        Sprite alternateSprite,
+        int configuredDamage,
+        float configuredDelay,
+        float configuredRange)
     {
         defenderType = type;
         projectilePrefab = projectile;
         bomberProjectileSprite = bombSprite;
+        primaryAttackSprite = primarySprite;
+        alternateAttackSprite = alternateSprite;
         damage = Mathf.Max(1, configuredDamage);
         attackDelay = Mathf.Max(0.1f, configuredDelay);
         attackRange = Mathf.Max(0.5f, configuredRange);
@@ -39,13 +51,13 @@ public class PartyDefenderAttack : MonoBehaviour
         {
             ThrowBomb(target);
         }
-        else if (projectilePrefab == null)
+        else if (defenderType == DefenderType.Archer)
         {
-            target.TakeDamage(damage);
+            FireArrow(target);
         }
         else
         {
-            FireProjectile(target);
+            FireUniqueProjectile(target);
         }
 
         nextAttackTime = Time.time + attackDelay;
@@ -97,8 +109,34 @@ public class PartyDefenderAttack : MonoBehaviour
         return nearest;
     }
 
-    private void FireProjectile(EnemyHealth target)
+    private void FireUniqueProjectile(EnemyHealth target)
     {
+        bool useAlternate = DefenderProjectile.RollAlternateAttack(defenderType) && alternateAttackSprite != null;
+        Sprite projectileSprite = useAlternate ? alternateAttackSprite : primaryAttackSprite;
+        if (projectileSprite == null)
+        {
+            Debug.LogWarning(defenderType + " attack sprite is missing. Falling back to the shared arrow.");
+            FireArrow(target);
+            return;
+        }
+
+        DefenderProjectile projectile = DefenderProjectile.Create(
+            defenderType + (useAlternate ? " Alternate Projectile" : " Projectile"),
+            transform.position + (Vector3.up * 0.35f),
+            defenderType,
+            projectileSprite,
+            useAlternate);
+        projectile.InitializeTarget(target, damage);
+    }
+
+    private void FireArrow(EnemyHealth target)
+    {
+        if (projectilePrefab == null)
+        {
+            Debug.LogWarning(defenderType + " has no visible projectile configured.");
+            return;
+        }
+
         GameObject projectile = Instantiate(projectilePrefab, transform.position + (Vector3.up * 0.35f), Quaternion.identity);
         ArrowProjectile arrow = projectile.GetComponent<ArrowProjectile>();
         if (arrow == null)
@@ -106,15 +144,6 @@ public class PartyDefenderAttack : MonoBehaviour
             Destroy(projectile);
             target.TakeDamage(damage);
             return;
-        }
-
-        if (defenderType == DefenderType.Wizard)
-        {
-            SpriteRenderer spriteRenderer = projectile.GetComponent<SpriteRenderer>();
-            if (spriteRenderer != null)
-            {
-                spriteRenderer.color = new Color(0.72f, 0.35f, 1f, 1f);
-            }
         }
 
         arrow.Initialize(target, damage);

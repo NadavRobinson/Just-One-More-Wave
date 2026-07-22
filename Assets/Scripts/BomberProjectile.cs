@@ -80,6 +80,8 @@ public class BomberProjectile : MonoBehaviour
 
     private void Explode()
     {
+        AttackImpactVisual.CreateExplosion(transform.position, explosionRadius);
+
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, explosionRadius);
         HashSet<EnemyHealth> damagedEnemies = new HashSet<EnemyHealth>();
 

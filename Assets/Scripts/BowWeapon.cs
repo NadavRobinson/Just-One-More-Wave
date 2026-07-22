@@ -8,6 +8,9 @@ public class BowWeapon : Weapon
 
     private bool bomberMode;
     private Sprite bomberProjectileSprite;
+    private DefenderType defenderType = DefenderType.Archer;
+    private Sprite primaryAttackSprite;
+    private Sprite alternateAttackSprite;
     
     // We will read the upgrades from the DefenderAttack script!
     private DefenderAttack defenderStats;
@@ -45,6 +48,12 @@ public class BowWeapon : Weapon
             return;
         }
 
+        if (defenderType != DefenderType.Archer)
+        {
+            FireUniqueProjectile(fireDirection, currentDamage, currentRange);
+            return;
+        }
+
         if (projectilePrefab == null) return;
 
         // Create the arrow at the fire point
@@ -57,9 +66,36 @@ public class BowWeapon : Weapon
         }
     }
 
-    public void ConfigureBomberMode(bool enabled, Sprite bombSprite)
+    public void ConfigureDefenderMode(
+        DefenderType configuredType,
+        Sprite bombSprite,
+        Sprite primarySprite,
+        Sprite alternateSprite)
     {
-        bomberMode = enabled;
+        defenderType = configuredType;
+        bomberMode = configuredType == DefenderType.Bomber;
         bomberProjectileSprite = bombSprite;
+        primaryAttackSprite = primarySprite;
+        alternateAttackSprite = alternateSprite;
     }
+
+    private void FireUniqueProjectile(Vector3 direction, int currentDamage, float currentRange)
+    {
+        bool useAlternate = DefenderProjectile.RollAlternateAttack(defenderType) && alternateAttackSprite != null;
+        Sprite projectileSprite = useAlternate ? alternateAttackSprite : primaryAttackSprite;
+        if (projectileSprite == null)
+        {
+            Debug.LogWarning(defenderType + " attack sprite is missing.");
+            return;
+        }
+
+        DefenderProjectile projectile = DefenderProjectile.Create(
+            "Player " + defenderType + (useAlternate ? " Alternate Projectile" : " Projectile"),
+            firePoint.position,
+            defenderType,
+            projectileSprite,
+            useAlternate);
+        projectile.InitializeDirection(direction, currentDamage, currentRange);
+    }
+
 }
