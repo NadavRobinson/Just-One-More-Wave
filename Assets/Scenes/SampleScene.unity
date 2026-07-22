@@ -3189,6 +3189,11 @@ MonoBehaviour:
   bomberRightFoot: {fileID: 4340767374362847510, guid: 1c15a6ced1c997c468d507e9d89dc754, type: 3}
   bomberBomb: {fileID: 21300000, guid: d71b88931f2e4f89964042bafac5ca20, type: 3}
   arrowPrefab: {fileID: 3498556646709908929, guid: a7bd5f735d45f404ab86447c6554e467, type: 3}
+  soldierEgg: {fileID: 21300000, guid: e0c7d5a920e98fd47a926292adc0bec7, type: 3}
+  warriorSword: {fileID: 21300000, guid: ed9c72bbfbb02f14e9d239164c51336c, type: 3}
+  warriorShield: {fileID: 21300000, guid: abafbc00c7387a14c8a78cfa1b18f3a7, type: 3}
+  wizardOrb: {fileID: 21300000, guid: 5ff9fd1dfa3921644a587a08e82b9e1c, type: 3}
+  wizardFish: {fileID: 21300000, guid: 78040fcc3a5ca0646b20e131d68b3660, type: 3}
   archerSlot: {x: 0, y: 0, z: 0}
   soldierSlot: {x: 0.6, y: -0.6, z: 0}
   warriorSlot: {x: 2.75, y: -2.59, z: 0}

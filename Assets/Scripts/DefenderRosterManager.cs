@@ -35,6 +35,13 @@ public class DefenderRosterManager : MonoBehaviour
     [Header("Shared Projectile")]
     [SerializeField] private GameObject arrowPrefab;
 
+    [Header("Unique Defender Attack Sprites")]
+    [SerializeField] private Sprite soldierEgg;
+    [SerializeField] private Sprite warriorSword;
+    [SerializeField] private Sprite warriorShield;
+    [SerializeField] private Sprite wizardOrb;
+    [SerializeField] private Sprite wizardFish;
+
     [Header("Fixed Castle Tower Slots")]
     [Tooltip("Adjust these positions later to match the final castle tower artwork.")]
     [SerializeField] private Vector3 archerSlot = new Vector3(0f, 0f, 0f);
@@ -201,6 +208,14 @@ public class DefenderRosterManager : MonoBehaviour
         ConfigurePlayerDefender(starter);
         activeDefenders.Add(starter);
 
+        // Archer is the castle's permanent default defender. When another
+        // starter is selected, that starter remains player-controlled while
+        // Archer automatically covers the default tower as a party defender.
+        if (starter != DefenderType.Archer)
+        {
+            SpawnAiDefender(DefenderType.Archer);
+        }
+
         SpawnOwnedDefender(DefenderType.Soldier, PermanentUpgradeId.SoldierDefender);
         SpawnOwnedDefender(DefenderType.Warrior, PermanentUpgradeId.WarriorDefender);
         SpawnOwnedDefender(DefenderType.Wizard, PermanentUpgradeId.WizardDefender);
@@ -259,7 +274,11 @@ public class DefenderRosterManager : MonoBehaviour
         BowWeapon playerWeapon = playerDefender.GetComponent<BowWeapon>();
         if (playerWeapon != null)
         {
-            playerWeapon.ConfigureBomberMode(defenderType == DefenderType.Bomber, bomberBomb);
+            playerWeapon.ConfigureDefenderMode(
+                defenderType,
+                bomberBomb,
+                GetPrimaryAttackSprite(defenderType),
+                GetAlternateAttackSprite(defenderType));
         }
     }
 
@@ -309,7 +328,23 @@ public class DefenderRosterManager : MonoBehaviour
 
         PartyDefenderAttack attack = defender.AddComponent<PartyDefenderAttack>();
         DefenderStats stats = GetStats(defenderType);
-        attack.Configure(defenderType, arrowPrefab, bomberBomb, stats.Damage, stats.AttackDelay, stats.Range);
+        int configuredDamage = stats.Damage;
+        float configuredRange = stats.Range;
+        if (defenderType == DefenderType.Archer)
+        {
+            configuredDamage += PermanentUpgradeManager.GetArcherDamageBonus();
+            configuredRange += PermanentUpgradeManager.GetArcherRangeBonus();
+        }
+
+        attack.Configure(
+            defenderType,
+            arrowPrefab,
+            bomberBomb,
+            GetPrimaryAttackSprite(defenderType),
+            GetAlternateAttackSprite(defenderType),
+            configuredDamage,
+            stats.AttackDelay,
+            configuredRange);
         activeDefenders.Add(defenderType);
     }
 
@@ -398,6 +433,27 @@ public class DefenderRosterManager : MonoBehaviour
             case DefenderType.Wizard: return new DefenderStats(3, 1.45f, 15f);
             case DefenderType.Bomber: return new DefenderStats(3, 1.8f, 18f);
             default: return new DefenderStats(1, 0.5f, 12f);
+        }
+    }
+
+    private Sprite GetPrimaryAttackSprite(DefenderType defenderType)
+    {
+        switch (defenderType)
+        {
+            case DefenderType.Soldier: return soldierEgg;
+            case DefenderType.Warrior: return warriorSword;
+            case DefenderType.Wizard: return wizardOrb;
+            default: return null;
+        }
+    }
+
+    private Sprite GetAlternateAttackSprite(DefenderType defenderType)
+    {
+        switch (defenderType)
+        {
+            case DefenderType.Warrior: return warriorShield;
+            case DefenderType.Wizard: return wizardFish;
+            default: return null;
         }
     }
 
