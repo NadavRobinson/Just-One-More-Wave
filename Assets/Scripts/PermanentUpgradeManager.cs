@@ -66,32 +66,32 @@ public static class PermanentUpgradeManager
 
     private static readonly PermanentUpgradeDefinition[] Definitions =
     {
-        new PermanentUpgradeDefinition(PermanentUpgradeId.ShopUnlock, "Guild Charter", "Unlock the permanent upgrade tree.", 500, 0, new Vector2(0f, 80f)),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.ShopUnlock, "Guild Charter", "Unlock the permanent upgrade tree.", 500, 0, new Vector2(0f, 100f)),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.CastleHealthI, "Walls I", "+20 castle starting health.", 150, 1, new Vector2(-390f, -40f), PermanentUpgradeId.ShopUnlock),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.CastleHealthII, "Walls II", "+25 castle starting health.", 325, 2, new Vector2(-390f, -150f), PermanentUpgradeId.CastleHealthI),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.CastleHealthIII, "Masonry", "+35 castle starting health.", 550, 3, new Vector2(-390f, -260f), PermanentUpgradeId.CastleHealthII),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.CastleHealthI, "Walls I", "+20 castle starting health.", 150, 1, new Vector2(-390f, -10f), PermanentUpgradeId.ShopUnlock),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.CastleHealthII, "Walls II", "+25 castle starting health.", 325, 2, new Vector2(-390f, -100f), PermanentUpgradeId.CastleHealthI),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.CastleHealthIII, "Masonry", "+35 castle starting health.", 550, 3, new Vector2(-390f, -190f), PermanentUpgradeId.CastleHealthII),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherDamageI, "Arrows I", "+1 archer damage.", 175, 1, new Vector2(-130f, -40f), PermanentUpgradeId.ShopUnlock),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherDamageII, "Arrows II", "+2 archer damage.", 350, 2, new Vector2(-130f, -150f), PermanentUpgradeId.ArcherDamageI),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherRangeI, "Eagle Eye I", "+0.35 archer range.", 250, 3, new Vector2(-130f, -260f), PermanentUpgradeId.ArcherDamageII),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherRangeII, "Eagle Eye II", "+0.55 archer range.", 475, 4, new Vector2(-130f, -370f), PermanentUpgradeId.ArcherRangeI),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherDamageI, "Arrows I", "+1 archer damage.", 175, 1, new Vector2(-130f, -10f), PermanentUpgradeId.ShopUnlock),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherDamageII, "Arrows II", "+2 archer damage.", 350, 2, new Vector2(-130f, -100f), PermanentUpgradeId.ArcherDamageI),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherRangeI, "Eagle Eye I", "+0.35 archer range.", 250, 3, new Vector2(-130f, -190f), PermanentUpgradeId.ArcherDamageII),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.ArcherRangeII, "Eagle Eye II", "+0.55 archer range.", 475, 4, new Vector2(-130f, -280f), PermanentUpgradeId.ArcherRangeI),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.MoneyBonusI, "Coin I", "+10% more gold and reward money.", 200, 1, new Vector2(130f, -40f), PermanentUpgradeId.ShopUnlock),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.MoneyBonusII, "Coin II", "+15% more gold and reward money.", 375, 2, new Vector2(130f, -150f), PermanentUpgradeId.MoneyBonusI),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.MoneyBonusIII, "Treasury", "+20% more gold and reward money.", 650, 3, new Vector2(130f, -260f), PermanentUpgradeId.MoneyBonusII),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.MoneyBonusI, "Coin I", "+10% more gold and reward money.", 200, 1, new Vector2(130f, -10f), PermanentUpgradeId.ShopUnlock),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.MoneyBonusII, "Coin II", "+15% more gold and reward money.", 375, 2, new Vector2(130f, -100f), PermanentUpgradeId.MoneyBonusI),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.MoneyBonusIII, "Treasury", "+20% more gold and reward money.", 650, 3, new Vector2(130f, -190f), PermanentUpgradeId.MoneyBonusII),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeCooldownI, "Cryomancy I", "-2s freeze cooldown.", 275, 1, new Vector2(390f, -40f), PermanentUpgradeId.ShopUnlock),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeCooldownII, "Cryomancy II", "-3s freeze cooldown.", 475, 2, new Vector2(390f, -150f), PermanentUpgradeId.FreezeCooldownI),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageI, "Frostbite I", "Freeze deals 1 damage per second.", 500, 3, new Vector2(390f, -260f), PermanentUpgradeId.FreezeCooldownII),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageII, "Frostbite II", "Freeze deals 2 damage per second.", 725, 4, new Vector2(390f, -370f), PermanentUpgradeId.FreezeDamageI),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeCooldownI, "Cryomancy I", "-2s freeze cooldown.", 275, 1, new Vector2(390f, -10f), PermanentUpgradeId.ShopUnlock),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeCooldownII, "Cryomancy II", "-3s freeze cooldown.", 475, 2, new Vector2(390f, -100f), PermanentUpgradeId.FreezeCooldownI),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageI, "Frostbite I", "Freeze deals 1 damage per second.", 500, 3, new Vector2(390f, -190f), PermanentUpgradeId.FreezeCooldownII),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.FreezeDamageII, "Frostbite II", "Freeze deals 2 damage per second.", 725, 4, new Vector2(390f, -280f), PermanentUpgradeId.FreezeDamageI),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.SoldierDefender, "Soldier", "Permanently adds the Soldier to your castle party.", 600, 2, new Vector2(-480f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Soldier),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.WarriorDefender, "Warrior", "Permanently adds the Warrior to your castle party.", 850, 3, new Vector2(-240f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Warrior),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.WizardDefender, "Wizard", "Permanently adds the Wizard to your castle party.", 1100, 4, new Vector2(0f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Wizard),
-        new PermanentUpgradeDefinition(PermanentUpgradeId.BomberDefender, "Bomber", "Permanently adds the Bomber to your castle party.", 1350, 5, new Vector2(240f, -470f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Bomber),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.SoldierDefender, "Soldier", "Permanently adds the Soldier to your castle party.", 600, 2, new Vector2(-480f, -370f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Soldier),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WarriorDefender, "Warrior", "Permanently adds the Warrior to your castle party.", 850, 3, new Vector2(-240f, -370f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Warrior),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WizardDefender, "Wizard", "Permanently adds the Wizard to your castle party.", 1100, 4, new Vector2(0f, -370f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Wizard),
+        new PermanentUpgradeDefinition(PermanentUpgradeId.BomberDefender, "Bomber", "Permanently adds the Bomber to your castle party.", 1350, 5, new Vector2(240f, -370f), PermanentUpgradeId.ShopUnlock, false, DefenderType.Bomber),
 
-        new PermanentUpgradeDefinition(PermanentUpgradeId.WaveStart, "Pathfinder", "Each purchase starts the next run one wave later.", 10000, 1, new Vector2(480f, -470f), PermanentUpgradeId.ShopUnlock, true)
+        new PermanentUpgradeDefinition(PermanentUpgradeId.WaveStart, "Pathfinder", "Each purchase starts the next run one wave later.", 10000, 1, new Vector2(480f, -370f), PermanentUpgradeId.ShopUnlock, true)
     };
 
     private static readonly Dictionary<PermanentUpgradeId, PermanentUpgradeDefinition> DefinitionMap =

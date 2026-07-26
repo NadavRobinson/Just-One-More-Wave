@@ -24,6 +24,8 @@ public class MainMenuController : MonoBehaviour
     private readonly Dictionary<PermanentUpgradeId, TextMeshProUGUI> shopButtonTexts = new Dictionary<PermanentUpgradeId, TextMeshProUGUI>();
     private int lastDisplayedTotalCurrency = int.MinValue;
     private bool lastDisplayedInfiniteCurrency;
+    private bool shopSceneObjectsBound;
+    private bool creditsSceneObjectsBound;
 
     private void Start()
     {
@@ -184,68 +186,51 @@ public class MainMenuController : MonoBehaviour
 
         if (shopPanel == null)
         {
-            shopPanel = CreateShopPanel();
+            Debug.LogWarning("MainMenuController is missing the serialized ShopPanel scene object.");
+            return;
         }
 
-        EnsureShopButton();
+        if (!shopSceneObjectsBound)
+        {
+            BindShopSceneObjects();
+            shopSceneObjectsBound = true;
+        }
     }
 
-    private void EnsureShopButton()
+    private void BindShopSceneObjects()
     {
-        if (mainPanel == null)
+        BindButton(mainPanel.transform, "ShopButton", ShowShopPanel);
+        BindButton(shopPanel.transform, "BackButton", ShowMainPanel);
+        BindButton(shopPanel.transform, "ResetShopButton", ResetShopProgress);
+
+        shopButtons.Clear();
+        shopButtonTexts.Clear();
+
+        for (int i = 0; i < PermanentUpgradeManager.AllDefinitions.Count; i++)
         {
-            return;
+            PermanentUpgradeDefinition definition = PermanentUpgradeManager.AllDefinitions[i];
+            Transform buttonTransform = shopPanel.transform.Find(definition.Id + "Button");
+            if (buttonTransform == null)
+            {
+                Debug.LogWarning("ShopPanel is missing scene button for " + definition.Id + ".");
+                continue;
+            }
+
+            Button button = buttonTransform.GetComponent<Button>();
+            TextMeshProUGUI buttonText = buttonTransform.GetComponentInChildren<TextMeshProUGUI>(true);
+
+            if (button != null)
+            {
+                PermanentUpgradeId capturedId = definition.Id;
+                button.onClick.AddListener(() => TryPurchaseUpgrade(capturedId));
+                shopButtons[definition.Id] = button;
+            }
+
+            if (buttonText != null)
+            {
+                shopButtonTexts[definition.Id] = buttonText;
+            }
         }
-
-        Transform existingButton = mainPanel.transform.Find("ShopButton");
-        if (existingButton != null)
-        {
-            return;
-        }
-
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
-        {
-            return;
-        }
-
-        CreateMenuButton(
-            "ShopButton",
-            mainPanel.transform,
-            templateRect,
-            new Vector2(0f, -180f),
-            "Shop",
-            ShowShopPanel);
-    }
-
-    private GameObject CreateShopPanel()
-    {
-        Transform parent = mainPanel.transform.parent;
-        if (parent == null)
-        {
-            return null;
-        }
-
-        GameObject panelObject = new GameObject("ShopPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
-        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
-        panelRect.SetParent(parent, false);
-        panelRect.anchorMin = Vector2.zero;
-        panelRect.anchorMax = Vector2.one;
-        panelRect.offsetMin = Vector2.zero;
-        panelRect.offsetMax = Vector2.zero;
-
-        Image panelImage = panelObject.GetComponent<Image>();
-        panelImage.color = new Color(0.05f, 0.06f, 0.09f, 0.92f);
-
-        CreatePanelTitle(panelRect, "ShopTitle", "Upgrade Shop", new Vector2(0f, 340f), 60f);
-        CreatePanelTextBlock(panelRect, "ShopStatsText", new Vector2(0f, 255f), new Vector2(760f, 110f), 24f, TextAlignmentOptions.Center);
-        CreatePanelTextBlock(panelRect, "ShopInfoText", new Vector2(0f, 185f), new Vector2(960f, 70f), 19f, TextAlignmentOptions.Center);
-        CreateUpgradeTree(panelRect);
-        CreateResetButton(panelRect);
-        CreateBackButton(panelRect);
-
-        panelObject.SetActive(false);
-        return panelObject;
     }
 
     // --- How to Play (issue #2) ---
@@ -360,306 +345,34 @@ public class MainMenuController : MonoBehaviour
 
         if (creditsPanel == null)
         {
-            creditsPanel = CreateCreditsPanel();
+            Debug.LogWarning("MainMenuController is missing the serialized CreditsPanel scene object.");
+            return;
         }
 
-        EnsureCreditsButton();
+        if (!creditsSceneObjectsBound)
+        {
+            BindButton(mainPanel.transform, "CreditsButton", ShowCreditsPanel);
+            BindButton(creditsPanel.transform, "BackButton", ShowMainPanel);
+            creditsSceneObjectsBound = true;
+        }
     }
 
-    private void EnsureCreditsButton()
+    private static void BindButton(Transform root, string buttonName, UnityAction onClick)
     {
-        if (mainPanel == null || mainPanel.transform.Find("CreditsButton") != null)
+        if (root == null)
         {
             return;
         }
 
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
+        Transform buttonTransform = root.Find(buttonName);
+        Button button = buttonTransform != null ? buttonTransform.GetComponent<Button>() : null;
+        if (button == null)
         {
+            Debug.LogWarning(root.name + " is missing scene button " + buttonName + ".");
             return;
         }
 
-        GameObject buttonObject = CreateMenuButton(
-            "CreditsButton",
-            mainPanel.transform,
-            templateRect,
-            Vector2.zero,
-            "Credits",
-            ShowCreditsPanel);
-
-        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(1f, 0f);
-        buttonRect.anchorMax = new Vector2(1f, 0f);
-        buttonRect.pivot = new Vector2(1f, 0f);
-        buttonRect.anchoredPosition = new Vector2(-34f, 28f);
-        buttonRect.sizeDelta = new Vector2(220f, 64f);
-
-        TextMeshProUGUI buttonText = buttonObject.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (buttonText != null)
-        {
-            buttonText.fontSize = 30f;
-            buttonText.enableWordWrapping = false;
-        }
-    }
-
-    private GameObject CreateCreditsPanel()
-    {
-        Transform parent = mainPanel.transform.parent;
-        if (parent == null)
-        {
-            return null;
-        }
-
-        GameObject panelObject = new GameObject("CreditsPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
-        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
-        panelRect.SetParent(parent, false);
-        panelRect.anchorMin = Vector2.zero;
-        panelRect.anchorMax = Vector2.one;
-        panelRect.offsetMin = Vector2.zero;
-        panelRect.offsetMax = Vector2.zero;
-
-        Image panelImage = panelObject.GetComponent<Image>();
-        panelImage.color = new Color(0.035f, 0.045f, 0.07f, 0.94f);
-
-        CreatePanelTitle(panelRect, "CreditsTitle", "Just One More Wave", new Vector2(0f, 438f), 62f);
-        CreateCreditsSubtitle(panelRect);
-        CreateCreditsScrollArea(panelRect);
-
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect != null)
-        {
-            CreateMenuButton(
-                "BackButton",
-                panelRect,
-                templateRect,
-                new Vector2(0f, -455f),
-                "Back",
-                ShowMainPanel);
-        }
-
-        panelObject.SetActive(false);
-        return panelObject;
-    }
-
-    private void CreateCreditsSubtitle(RectTransform parent)
-    {
-        GameObject subtitleObject = new GameObject("CreditsSubtitle", typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform subtitleRect = subtitleObject.GetComponent<RectTransform>();
-        subtitleRect.SetParent(parent, false);
-        subtitleRect.anchorMin = new Vector2(0.5f, 0.5f);
-        subtitleRect.anchorMax = new Vector2(0.5f, 0.5f);
-        subtitleRect.pivot = new Vector2(0.5f, 0.5f);
-        subtitleRect.sizeDelta = new Vector2(1000f, 48f);
-        subtitleRect.anchoredPosition = new Vector2(0f, 372f);
-
-        TextMeshProUGUI subtitleText = subtitleObject.GetComponent<TextMeshProUGUI>();
-        subtitleText.font = sharedMenuFont;
-        subtitleText.fontSize = 24f;
-        subtitleText.alignment = TextAlignmentOptions.Center;
-        subtitleText.color = new Color(0.76f, 0.78f, 0.82f, 1f);
-        subtitleText.text = "Developed for the Unity course project  •  Team credits and acknowledgements";
-    }
-
-    private void CreateCreditsScrollArea(RectTransform parent)
-    {
-        GameObject scrollObject = new GameObject("CreditsScrollView", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
-        RectTransform scrollRectTransform = scrollObject.GetComponent<RectTransform>();
-        scrollRectTransform.SetParent(parent, false);
-        scrollRectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-        scrollRectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        scrollRectTransform.pivot = new Vector2(0.5f, 0.5f);
-        scrollRectTransform.sizeDelta = new Vector2(1380f, 690f);
-        scrollRectTransform.anchoredPosition = new Vector2(0f, -18f);
-
-        Image scrollBackground = scrollObject.GetComponent<Image>();
-        scrollBackground.color = new Color(0.08f, 0.09f, 0.13f, 0.88f);
-
-        GameObject viewportObject = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
-        RectTransform viewportRect = viewportObject.GetComponent<RectTransform>();
-        viewportRect.SetParent(scrollRectTransform, false);
-        viewportRect.anchorMin = Vector2.zero;
-        viewportRect.anchorMax = Vector2.one;
-        viewportRect.offsetMin = new Vector2(38f, 28f);
-        viewportRect.offsetMax = new Vector2(-38f, -28f);
-
-        Image viewportImage = viewportObject.GetComponent<Image>();
-        viewportImage.color = new Color(1f, 1f, 1f, 0.01f);
-        viewportObject.GetComponent<Mask>().showMaskGraphic = false;
-
-        GameObject contentObject = new GameObject("CreditsContent", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(ContentSizeFitter));
-        RectTransform contentRect = contentObject.GetComponent<RectTransform>();
-        contentRect.SetParent(viewportRect, false);
-        contentRect.anchorMin = new Vector2(0f, 1f);
-        contentRect.anchorMax = new Vector2(1f, 1f);
-        contentRect.pivot = new Vector2(0.5f, 1f);
-        contentRect.anchoredPosition = Vector2.zero;
-        contentRect.sizeDelta = new Vector2(0f, 1160f);
-
-        TextMeshProUGUI creditsText = contentObject.GetComponent<TextMeshProUGUI>();
-        creditsText.font = sharedMenuFont;
-        creditsText.fontSize = 25f;
-        creditsText.alignment = TextAlignmentOptions.TopLeft;
-        creditsText.color = new Color(0.90f, 0.90f, 0.86f, 1f);
-        creditsText.enableWordWrapping = true;
-        creditsText.lineSpacing = 5f;
-        creditsText.text = GetCreditsText();
-
-        ContentSizeFitter contentFitter = contentObject.GetComponent<ContentSizeFitter>();
-        contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        ScrollRect scrollRect = scrollObject.GetComponent<ScrollRect>();
-        scrollRect.viewport = viewportRect;
-        scrollRect.content = contentRect;
-        scrollRect.horizontal = false;
-        scrollRect.vertical = true;
-        scrollRect.movementType = ScrollRect.MovementType.Clamped;
-        scrollRect.scrollSensitivity = 42f;
-        scrollRect.inertia = true;
-        scrollRect.decelerationRate = 0.12f;
-    }
-
-    private static string GetCreditsText()
-    {
-        const string sectionOpen = "<size=34><b><color=#E9C978>";
-        const string sectionClose = "</color></b></size>";
-        const string nameOpen = "<b><color=#F3E4B3>";
-        const string nameClose = "</color></b>";
-
-        return
-            sectionOpen + "DEVELOPMENT TEAM" + sectionClose + "\n\n" +
-            nameOpen + "KoKaTiM1" + nameClose + "  —  Gameplay systems and UI\n" +
-            "Abilities and HUD, pause flow, defender roster, unique defender attacks, shop and cheat-tool integration.\n\n" +
-            nameOpen + "Nadav Robinson" + nameClose + "  —  Menus, audio and presentation\n" +
-            "Main Menu, How to Play, audio systems, effects and ongoing visual presentation work.\n\n" +
-            nameOpen + "Yuval Cohen" + nameClose + "  —  Combat and progression\n" +
-            "Crosshair shooting, settings, upgrade-card mechanics, enemy additions and boss encounters.\n\n" +
-            nameOpen + "Sawsan Iyad" + nameClose + "  —  Game flow and transitions\n" +
-            "Endless-survival defeat flow, end-state UI and screen/panel transition work.\n\n" +
-            sectionOpen + "ART, AUDIO & TOOLS" + sectionClose + "\n\n" +
-            "Unity Engine and TextMesh Pro  —  Unity Technologies\n" +
-            "2D background package and Sofija font reference  —  CraftPix / DaFont; license notes bundled with the project\n" +
-            "Bow and Arrow Asset  —  © 2016 Digital Ruby, LLC (Jeff Johnson)\n" +
-            "2D Simple Cute Characters  —  Jovial Games\n" +
-            "2D Mega Pack  —  Brackeys\n" +
-            "Additional character, environment, effect and audio packages are retained with their original project files and documentation.\n\n" +
-            sectionOpen + "SPECIAL THANKS" + sectionClose + "\n\n" +
-            "Azrieli College of Engineering and the Unity course staff.\n" +
-            "Everyone who tested, reviewed and helped polish Just One More Wave.\n\n" +
-            "Credits reflect GitHub issue ownership and completed work as of July 2026. " +
-            "Names, roles and third-party attribution details will be updated as remaining work is completed.";
-    }
-
-    private void CreatePanelTextBlock(
-        RectTransform parent,
-        string objectName,
-        Vector2 anchoredPosition,
-        Vector2 size,
-        float fontSize,
-        TextAlignmentOptions alignment)
-    {
-        GameObject bodyObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform bodyRect = bodyObject.GetComponent<RectTransform>();
-        bodyRect.SetParent(parent, false);
-        bodyRect.anchorMin = new Vector2(0.5f, 0.5f);
-        bodyRect.anchorMax = new Vector2(0.5f, 0.5f);
-        bodyRect.pivot = new Vector2(0.5f, 0.5f);
-        bodyRect.sizeDelta = size;
-        bodyRect.anchoredPosition = anchoredPosition;
-
-        TextMeshProUGUI bodyText = bodyObject.GetComponent<TextMeshProUGUI>();
-        bodyText.font = sharedMenuFont;
-        bodyText.fontSize = fontSize;
-        bodyText.alignment = alignment;
-        bodyText.color = new Color(0.88f, 0.88f, 0.82f, 1f);
-        bodyText.enableWordWrapping = true;
-    }
-
-    private void CreateUpgradeTree(RectTransform parent)
-    {
-        shopButtons.Clear();
-        shopButtonTexts.Clear();
-
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < PermanentUpgradeManager.AllDefinitions.Count; i++)
-        {
-            PermanentUpgradeDefinition definition = PermanentUpgradeManager.AllDefinitions[i];
-            GameObject buttonObject = CreateMenuButton(
-                definition.Id.ToString() + "Button",
-                parent,
-                templateRect,
-                definition.AnchoredPosition,
-                string.Empty,
-                () => TryPurchaseUpgrade(definition.Id));
-
-            RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-            if (buttonRect != null)
-            {
-                buttonRect.sizeDelta = new Vector2(170f, 74f);
-            }
-
-            Button button = buttonObject.GetComponent<Button>();
-            TextMeshProUGUI buttonText = buttonObject.GetComponentInChildren<TextMeshProUGUI>(true);
-
-            if (buttonText != null)
-            {
-                buttonText.fontSize = definition.Id == PermanentUpgradeId.ShopUnlock ? 18f : 16f;
-            }
-
-            if (button != null)
-            {
-                shopButtons[definition.Id] = button;
-            }
-
-            if (buttonText != null)
-            {
-                shopButtonTexts[definition.Id] = buttonText;
-            }
-        }
-    }
-
-    private void CreateBackButton(RectTransform parent)
-    {
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
-        {
-            return;
-        }
-
-        CreateMenuButton(
-            "BackButton",
-            parent,
-            templateRect,
-            new Vector2(0f, -560f),
-            "Back",
-            ShowMainPanel);
-    }
-
-    private void CreateResetButton(RectTransform parent)
-    {
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
-        {
-            return;
-        }
-
-        GameObject buttonObject = CreateMenuButton(
-            "ResetShopButton",
-            parent,
-            templateRect,
-            new Vector2(320f, -560f),
-            "Reset Shop",
-            ResetShopProgress);
-
-        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        if (buttonRect != null)
-        {
-            buttonRect.sizeDelta = new Vector2(260f, templateRect.sizeDelta.y);
-        }
+        button.onClick.AddListener(onClick);
     }
 
     private void CreatePanelTitle(RectTransform parent, string objectName, string text, Vector2 anchoredPosition, float fontSize)
