@@ -17,18 +17,22 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject howToPlayPanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject shopPanel;
+    [SerializeField] private GameObject creditsPanel;
 
     private TMP_FontAsset sharedMenuFont;
     private readonly Dictionary<PermanentUpgradeId, Button> shopButtons = new Dictionary<PermanentUpgradeId, Button>();
     private readonly Dictionary<PermanentUpgradeId, TextMeshProUGUI> shopButtonTexts = new Dictionary<PermanentUpgradeId, TextMeshProUGUI>();
     private int lastDisplayedTotalCurrency = int.MinValue;
     private bool lastDisplayedInfiniteCurrency;
+    private bool shopSceneObjectsBound;
+    private bool creditsSceneObjectsBound;
 
     private void Start()
     {
         EnsureSharedMenuFont();
         EnsureShopUi();
         EnsureHowToPlayUi();
+        EnsureCreditsUi();
         EnsureQuitButtonLabel();
 
         // Always begin on the main panel with the others hidden.
@@ -100,6 +104,7 @@ public class MainMenuController : MonoBehaviour
         SetPanel(howToPlayPanel, false);
         SetPanel(settingsPanel, false);
         SetPanel(shopPanel, false);
+        SetPanel(creditsPanel, false);
     }
 
     // Show the How to Play panel (issue #2 content lives here).
@@ -109,6 +114,7 @@ public class MainMenuController : MonoBehaviour
         SetPanel(howToPlayPanel, true);
         SetPanel(settingsPanel, false);
         SetPanel(shopPanel, false);
+        SetPanel(creditsPanel, false);
     }
 
     // Show the Settings panel (issue #3 content lives here).
@@ -118,6 +124,7 @@ public class MainMenuController : MonoBehaviour
         SetPanel(howToPlayPanel, false);
         SetPanel(settingsPanel, true);
         SetPanel(shopPanel, false);
+        SetPanel(creditsPanel, false);
     }
 
     // Show the shop panel with the current run currency summary.
@@ -130,6 +137,18 @@ public class MainMenuController : MonoBehaviour
         SetPanel(howToPlayPanel, false);
         SetPanel(settingsPanel, false);
         SetPanel(shopPanel, true);
+        SetPanel(creditsPanel, false);
+    }
+
+    public void ShowCreditsPanel()
+    {
+        EnsureCreditsUi();
+
+        SetPanel(mainPanel, false);
+        SetPanel(howToPlayPanel, false);
+        SetPanel(settingsPanel, false);
+        SetPanel(shopPanel, false);
+        SetPanel(creditsPanel, true);
     }
 
     // Safely toggle a panel that may not be assigned yet.
@@ -167,68 +186,51 @@ public class MainMenuController : MonoBehaviour
 
         if (shopPanel == null)
         {
-            shopPanel = CreateShopPanel();
+            Debug.LogWarning("MainMenuController is missing the serialized ShopPanel scene object.");
+            return;
         }
 
-        EnsureShopButton();
+        if (!shopSceneObjectsBound)
+        {
+            BindShopSceneObjects();
+            shopSceneObjectsBound = true;
+        }
     }
 
-    private void EnsureShopButton()
+    private void BindShopSceneObjects()
     {
-        if (mainPanel == null)
+        BindButton(mainPanel.transform, "ShopButton", ShowShopPanel);
+        BindButton(shopPanel.transform, "BackButton", ShowMainPanel);
+        BindButton(shopPanel.transform, "ResetShopButton", ResetShopProgress);
+
+        shopButtons.Clear();
+        shopButtonTexts.Clear();
+
+        for (int i = 0; i < PermanentUpgradeManager.AllDefinitions.Count; i++)
         {
-            return;
+            PermanentUpgradeDefinition definition = PermanentUpgradeManager.AllDefinitions[i];
+            Transform buttonTransform = shopPanel.transform.Find(definition.Id + "Button");
+            if (buttonTransform == null)
+            {
+                Debug.LogWarning("ShopPanel is missing scene button for " + definition.Id + ".");
+                continue;
+            }
+
+            Button button = buttonTransform.GetComponent<Button>();
+            TextMeshProUGUI buttonText = buttonTransform.GetComponentInChildren<TextMeshProUGUI>(true);
+
+            if (button != null)
+            {
+                PermanentUpgradeId capturedId = definition.Id;
+                button.onClick.AddListener(() => TryPurchaseUpgrade(capturedId));
+                shopButtons[definition.Id] = button;
+            }
+
+            if (buttonText != null)
+            {
+                shopButtonTexts[definition.Id] = buttonText;
+            }
         }
-
-        Transform existingButton = mainPanel.transform.Find("ShopButton");
-        if (existingButton != null)
-        {
-            return;
-        }
-
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
-        {
-            return;
-        }
-
-        CreateMenuButton(
-            "ShopButton",
-            mainPanel.transform,
-            templateRect,
-            new Vector2(0f, -180f),
-            "Shop",
-            ShowShopPanel);
-    }
-
-    private GameObject CreateShopPanel()
-    {
-        Transform parent = mainPanel.transform.parent;
-        if (parent == null)
-        {
-            return null;
-        }
-
-        GameObject panelObject = new GameObject("ShopPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
-        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
-        panelRect.SetParent(parent, false);
-        panelRect.anchorMin = Vector2.zero;
-        panelRect.anchorMax = Vector2.one;
-        panelRect.offsetMin = Vector2.zero;
-        panelRect.offsetMax = Vector2.zero;
-
-        Image panelImage = panelObject.GetComponent<Image>();
-        panelImage.color = new Color(0.05f, 0.06f, 0.09f, 0.92f);
-
-        CreatePanelTitle(panelRect, "ShopTitle", "Upgrade Shop", new Vector2(0f, 340f), 60f);
-        CreatePanelTextBlock(panelRect, "ShopStatsText", new Vector2(0f, 255f), new Vector2(760f, 110f), 24f, TextAlignmentOptions.Center);
-        CreatePanelTextBlock(panelRect, "ShopInfoText", new Vector2(0f, 185f), new Vector2(960f, 70f), 19f, TextAlignmentOptions.Center);
-        CreateUpgradeTree(panelRect);
-        CreateResetButton(panelRect);
-        CreateBackButton(panelRect);
-
-        panelObject.SetActive(false);
-        return panelObject;
     }
 
     // --- How to Play (issue #2) ---
@@ -326,117 +328,51 @@ public class MainMenuController : MonoBehaviour
         return panelObject;
     }
 
-    private void CreatePanelTextBlock(
-        RectTransform parent,
-        string objectName,
-        Vector2 anchoredPosition,
-        Vector2 size,
-        float fontSize,
-        TextAlignmentOptions alignment)
+    // --- Credits (issue #37) ---
+    private void EnsureCreditsUi()
     {
-        GameObject bodyObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform bodyRect = bodyObject.GetComponent<RectTransform>();
-        bodyRect.SetParent(parent, false);
-        bodyRect.anchorMin = new Vector2(0.5f, 0.5f);
-        bodyRect.anchorMax = new Vector2(0.5f, 0.5f);
-        bodyRect.pivot = new Vector2(0.5f, 0.5f);
-        bodyRect.sizeDelta = size;
-        bodyRect.anchoredPosition = anchoredPosition;
-
-        TextMeshProUGUI bodyText = bodyObject.GetComponent<TextMeshProUGUI>();
-        bodyText.font = sharedMenuFont;
-        bodyText.fontSize = fontSize;
-        bodyText.alignment = alignment;
-        bodyText.color = new Color(0.88f, 0.88f, 0.82f, 1f);
-        bodyText.enableWordWrapping = true;
-    }
-
-    private void CreateUpgradeTree(RectTransform parent)
-    {
-        shopButtons.Clear();
-        shopButtonTexts.Clear();
-
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
+        if (mainPanel == null)
         {
             return;
         }
 
-        for (int i = 0; i < PermanentUpgradeManager.AllDefinitions.Count; i++)
+        EnsureSharedMenuFont();
+
+        if (creditsPanel == null)
         {
-            PermanentUpgradeDefinition definition = PermanentUpgradeManager.AllDefinitions[i];
-            GameObject buttonObject = CreateMenuButton(
-                definition.Id.ToString() + "Button",
-                parent,
-                templateRect,
-                definition.AnchoredPosition,
-                string.Empty,
-                () => TryPurchaseUpgrade(definition.Id));
+            creditsPanel = FindPanelByName("CreditsPanel");
+        }
 
-            RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-            if (buttonRect != null)
-            {
-                buttonRect.sizeDelta = new Vector2(170f, 74f);
-            }
+        if (creditsPanel == null)
+        {
+            Debug.LogWarning("MainMenuController is missing the serialized CreditsPanel scene object.");
+            return;
+        }
 
-            Button button = buttonObject.GetComponent<Button>();
-            TextMeshProUGUI buttonText = buttonObject.GetComponentInChildren<TextMeshProUGUI>(true);
-
-            if (buttonText != null)
-            {
-                buttonText.fontSize = definition.Id == PermanentUpgradeId.ShopUnlock ? 18f : 16f;
-            }
-
-            if (button != null)
-            {
-                shopButtons[definition.Id] = button;
-            }
-
-            if (buttonText != null)
-            {
-                shopButtonTexts[definition.Id] = buttonText;
-            }
+        if (!creditsSceneObjectsBound)
+        {
+            BindButton(mainPanel.transform, "CreditsButton", ShowCreditsPanel);
+            BindButton(creditsPanel.transform, "BackButton", ShowMainPanel);
+            creditsSceneObjectsBound = true;
         }
     }
 
-    private void CreateBackButton(RectTransform parent)
+    private static void BindButton(Transform root, string buttonName, UnityAction onClick)
     {
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
+        if (root == null)
         {
             return;
         }
 
-        CreateMenuButton(
-            "BackButton",
-            parent,
-            templateRect,
-            new Vector2(0f, -560f),
-            "Back",
-            ShowMainPanel);
-    }
-
-    private void CreateResetButton(RectTransform parent)
-    {
-        RectTransform templateRect = FindButtonTemplateRect();
-        if (templateRect == null)
+        Transform buttonTransform = root.Find(buttonName);
+        Button button = buttonTransform != null ? buttonTransform.GetComponent<Button>() : null;
+        if (button == null)
         {
+            Debug.LogWarning(root.name + " is missing scene button " + buttonName + ".");
             return;
         }
 
-        GameObject buttonObject = CreateMenuButton(
-            "ResetShopButton",
-            parent,
-            templateRect,
-            new Vector2(320f, -560f),
-            "Reset Shop",
-            ResetShopProgress);
-
-        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        if (buttonRect != null)
-        {
-            buttonRect.sizeDelta = new Vector2(260f, templateRect.sizeDelta.y);
-        }
+        button.onClick.AddListener(onClick);
     }
 
     private void CreatePanelTitle(RectTransform parent, string objectName, string text, Vector2 anchoredPosition, float fontSize)
