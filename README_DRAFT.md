@@ -1,0 +1,334 @@
+# Just One More Wave
+
+> Temporary README draft. `README.md` and `README_template.md` remain unchanged until the final project audit is complete.
+
+Just One More Wave is an endless 2D castle-defense game. Aim from the castle, defeat increasingly dangerous enemy waves, choose upgrade cards between waves, recruit additional defenders, and invest earned gold in permanent upgrades. A run ends when the castle loses all its health.
+
+## Team
+
+- **Team name:** [VERIFY OFFICIAL TEAM NAME]
+- **Project:** Just One More Wave
+- **Participants:**
+  - KoKaTiM1 [VERIFY FULL NAME FOR FINAL SUBMISSION]
+  - Nadav Robinson
+  - Yuval Cohen
+  - Sawsan Iyad [VERIFY FINAL SPELLING]
+
+## Table of Contents
+
+1. [Game Overview](#game-overview)
+2. [How to Run the Project](#how-to-run-the-project)
+3. [How to Play](#how-to-play)
+4. [Controls](#controls)
+5. [Objectives and Progression](#objectives-and-progression)
+6. [Gameplay Mechanics and Features](#gameplay-mechanics-and-features)
+7. [Menus, Settings, and Accessibility](#menus-settings-and-accessibility)
+8. [Development Cheat Menu](#development-cheat-menu)
+9. [Scenes and Project Structure](#scenes-and-project-structure)
+10. [Credits and Asset Acknowledgements](#credits-and-asset-acknowledgements)
+11. [System Requirements](#system-requirements)
+12. [Known Issues and Troubleshooting](#known-issues-and-troubleshooting)
+13. [Media](#media)
+14. [Project Management](#project-management)
+
+## Game Overview
+
+- **Genre:** 2D endless castle defense / wave survival
+- **Engine:** Unity 6 (`6000.0.40f1`)
+- **Primary platform:** Windows [VERIFY FINAL BUILD TARGETS]
+- **Input:** Mouse and keyboard
+- **Goal:** Protect the castle for as many waves as possible.
+- **Lose condition:** The run ends when castle health reaches zero.
+
+Enemies advance from the left toward the castle. The player controls the aiming reticle and the Archer's attacks while additional fixed-position defenders automatically attack enemies in range. Each cleared wave presents upgrade cards and awards gold that can be used for permanent progression.
+
+## How to Run the Project
+
+### Open in Unity
+
+1. Install [Git LFS](https://git-lfs.com/) and run:
+
+   ```powershell
+   git lfs install
+   ```
+
+2. Clone the repository:
+
+   ```powershell
+   git clone https://github.com/Azrieli-College-of-Engineering/student-choice-project-k.git
+   cd student-choice-project-k
+   git lfs pull
+   ```
+
+3. Open the repository folder as a Unity project using Unity `6000.0.40f1`.
+4. Open `Assets/Scenes/MainMenu.unity`.
+5. Enter Play Mode and select **Play**.
+
+### Run a Build
+
+1. Open the project in Unity.
+2. Confirm these scenes are enabled in the build profile in this order:
+   - `Assets/Scenes/MainMenu.unity`
+   - `Assets/Scenes/SampleScene.unity`
+3. Create the required platform build.
+4. Launch the generated application.
+
+> A downloadable build link and final tested platform list will be added before submission.
+
+## How to Play
+
+1. Select **Play** from the Main Menu.
+2. Choose a starting defender. The Archer always remains part of the castle defense and supplies the player-controlled aiming attack.
+3. Aim with the mouse and fire at enemies before they reach the castle.
+4. Use unlocked abilities with `Q`, `W`, and `E`.
+5. After clearing a wave, choose one of three upgrade cards.
+6. Continue through increasingly difficult waves.
+7. When the castle falls, the run ends and the earned progression is recorded.
+8. Spend accumulated gold in the Main Menu **Shop** to unlock permanent upgrades and defenders for future runs.
+
+## Controls
+
+| Action | Input |
+| --- | --- |
+| Aim | Move the mouse |
+| Fire Archer attack | Left Mouse Button |
+| Freeze ability | `Q` after unlocking its card |
+| Candy Shower ability | `W` after unlocking its card |
+| Emotional Damage targeting | `E` after unlocking its card |
+| Confirm Emotional Damage target | Left Mouse Button |
+| Cancel Emotional Damage targeting | Right Mouse Button or `Escape` |
+| Pause / resume | `Escape` or `P` |
+| Select menus, cards, and defenders | Left Mouse Button |
+| Toggle development cheat menu | `F1` in the Unity Editor or a Development Build |
+
+## Objectives and Progression
+
+### Main Objective
+
+Survive for as many waves as possible while preventing enemies from destroying the castle.
+
+### Run Progression
+
+- Enemy count, health, damage, and spawn pressure increase as waves advance.
+- Defeated enemies and completed waves award gold.
+- Clearing a wave opens a three-card upgrade selection.
+- Upgrade cards use weighted rarities: Common, Rare, Epic, Legendary, and special Mystic defender cards.
+- Run upgrades last until the castle falls.
+
+### Permanent Progression
+
+Gold saved across runs can be spent in the Upgrade Shop on:
+
+- Castle health upgrades
+- Archer damage and range upgrades
+- Gold reward multipliers
+- Freeze cooldown and damage upgrades
+- Permanent Soldier, Warrior, Wizard, and Bomber party unlocks
+- A repeatable upgrade that allows future runs to start at a later wave
+
+Some defender upgrades must first be discovered through their Mystic recruitment card before they become available through normal Shop progression. [VERIFY THIS FINAL UNLOCK RULE IN THE SUBMISSION BUILD]
+
+## Gameplay Mechanics and Features
+
+### 1. Mouse-Aimed Ranged Combat
+
+The player aims with a crosshair and fires the Archer's projectiles toward the selected position.
+
+### 2. Endless Wave System
+
+Enemies spawn in waves and scale over time. The game has no final victory wave; the score is represented by survival progress and the highest/recent wave reached.
+
+### 3. Castle Defense and Defeat State
+
+Enemies damage the castle after reaching it. Castle health is shown on the HUD, and reaching zero opens the defeat flow with restart, Main Menu, and exit options.
+
+### 4. Weighted Upgrade Cards
+
+After each wave, the game randomly offers three upgrade cards. Rarity weights influence which upgrades appear, allowing each run to develop differently.
+
+### 5. Active Ability Slots
+
+- **Freeze (`Q`)** temporarily stops enemies and can gain damage through permanent upgrades.
+- **Candy Shower (`W`)** rains animated candy across the battlefield and damages enemies in several waves.
+- **Emotional Damage (`E`)** enters a targeting mode, drops large rainbow-styled 3D text on the selected area, damages and stuns enemies, and plays its dedicated sound effect at double speed.
+
+### 6. Defender Roster
+
+The Archer, Soldier, Warrior, Wizard, and Bomber occupy fixed castle positions. Defenders can be selected at the start, recruited temporarily through Mystic cards, or unlocked permanently in the Shop.
+
+Each defender has a distinct attack presentation:
+
+- Archer: arrows
+- Soldier: egg projectiles
+- Warrior: flying sword and shield
+- Wizard: purple magic with an occasional fish projectile
+- Bomber: bombs with an explosion impact
+
+### 7. Economy and Permanent Upgrade Shop
+
+Run gold, wave rewards, persistent currency, prerequisite-based upgrades, defender unlocks, and shop reset/refund behavior create progression across multiple runs.
+
+### 8. Audio and Visual Feedback
+
+The project includes background music, menu feedback, attack and ability sounds, enemy spawn/hit/death effects, panel transitions, upgrade presentation, and a dedicated settings menu.
+
+## Menus, Settings, and Accessibility
+
+### Main Menu
+
+- Play
+- How to Play
+- Settings
+- Upgrade Shop
+- Credits
+- Quit to Desktop
+
+### Settings
+
+- Master volume
+- Music volume
+- Sound-effects volume
+- Fullscreen toggle
+- Resolution selection
+
+### Pause Menu
+
+The pause menu stops gameplay and ability cooldown progression. It provides Resume, Settings, Main Menu, and exit-related controls without allowing paused abilities to activate.
+
+## Development Cheat Menu
+
+Press `F1` in the Unity Editor or a Development Build to open the cheat menu. Game speed remains available across tabs, while grouped controls cover:
+
+- Wave and castle settings
+- Currency and Shop unlocks
+- Defender unlocks
+- Ability unlocks
+- Upgrade and progression testing
+
+The cheat menu is intended only for development and evaluation testing. [VERIFY THAT IT IS EXCLUDED FROM NON-DEVELOPMENT RELEASE BUILDS]
+
+## Scenes and Project Structure
+
+The build currently contains two enabled scenes:
+
+| Scene | Purpose |
+| --- | --- |
+| `Assets/Scenes/MainMenu.unity` | Main Menu, How to Play, Settings, Shop, and Credits |
+| `Assets/Scenes/SampleScene.unity` | Core gameplay, waves, castle defense, upgrades, pause, and defeat flow |
+
+Important gameplay code is organized under `Assets/Scripts/`. Third-party and project art/audio resources are stored under their corresponding directories in `Assets/`.
+
+## Credits and Asset Acknowledgements
+
+### Development Team
+
+- **KoKaTiM1** — abilities and HUD integration, pause behavior, defender roster and attacks, Shop/cheat tools, Credits integration
+- **Nadav Robinson** — Main Menu and How to Play, audio systems, presentation and effects
+- **Yuval Cohen** — crosshair shooting, settings and pause UI foundations, upgrade-card mechanics, enemy/boss work
+- **Sawsan Iyad** — endless defeat flow, end-state UI, transitions, and pause access
+
+These role summaries are based on the repository issues and Git history and must receive final team approval before submission.
+
+### Third-Party Assets and Tools
+
+- **Unity Technologies** — Unity engine and TextMesh Pro
+- **Digital Ruby, LLC / Jeff Johnson** — Bow and Arrow Asset, © 2016 Digital Ruby, LLC
+- **Jovial Games** — 2D Simple Cute Characters
+- **Brackeys** — 2D Mega Pack resources
+- **CraftPix** — background/art package resources; license information is stored under `Assets/Background/2D_packge_art/TXT/`
+- **Sofija font** — font reference from DaFont; source link is stored with the background package
+- **EmojiOne** — emoji sprite attribution bundled with TextMesh Pro
+- **Roboto** — font license bundled with TextMesh Pro examples
+
+Additional project assets currently under review:
+
+- Hero Knight - Pixel Art
+- Phoenix3D
+- Skeleton/animated enemy resources
+- All music and sound-effect sources
+- Generated ability and projectile artwork
+
+The final README will list the creator, asset name, source URL, and license for every externally sourced asset.
+
+## System Requirements
+
+### Unity Project
+
+- Unity `6000.0.40f1`
+- Git `2.4` or newer
+- Git LFS
+- Enough storage for the repository, imported Unity Library, and generated build [MEASURE BEFORE SUBMISSION]
+
+### Player Build
+
+Final minimum and recommended specifications will be recorded after testing the release build on the target machines.
+
+## Known Issues and Troubleshooting
+
+### Large assets appear missing after cloning
+
+Install Git LFS and run:
+
+```powershell
+git lfs install
+git lfs pull
+```
+
+### Unity opens the project with import errors
+
+Confirm the project is opened with Unity `6000.0.40f1`, wait for the initial import to finish, and check that all LFS assets were downloaded.
+
+### No game scene opens when Play is pressed
+
+Confirm `MainMenu.unity` and `SampleScene.unity` are enabled in the build profile and that Main Menu is first.
+
+### Final known issues
+
+[COMPLETE AFTER THE FINAL CLEAN-CLONE, PLAYTHROUGH, RESOLUTION, AND BUILD TESTS]
+
+## Media
+
+### Gameplay Video
+
+[ADD A 5–10 MINUTE NARRATED YOUTUBE VIDEO LINK]
+
+The video should demonstrate:
+
+- Main Menu, Settings, How to Play, Shop, and Credits
+- Starting-defender selection
+- Archer shooting and each additional defender
+- Upgrade-card selection and rarity
+- Freeze, Candy Shower, and Emotional Damage
+- Gold rewards and permanent upgrades
+- Pause behavior
+- Castle defeat and restart/Main Menu flow
+- A short explanation of the main Unity systems and project structure
+
+### Screenshots
+
+[ADD FINAL SCREENSHOTS AND COMMIT THEM UNDER A DOCUMENTATION/MEDIA DIRECTORY]
+
+Recommended screenshots:
+
+1. Main Menu
+2. Core castle-defense gameplay
+3. Upgrade-card selection
+4. Defender roster and unique attacks
+5. Ability effects
+6. Permanent Upgrade Shop
+7. Credits panel
+8. Defeat screen
+
+## Project Management
+
+Development was tracked through GitHub issues, feature branches, commits, and pull requests. Team contributions and issue ownership are reflected in the repository history:
+
+<https://github.com/Azrieli-College-of-Engineering/student-choice-project-k/issues>
+
+## Version
+
+- **Draft game version:** `1.0`
+- **Unity version:** `6000.0.40f1`
+- **README draft created:** July 2026
+- **Final release/build:** [ADD BEFORE SUBMISSION]
+
