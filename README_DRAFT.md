@@ -9,10 +9,11 @@ Just One More Wave is an endless 2D castle-defense game. Aim from the castle, de
 - **Team name:** [VERIFY OFFICIAL TEAM NAME]
 - **Project:** Just One More Wave
 - **Participants:**
-  - KoKaTiM1 [VERIFY FULL NAME FOR FINAL SUBMISSION]
+  - Daniel Cohen (GitHub: KoKaTiM1)
   - Nadav Robinson
   - Yuval Cohen
   - Sawsan Iyad [VERIFY FINAL SPELLING]
+  - Yarden Ben-Tal
 
 ## Table of Contents
 
@@ -35,7 +36,7 @@ Just One More Wave is an endless 2D castle-defense game. Aim from the castle, de
 
 - **Genre:** 2D endless castle defense / wave survival
 - **Engine:** Unity 6 (`6000.0.40f1`)
-- **Primary platform:** Windows [VERIFY FINAL BUILD TARGETS]
+- **Primary platform:** Windows
 - **Input:** Mouse and keyboard
 - **Goal:** Protect the castle for as many waves as possible.
 - **Lose condition:** The run ends when castle health reaches zero.
@@ -126,7 +127,7 @@ Gold saved across runs can be spent in the Upgrade Shop on:
 - Permanent Soldier, Warrior, Wizard, and Bomber party unlocks
 - A repeatable upgrade that allows future runs to start at a later wave
 
-Some defender upgrades must first be discovered through their Mystic recruitment card before they become available through normal Shop progression. [VERIFY THIS FINAL UNLOCK RULE IN THE SUBMISSION BUILD]
+Each additional defender must first be discovered through that defender's Mystic recruitment card before the defender becomes available through normal Shop progression.
 
 ## Gameplay Mechanics and Features
 
@@ -193,7 +194,7 @@ The project includes background music, menu feedback, attack and ability sounds,
 
 ### Pause Menu
 
-The pause menu stops gameplay and ability cooldown progression. It provides Resume, Settings, Main Menu, and exit-related controls without allowing paused abilities to activate.
+The pause menu stops gameplay and ability cooldown progression. It provides Resume, Restart, Settings, and Main Menu controls without allowing paused abilities to activate.
 
 ## Development Cheat Menu
 
@@ -205,7 +206,9 @@ Press `F1` in the Unity Editor or a Development Build to open the cheat menu. Ga
 - Ability unlocks
 - Upgrade and progression testing
 
-The cheat menu is intended only for development and evaluation testing. [VERIFY THAT IT IS EXCLUDED FROM NON-DEVELOPMENT RELEASE BUILDS]
+The cheat menu is intended only for development and evaluation testing. The final implementation must compile it only in the Unity Editor or Development Builds, as required by the course instructions.
+
+The **Reset Shop** button is not a cheat. It is a normal player-facing Shop control that refunds all gold spent on permanent upgrades and clears those upgrades so the player can rebuild their progression tree.
 
 ## Scenes and Project Structure
 
@@ -222,10 +225,11 @@ Important gameplay code is organized under `Assets/Scripts/`. Third-party and pr
 
 ### Development Team
 
-- **KoKaTiM1** — abilities and HUD integration, pause behavior, defender roster and attacks, Shop/cheat tools, Credits integration
+- **Daniel Cohen (KoKaTiM1)** — abilities and HUD integration, pause behavior, defender roster and attacks, Shop/cheat tools, Credits integration
 - **Nadav Robinson** — Main Menu and How to Play, audio systems, presentation and effects
 - **Yuval Cohen** — crosshair shooting, settings and pause UI foundations, upgrade-card mechanics, enemy/boss work
 - **Sawsan Iyad** — endless defeat flow, end-state UI, transitions, and pause access
+- **Yarden Ben-Tal** — UI updates, layout improvements, and final interface polish
 
 These role summaries are based on the repository issues and Git history and must receive final team approval before submission.
 
@@ -327,8 +331,7 @@ Development was tracked through GitHub issues, feature branches, commits, and pu
 
 ## Version
 
-- **Draft game version:** `1.0`
+- **Course project version:** `1.0`
 - **Unity version:** `6000.0.40f1`
 - **README draft created:** July 2026
 - **Final release/build:** [ADD BEFORE SUBMISSION]
-

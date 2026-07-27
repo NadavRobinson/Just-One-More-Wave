@@ -15,7 +15,7 @@ MonoBehaviour:
   upgradeName: Deep Freeze
   description: Unlock Freeze ability for this run. Press Q to freeze all enemies
     for a few seconds.
-  icon: {fileID: 0}
+  icon: {fileID: 9130624690848573448, guid: a30585c1d32f7b04aae8b1f871320a89, type: 3}
   rarity: 3
   upgradeType: 5
   amount: 0
