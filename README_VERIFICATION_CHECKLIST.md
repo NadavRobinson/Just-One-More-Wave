@@ -2,7 +2,7 @@
 
 > Temporary audit file. Do not replace `README.md` or delete `README_template.md` until every blocking item below is verified.
 
-Items derived directly from `instructions.md`, the starter `README.md`, or `README_template.md` are submission requirements. The gameplay regression and resolution sections are project-specific quality checks that support the rubric; they are not separate submission documents.
+Items derived directly from `instructions.md`, the starter `README.md`, or `README_template.md` are submission requirements. The gameplay regression and UI-layout sections are project-specific quality checks that support the rubric; they are not separate submission documents.
 
 ## Files and Replacement Plan
 
@@ -93,7 +93,7 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 - [x] Confirm the Unity bundle version matches the documented course project version (`1.0`).
 - [ ] After the bosses and final UI are complete, create a Windows non-development build from the final `main` commit using **File → Build Profiles → Windows → Build and Run**, with **Development Build** disabled.
 - [x] Use Windows as the final build target; WebGL is not required unless the instructor explicitly requests it.
-- [ ] Launch and play the release build.
+- [ ] Launch and play the Windows built version.
 - [ ] Confirm the game works in both the Unity Editor and the Windows build.
 - [ ] Verify Play loads gameplay from Main Menu.
 - [ ] Verify Main Menu, Settings, Shop, Credits, and How to Play.
@@ -132,19 +132,13 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 - [x] Confirm at least three interaction types are demonstrable: mouse/keyboard player input, 2D collision/trigger detection, and event-driven UI, animation, enemy-death, and wave-progression callbacks are implemented.
 - [x] Confirm at least ten distinct visual/audio assets are present and correctly referenced. The current gameplay scenes and prefabs directly reference more than 26 package assets, before counting project-created ability, defender, UI, and dynamically loaded Resource assets.
 - [x] Disable the legacy `Background Music` AudioSource in `SampleScene`; gameplay music now comes only from `MusicPlayer` through `AudioManager` and `MainMixer`.
+- [ ] Verify Master, Music, and SFX sliders update audio immediately from both Main Menu Settings and in-game Settings, then persist across scene changes and restart.
 - [ ] Play long enough to check for repeated console errors, warning spam, major performance problems, uncontrolled spawning, memory leaks, or accumulating unused GameObjects.
 - [ ] Repeat scene transitions and restarts to confirm persistent managers are not duplicated and game state resets correctly.
 
-## Resolution and UI Verification
+## UI Layout Verification
 
-Test at minimum:
-
-- [ ] 1920×1080
-- [ ] 1600×900
-- [ ] 1366×768
-- [ ] Another supported aspect ratio chosen by the team
-
-At each resolution verify:
+In the Windows built version, verify:
 
 - [ ] Main Menu buttons and Credits button remain on-screen.
 - [ ] Settings controls remain within the panel.
@@ -158,7 +152,7 @@ At each resolution verify:
 
 - [ ] Record a narrated gameplay/project video between 5 and 10 minutes.
 - [ ] Upload the final video to YouTube with an accessible link.
-- [ ] Capture screenshots from the final release build.
+- [ ] Capture screenshots from the final Windows built version.
 - [ ] Store screenshots in a clearly named documentation/media directory.
 - [ ] Use descriptive image alt text in the final README.
 - [ ] Verify every image and video link from GitHub after pushing.
