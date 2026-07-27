@@ -1,0 +1,308 @@
+using UnityEngine;
+using System.Collections;
+
+/// <summary>
+/// Big boss that periodically charges a devastating beam.
+/// A crystal weak point spawns at a random map location; a progress beam runs
+/// from the crystal to the boss. Destroy the crystal in time to interrupt.
+/// </summary>
+public class ChargeBoss : BossBase
+{
+    [Header("Charge Settings")]
+    [SerializeField] private float chargeCooldown = 20f;
+    [SerializeField] private float chargeDuration = 5f;
+    [SerializeField] private int beamDamage = 50;
+    [SerializeField] private float firstChargeDelay = 8f;
+
+    [Header("Crystal Weak Point")]
+    [SerializeField] private GameObject crystalPrefab;
+    [Tooltip("Optional area used to pick random crystal positions (e.g. EnemySpawner collider).")]
+    [SerializeField] private Collider2D crystalSpawnArea;
+    [SerializeField] private Vector2 fallbackSpawnMin = new Vector2(-7f, -3f);
+    [SerializeField] private Vector2 fallbackSpawnMax = new Vector2(1.5f, 3f);
+    [SerializeField] private float minDistanceFromBoss = 2.5f;
+    [SerializeField] private int maxSpawnAttempts = 12;
+
+    [Header("Charge Progress Beam (crystal → boss)")]
+    [SerializeField] private Color beamStartColor = new Color(0.3f, 0.8f, 1f, 0.35f);
+    [SerializeField] private Color beamEndColor = new Color(1f, 0.25f, 0.1f, 0.95f);
+    [SerializeField] private float beamStartWidth = 0.05f;
+    [SerializeField] private float beamEndWidth = 0.35f;
+    [SerializeField] private int beamSortingOrder = 50;
+
+    [Header("Impact Effect (optional)")]
+    [SerializeField] private GameObject beamImpactPrefab;
+
+    [Header("Feedback")]
+    [SerializeField] private Color chargingTint = new Color(1f, 0.45f, 0.2f, 1f);
+
+    private float nextChargeTime;
+    private bool isCharging;
+    private GameObject activeCrystal;
+    private LineRenderer chargeBeam;
+    private EnemyHealth bossHealth;
+    private PlayerMovement bossMovement;
+    private float baseMoveSpeed = 1f;
+    private SpriteRenderer[] spriteRenderers;
+    private Color[] originalColors;
+
+    private void Awake()
+    {
+        bossHealth = GetComponent<EnemyHealth>();
+        bossMovement = GetComponent<PlayerMovement>();
+        if (bossMovement != null)
+        {
+            baseMoveSpeed = bossMovement.MoveSpeed;
+        }
+
+        spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
+        originalColors = new Color[spriteRenderers.Length];
+        for (int i = 0; i < spriteRenderers.Length; i++)
+        {
+            originalColors[i] = spriteRenderers[i] != null ? spriteRenderers[i].color : Color.white;
+        }
+
+        if (crystalSpawnArea == null)
+        {
+            EnemySpawner spawner = FindAnyObjectByType<EnemySpawner>();
+            if (spawner != null)
+            {
+                crystalSpawnArea = spawner.GetComponent<Collider2D>();
+            }
+        }
+
+        // Prefer crystalPrefab field; keep backward-compatible if only weakPoint was assigned in older scenes.
+        nextChargeTime = Time.time + firstChargeDelay;
+    }
+
+    private void Update()
+    {
+        if (bossHealth != null && bossHealth.IsDead)
+        {
+            return;
+        }
+
+        if (!isCharging && Time.time >= nextChargeTime)
+        {
+            StartCoroutine(ChargeRoutine());
+        }
+    }
+
+    private IEnumerator ChargeRoutine()
+    {
+        isCharging = true;
+
+        if (bossMovement != null)
+        {
+            baseMoveSpeed = bossMovement.MoveSpeed > 0f ? bossMovement.MoveSpeed : baseMoveSpeed;
+            bossMovement.MoveSpeed = 0f;
+        }
+
+        ApplyChargingVisual(true);
+        SpawnCrystal();
+        EnsureChargeBeam();
+
+        float chargeTimer = 0f;
+        bool chargeInterrupted = false;
+
+        while (chargeTimer < chargeDuration)
+        {
+            if (bossHealth != null && bossHealth.IsDead)
+            {
+                CleanupChargeVisuals();
+                ApplyChargingVisual(false);
+                yield break;
+            }
+
+            if (IsCrystalDestroyed())
+            {
+                chargeInterrupted = true;
+                break;
+            }
+
+            float progress = Mathf.Clamp01(chargeTimer / chargeDuration);
+            UpdateChargeBeam(progress);
+
+            chargeTimer += Time.deltaTime;
+            yield return null;
+        }
+
+        CleanupChargeVisuals();
+        ApplyChargingVisual(false);
+
+        if (chargeInterrupted)
+        {
+            Debug.Log(BossDisplayName + " charge interrupted — crystal destroyed!");
+        }
+        else
+        {
+            Debug.Log(BossDisplayName + " firing massive beam at the tower!");
+            FireBeam();
+        }
+
+        if (bossMovement != null && (bossHealth == null || !bossHealth.IsDead))
+        {
+            bossMovement.MoveSpeed = baseMoveSpeed;
+        }
+
+        isCharging = false;
+        nextChargeTime = Time.time + chargeCooldown;
+    }
+
+    private void SpawnCrystal()
+    {
+        if (crystalPrefab == null)
+        {
+            Debug.LogWarning("ChargeBoss missing crystalPrefab. Create a crystal prefab with EnemyHealth (reportDeathToWaveManager = false).");
+            return;
+        }
+
+        Vector3 spawnPos = PickCrystalPosition();
+        activeCrystal = Instantiate(crystalPrefab, spawnPos, Quaternion.identity);
+        activeCrystal.name = "ChargeCrystal";
+    }
+
+    private Vector3 PickCrystalPosition()
+    {
+        for (int attempt = 0; attempt < maxSpawnAttempts; attempt++)
+        {
+            Vector2 candidate;
+            if (crystalSpawnArea != null)
+            {
+                Bounds b = crystalSpawnArea.bounds;
+                // Bias crystals toward playable mid-field (not only spawn edge).
+                candidate = new Vector2(
+                    Random.Range(b.min.x, Mathf.Max(b.min.x + 1f, b.max.x + 4f)),
+                    Random.Range(b.min.y, b.max.y));
+            }
+            else
+            {
+                candidate = new Vector2(
+                    Random.Range(fallbackSpawnMin.x, fallbackSpawnMax.x),
+                    Random.Range(fallbackSpawnMin.y, fallbackSpawnMax.y));
+            }
+
+            if (Vector2.Distance(candidate, transform.position) >= minDistanceFromBoss)
+            {
+                return new Vector3(candidate.x, candidate.y, 0f);
+            }
+        }
+
+        // Fallback: offset from boss
+        return transform.position + new Vector3(-4f, Random.Range(-2f, 2f), 0f);
+    }
+
+    private void EnsureChargeBeam()
+    {
+        if (chargeBeam != null)
+        {
+            chargeBeam.enabled = true;
+            return;
+        }
+
+        GameObject beamObject = new GameObject("ChargeProgressBeam");
+        beamObject.transform.SetParent(transform, false);
+        chargeBeam = beamObject.AddComponent<LineRenderer>();
+        chargeBeam.positionCount = 2;
+        chargeBeam.useWorldSpace = true;
+        chargeBeam.numCapVertices = 4;
+        chargeBeam.sortingOrder = beamSortingOrder;
+        chargeBeam.material = new Material(Shader.Find("Sprites/Default"));
+        chargeBeam.startWidth = beamStartWidth;
+        chargeBeam.endWidth = beamStartWidth;
+        chargeBeam.startColor = beamStartColor;
+        chargeBeam.endColor = beamStartColor;
+    }
+
+    private void UpdateChargeBeam(float progress)
+    {
+        if (chargeBeam == null || activeCrystal == null)
+        {
+            return;
+        }
+
+        Vector3 crystalPos = activeCrystal.transform.position;
+        Vector3 bossPos = transform.position;
+
+        // Beam grows from crystal toward boss as charge progresses.
+        Vector3 endPoint = Vector3.Lerp(crystalPos, bossPos, progress);
+
+        chargeBeam.SetPosition(0, crystalPos);
+        chargeBeam.SetPosition(1, endPoint);
+
+        Color color = Color.Lerp(beamStartColor, beamEndColor, progress);
+        chargeBeam.startColor = color;
+        chargeBeam.endColor = color;
+
+        float width = Mathf.Lerp(beamStartWidth, beamEndWidth, progress);
+        chargeBeam.startWidth = width;
+        chargeBeam.endWidth = width * 0.7f;
+    }
+
+    private bool IsCrystalDestroyed()
+    {
+        if (activeCrystal == null)
+        {
+            return true;
+        }
+
+        EnemyHealth crystalHealth = activeCrystal.GetComponentInChildren<EnemyHealth>();
+        return crystalHealth != null && crystalHealth.IsDead;
+    }
+
+    private void CleanupChargeVisuals()
+    {
+        if (activeCrystal != null)
+        {
+            Destroy(activeCrystal);
+            activeCrystal = null;
+        }
+
+        if (chargeBeam != null)
+        {
+            chargeBeam.enabled = false;
+        }
+    }
+
+    private void FireBeam()
+    {
+        if (beamImpactPrefab != null)
+        {
+            Instantiate(beamImpactPrefab, transform.position, Quaternion.identity);
+        }
+
+        // Brief full beam flash crystal/boss area → castle is abstract; damage is applied directly.
+        CastleHealth castle = FindAnyObjectByType<CastleHealth>();
+        if (castle != null)
+        {
+            castle.TakeDamage(beamDamage);
+        }
+    }
+
+    private void ApplyChargingVisual(bool charging)
+    {
+        if (spriteRenderers == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < spriteRenderers.Length; i++)
+        {
+            if (spriteRenderers[i] == null)
+            {
+                continue;
+            }
+
+            spriteRenderers[i].color = charging ? chargingTint : originalColors[i];
+        }
+    }
+
+    private void OnDestroy()
+    {
+        CleanupChargeVisuals();
+        if (chargeBeam != null)
+        {
+            Destroy(chargeBeam.gameObject);
+        }
+    }
+}

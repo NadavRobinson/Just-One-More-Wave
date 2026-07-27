@@ -12,6 +12,9 @@ public class WaveManager : MonoBehaviour
     [Header("Enemy Prefab")]
     [SerializeField] private GameObject[] enemyPrefab;
 
+    [Header("Boss Prefab")]
+    [SerializeField] private GameObject[] bossPrefabs;
+
     [Header("Wave Settings")]
     [SerializeField] private int enemyCount = 5;
     [SerializeField] private float spawnDelay = 2f;
@@ -67,13 +70,30 @@ public class WaveManager : MonoBehaviour
             Debug.LogWarning("WaveManager is missing EnemySpawner or EnemyPrefab.");
             yield break;
         }
-        // Spawn enemies one by one.
-        for (int i = 0; i < enemyCount; i++)
+
+        bool isBossWave = (waveNumber % 10 == 0) && (bossPrefabs != null && bossPrefabs.Length > 0);
+        int enemiesToSpawn = isBossWave ? (enemyCount / 2) : enemyCount; // Half normal enemies on boss wave
+
+        if (isBossWave)
         {
-            // Spawn one enemy through the EnemySpawner.
-            if (waveNumber == 1) availableEnemyTypes = 1;
-            else if (waveNumber >= 2) availableEnemyTypes = 2;
-            if (availableEnemyTypes > enemyPrefab.Length) availableEnemyTypes = enemyPrefab.Length;
+            Debug.Log("BOSS WAVE " + waveNumber + "!");
+            int bossIndex = Random.Range(0, bossPrefabs.Length);
+            GameObject spawnedBoss = enemySpawner.SpawnEnemy(bossPrefabs[bossIndex]);
+
+            if (spawnedBoss != null)
+            {
+                ApplyWaveScaling(spawnedBoss);
+                enemiesSpawned++;
+                enemiesAlive++;
+                Debug.Log("Boss spawned. Alive enemies: " + enemiesAlive);
+            }
+        }
+
+        // Spawn regular enemies
+        for (int i = 0; i < enemiesToSpawn; i++)
+        {
+            // Progressively introduce new enemy types over the first few waves
+            availableEnemyTypes = Mathf.Clamp(waveNumber, 1, enemyPrefab.Length);
             enemyRnd = Random.Range(0, availableEnemyTypes);
 
             GameObject spawnedEnemy = enemySpawner.SpawnEnemy(enemyPrefab[enemyRnd]);
@@ -110,6 +130,23 @@ public class WaveManager : MonoBehaviour
 
         // Check if the wave is now complete.
         CheckWaveCompleted();
+    }
+
+    /// <summary>
+    /// Registers an enemy spawned outside the normal wave loop (e.g. magician boss summons)
+    /// so wave completion still waits until they are defeated.
+    /// </summary>
+    public void RegisterExternalEnemy(GameObject enemy)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        ApplyWaveScaling(enemy);
+        enemiesSpawned++;
+        enemiesAlive++;
+        Debug.Log("External enemy registered. Alive enemies: " + enemiesAlive);
     }
 
     private void CheckWaveCompleted()

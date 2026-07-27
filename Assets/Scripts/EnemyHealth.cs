@@ -14,6 +14,10 @@ public class EnemyHealth : MonoBehaviour
     [Header("Reward Settings")]
     [SerializeField] private int waveGoldReward = 2;
 
+    [Header("Wave Tracking")]
+    [Tooltip("When false, death will not notify WaveManager (use for boss weak points).")]
+    [SerializeField] private bool reportDeathToWaveManager = true;
+
     [Header("Audio")]
     [Tooltip("Optional death sound played through the AudioManager (SFX channel).")]
     [SerializeField] private AudioClip deathSound;
@@ -31,6 +35,7 @@ public class EnemyHealth : MonoBehaviour
     private EnemyEffects effects;
     private PlayerMovement enemyMovement;
     private EnemyAttack enemyAttack;
+    private ShieldEnemy shieldEnemy;
     private GameObject freezeOverlayObject;
     private float freezeVisualEndTime;
     private float freezeDamageEndTime;
@@ -59,6 +64,11 @@ public class EnemyHealth : MonoBehaviour
         effects = GetComponentInChildren<EnemyEffects>();
         enemyMovement = GetComponentInParent<PlayerMovement>();
         enemyAttack = GetComponentInChildren<EnemyAttack>();
+        shieldEnemy = GetComponentInParent<ShieldEnemy>();
+        if (shieldEnemy == null)
+        {
+            shieldEnemy = GetComponentInChildren<ShieldEnemy>();
+        }
 
         // Make sure the health bar starts full.
         UpdateHealthBar();
@@ -74,17 +84,46 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(int damageAmount)
     {
+        TakeDamage(damageAmount, DamageSourceType.Tower);
+    }
+
+    public void TakeDamage(int damageAmount, DamageSourceType source)
+    {
         // Ignore damage if this enemy already died.
         if (isDead)
         {
             return;
         }
 
+        if (damageAmount <= 0)
+        {
+            return;
+        }
+
+        int remainingDamage = damageAmount;
+
+        // Spells and true damage ignore the shield and hit HP directly.
+        // That means freeze DoT (or future spells) can kill a shielded enemy
+        // even if shield HP is still full.
+        if (source == DamageSourceType.Tower && shieldEnemy != null && shieldEnemy.HasShield)
+        {
+            remainingDamage = shieldEnemy.ProcessTowerDamage(damageAmount);
+            if (remainingDamage <= 0)
+            {
+                Debug.Log(gameObject.name + " shield absorbed tower damage.");
+                if (effects != null)
+                {
+                    effects.PlayHit();
+                }
+                return;
+            }
+        }
+
         // Reduce health and prevent it from going below zero.
-        currentHealth -= damageAmount;
+        currentHealth -= remainingDamage;
         currentHealth = Mathf.Max(currentHealth, 0);
 
-        Debug.Log(gameObject.name + " took damage. Health: " + currentHealth);
+        Debug.Log(gameObject.name + " took " + source + " damage. Health: " + currentHealth);
 
         // Update the enemy health bar.
         UpdateHealthBar();
@@ -139,8 +178,8 @@ public class EnemyHealth : MonoBehaviour
         }
 
         // Notify WaveManager immediately so wave progression is never delayed
-        // by the death animation.
-        if (waveManager != null)
+        // by the death animation. Skip for non-wave objects like boss weak points.
+        if (reportDeathToWaveManager && waveManager != null)
         {
             waveManager.OnEnemyDied();
         }
@@ -196,6 +235,8 @@ public class EnemyHealth : MonoBehaviour
     public int CurrentHealth => currentHealth;
 
     public bool IsDead => isDead;
+
+    public bool CountsTowardWave => reportDeathToWaveManager;
 
     public void ScaleForWave(int waveNumber, float healthScalePerWave)
     {
@@ -253,7 +294,8 @@ public class EnemyHealth : MonoBehaviour
                 break;
             }
 
-            TakeDamage(damagePerSecond);
+            // Freeze DoT is a spell — bypasses shield and hits HP directly.
+            TakeDamage(damagePerSecond, DamageSourceType.Spell);
         }
 
         freezeDamageCoroutine = null;
@@ -263,14 +305,24 @@ public class EnemyHealth : MonoBehaviour
     {
         string objectName = transform.root.name.ToLowerInvariant();
 
-        if (objectName.Contains("fast"))
+        if (objectName.Contains("fast") || objectName.Contains("rush"))
         {
             return 1;
         }
 
-        if (objectName.Contains("slow") || objectName.Contains("tank"))
+        if (objectName.Contains("support") || objectName.Contains("healer"))
         {
-            return 2;
+            return 3;
+        }
+
+        if (objectName.Contains("shield") || objectName.Contains("slow") || objectName.Contains("tank"))
+        {
+            return 4;
+        }
+
+        if (objectName.Contains("boss"))
+        {
+            return 15;
         }
 
         return Mathf.Max(1, waveGoldReward);

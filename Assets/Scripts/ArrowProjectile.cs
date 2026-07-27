@@ -70,7 +70,7 @@ public class ArrowProjectile : MonoBehaviour
     {
         if (target != null && !target.IsDead)
         {
-            target.TakeDamage(damage);
+            target.TakeDamage(damage, DamageSourceType.Tower);
         }
 
         Destroy(gameObject);

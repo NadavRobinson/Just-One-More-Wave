@@ -5,10 +5,17 @@ public class EnemyAttack : MonoBehaviour
     [Header("Attack Settings")]
     [SerializeField] private int damage = 10;
 
+    [Header("Auto Attack (no animation event needed)")]
+    [Tooltip("If true, damages the tower on a timer while in range. Use this for enemies whose attack anim has no Animation Event.")]
+    [SerializeField] private bool useTimedAttack = true;
+    [SerializeField] private float attackInterval = 1.2f;
+    [SerializeField] private float firstAttackDelay = 0.35f;
+
     private CastleHealth currentTargetHealth;
     private int baseDamage;
     private bool isFrozen;
     private float freezeEndTime;
+    private float nextTimedAttackTime;
 
     private void Awake()
     {
@@ -18,6 +25,35 @@ public class EnemyAttack : MonoBehaviour
         }
 
         baseDamage = damage;
+    }
+
+    private void Update()
+    {
+        if (!useTimedAttack)
+        {
+            return;
+        }
+
+        if (isFrozen && Time.time < freezeEndTime)
+        {
+            return;
+        }
+
+        if (isFrozen && Time.time >= freezeEndTime)
+        {
+            isFrozen = false;
+        }
+
+        if (currentTargetHealth == null)
+        {
+            return;
+        }
+
+        if (Time.time >= nextTimedAttackTime)
+        {
+            AttackTarget();
+            nextTimedAttackTime = Time.time + Mathf.Max(0.1f, attackInterval);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -42,6 +78,8 @@ public class EnemyAttack : MonoBehaviour
             return;
         }
 
+        // Small delay so the first hit feels like a wind-up after reaching the wall.
+        nextTimedAttackTime = Time.time + Mathf.Max(0f, firstAttackDelay);
         Debug.Log("Wall entered enemy attack range: " + collision.gameObject.name);
     }
 
@@ -66,7 +104,8 @@ public class EnemyAttack : MonoBehaviour
 
     public void AttackFromAnimationEvent()
     {
-        // This method is called only when the attack animation reaches the hit frame.
+        // Called from skeleton (and similar) animation events at the hit frame.
+        // If timed attack is also on, this can double-hit — prefer one or the other per prefab.
         AttackTarget();
     }
 
@@ -87,14 +126,14 @@ public class EnemyAttack : MonoBehaviour
         // Stop safely if there is no wall/castle currently inside attack range.
         if (currentTargetHealth == null)
         {
-            Debug.Log("Attack animation hit frame reached, but no castle target is in range.");
+            Debug.Log("Attack hit frame reached, but no castle target is in range.");
             return;
         }
 
         // Deal damage to the castle/wall.
         currentTargetHealth.TakeDamage(damage);
 
-        Debug.Log("Enemy attacked castle from animation event.");
+        Debug.Log("Enemy attacked castle. Damage: " + damage);
     }
 
     public int Damage

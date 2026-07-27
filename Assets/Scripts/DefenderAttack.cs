@@ -112,7 +112,7 @@ public class DefenderAttack : MonoBehaviour
         if (!TryFireArrowAtTarget(target))
         {
             // Fall back to direct damage if the arrow setup is missing.
-            target.TakeDamage(damage);
+            target.TakeDamage(damage, DamageSourceType.Tower);
         }
 
         Debug.Log("Defender attacked enemy: " + target.name);

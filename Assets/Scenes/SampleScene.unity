@@ -813,7 +813,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: 1a370d81b54750247add79c5beb1853b, type: 3}
   m_Resource: {fileID: 8300000, guid: 1a370d81b54750247add79c5beb1853b, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
@@ -2016,7 +2016,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   projectilePrefab: {fileID: 3498556646709908929, guid: a7bd5f735d45f404ab86447c6554e467, type: 3}
   firePoint: {fileID: 995290415}
-  damage: 1
 --- !u!1 &1158883921
 GameObject:
   m_ObjectHideFlags: 0
@@ -2783,8 +2782,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemySpawner: {fileID: 1181370172}
   enemyPrefab:
+  - {fileID: 5062783331932680264, guid: be5fa8e7cde868b4f9abb97a4ec513fb, type: 3}
   - {fileID: 6395471463117825170, guid: 9aca25b44f80fa44289c59864e22e9dc, type: 3}
   - {fileID: 5062783331932680264, guid: f11beb6cfde16814c8d68b12c2bfa8d3, type: 3}
+  bossPrefabs: []
   enemyCount: 5
   spawnDelay: 2
   spawnDelayReductionPerWave: 0.01

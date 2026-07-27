@@ -8,6 +8,18 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 1f;
 
+    [Header("Vertical Wander (optional — e.g. goblin)")]
+    [Tooltip("When enabled, occasionally drifts up/down while advancing.")]
+    [SerializeField] private bool enableVerticalWander = false;
+    [SerializeField] private float verticalWanderSpeed = 0.55f;
+    [SerializeField] [Range(0f, 1f)] private float wanderStartChance = 0.4f;
+    [SerializeField] private float minWanderInterval = 0.7f;
+    [SerializeField] private float maxWanderInterval = 2.2f;
+    [SerializeField] private float minWanderDuration = 0.35f;
+    [SerializeField] private float maxWanderDuration = 1.1f;
+    [SerializeField] private float minY = -3.5f;
+    [SerializeField] private float maxY = 3.5f;
+
     // Purpose: Stores the Rigidbody2D attached to the enemy root object.
     private Rigidbody2D rb;
 
@@ -19,16 +31,35 @@ public class PlayerMovement : MonoBehaviour
     private bool isFrozen;
     private float freezeEndTime;
 
+    private float nextWanderDecisionTime;
+    private float wanderEndTime;
+    private float currentVerticalVelocity;
+    private bool isWandering;
+
     private void Awake()
     {
         // Gets required components from the root character object.
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
 
+        // Animator is optional for simple/placeholder boss visuals.
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
+
         if (GameCheatSettings.HasEnemyMoveSpeedOverride)
         {
             moveSpeed = Mathf.Max(0f, GameCheatSettings.EnemyMoveSpeedOverride);
         }
+
+        // EnemyBase freezes Y so units stay on one lane. Goblin wander needs Y free.
+        if (enableVerticalWander && rb != null)
+        {
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        }
+
+        nextWanderDecisionTime = Time.time + Random.Range(minWanderInterval, maxWanderInterval);
     }
 
     private void Update()
@@ -39,9 +70,14 @@ public class PlayerMovement : MonoBehaviour
         }
 
         // Updates the animation state based on whether the enemy is stopped.
-        animator.SetBool("isMoving", !isStop && !isFrozen);
-        animator.SetBool("isAttacking", isStop && !isFrozen);
-        animator.speed = isFrozen ? 0f : 1f;
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            SafeSetBool("isMoving", !isStop && !isFrozen);
+            SafeSetBool("isAttacking", isStop && !isFrozen);
+            animator.speed = isFrozen ? 0f : 1f;
+        }
+
+        UpdateVerticalWanderState();
     }
 
     private void FixedUpdate()
@@ -49,12 +85,74 @@ public class PlayerMovement : MonoBehaviour
         // Stops applying movement after the enemy hits the wall.
         if (isStop || isFrozen)
         {
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            rb.linearVelocity = new Vector2(0f, 0f);
             return;
         }
 
-        // Moves the enemy to the right.
-        rb.linearVelocity = new Vector2(moveSpeed, rb.linearVelocity.y);
+        float vertical = 0f;
+        if (enableVerticalWander && isWandering)
+        {
+            vertical = currentVerticalVelocity;
+            ClampVerticalPosition(ref vertical);
+        }
+
+        // Moves the enemy to the right (and optionally drifts on Y).
+        rb.linearVelocity = new Vector2(moveSpeed, vertical);
+    }
+
+    private void UpdateVerticalWanderState()
+    {
+        if (!enableVerticalWander || isStop || isFrozen)
+        {
+            isWandering = false;
+            currentVerticalVelocity = 0f;
+            return;
+        }
+
+        if (isWandering)
+        {
+            if (Time.time >= wanderEndTime)
+            {
+                isWandering = false;
+                currentVerticalVelocity = 0f;
+                nextWanderDecisionTime = Time.time + Random.Range(minWanderInterval, maxWanderInterval);
+            }
+
+            return;
+        }
+
+        if (Time.time < nextWanderDecisionTime)
+        {
+            return;
+        }
+
+        // Not always — only sometimes start a short vertical drift.
+        if (Random.value <= wanderStartChance)
+        {
+            isWandering = true;
+            wanderEndTime = Time.time + Random.Range(minWanderDuration, maxWanderDuration);
+            float direction = Random.value < 0.5f ? -1f : 1f;
+            currentVerticalVelocity = direction * verticalWanderSpeed;
+        }
+        else
+        {
+            nextWanderDecisionTime = Time.time + Random.Range(minWanderInterval, maxWanderInterval);
+        }
+    }
+
+    private void ClampVerticalPosition(ref float verticalVelocity)
+    {
+        float y = rb.position.y;
+        if (y <= minY && verticalVelocity < 0f)
+        {
+            verticalVelocity = Mathf.Abs(verticalWanderSpeed);
+            currentVerticalVelocity = verticalVelocity;
+        }
+        else if (y >= maxY && verticalVelocity > 0f)
+        {
+            verticalVelocity = -Mathf.Abs(verticalWanderSpeed);
+            currentVerticalVelocity = verticalVelocity;
+        }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -63,12 +161,14 @@ public class PlayerMovement : MonoBehaviour
         if (collision.gameObject.CompareTag("Wall"))
         {
             isStop = true;
+            isWandering = false;
+            currentVerticalVelocity = 0f;
 
             // Stops horizontal movement while preserving vertical velocity if needed.
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            rb.linearVelocity = new Vector2(0f, 0f);
 
             // Immediately tells the Animator to return to idle.
-            animator.SetBool("isMoving", false);
+            SafeSetBool("isMoving", false);
         }
     }
 
@@ -76,6 +176,29 @@ public class PlayerMovement : MonoBehaviour
     {
         get => moveSpeed;
         set => moveSpeed = Mathf.Max(0f, value);
+    }
+
+    public bool EnableVerticalWander
+    {
+        get => enableVerticalWander;
+        set => enableVerticalWander = value;
+    }
+
+    private void SafeSetBool(string parameterName, bool value)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Bool && parameter.name == parameterName)
+            {
+                animator.SetBool(parameterName, value);
+                return;
+            }
+        }
     }
 
     public void ApplyFreeze(float duration)
@@ -95,7 +218,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (rb != null && frozen)
         {
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            rb.linearVelocity = new Vector2(0f, 0f);
         }
 
         if (animator != null)
