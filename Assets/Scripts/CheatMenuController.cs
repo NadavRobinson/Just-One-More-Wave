@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Globalization;
 using UnityEngine;
 
@@ -716,3 +717,4 @@ public class CheatMenuController : MonoBehaviour
         return float.TryParse(value, NumberStyles.Float, CultureInfo.CurrentCulture, out parsedValue);
     }
 }
+#endif

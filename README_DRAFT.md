@@ -35,7 +35,7 @@ Just One More Wave is an endless 2D castle-defense game. Aim from the castle, de
 ## Game Overview
 
 - **Genre:** 2D endless castle defense / wave survival
-- **Engine:** Unity 6 (`6000.0.40f1`)
+- **Engine:** Unity 6 (`6000.0.40f1`), approved by the course instructor
 - **Primary platform:** Windows
 - **Input:** Mouse and keyboard
 - **Goal:** Protect the castle for as many waves as possible.
@@ -235,24 +235,26 @@ These role summaries are based on the repository issues and Git history and must
 
 ### Third-Party Assets and Tools
 
-- **Unity Technologies** — Unity engine and TextMesh Pro
-- **Digital Ruby, LLC / Jeff Johnson** — Bow and Arrow Asset, © 2016 Digital Ruby, LLC
-- **Jovial Games** — 2D Simple Cute Characters
-- **Brackeys** — 2D Mega Pack resources
-- **CraftPix** — background/art package resources; license information is stored under `Assets/Background/2D_packge_art/TXT/`
-- **Sofija font** — font reference from DaFont; source link is stored with the background package
-- **EmojiOne** — emoji sprite attribution bundled with TextMesh Pro
-- **Roboto** — font license bundled with TextMesh Pro examples
+The following package identities, versions, and product IDs were extracted from their Unity `.meta` files. Usage was checked against the current scenes and prefabs.
 
-Additional project assets currently under review:
+| Asset/package | Creator and source | License | Local content used |
+| --- | --- | --- | --- |
+| [Hero Knight - Pixel Art](https://assetstore.unity.com/packages/2d/characters/hero-knight-pixel-art-165188), version 1.2, product ID 165188 | Sven Thole, Unity Asset Store | Standard Unity Asset Store EULA | Hero Knight sprite, prefab, animator, and color-swap material under `Assets/Hero Knight - Pixel Art/`; used by `FastEnemy.prefab` and game/menu presentation |
+| [Free Simple 2D Cute Characters Pack](https://www.jovialgames.com/store/p/free-simple-2d-cute-characters-pack-9-characters-svg-prefabs), imported as **2D Simple Cute Characters Pack** version 1.0.0, product ID 371120 | Jovial Games | Standard Unity Asset Store EULA for the imported Asset Store copy | Archer, Soldier, Warrior, and Wizard prefabs plus Warrior weapon sprites under `Assets/Jovial Games/2D Simple Cute Characters/` |
+| [Free 2D Mega Pack](https://assetstore.unity.com/packages/2d/free-2d-mega-pack-177430), version 1.0, product ID 177430 | Brackeys, Unity Asset Store | Standard Unity Asset Store EULA | Battlefield backgrounds/environment, Fireball, Fish, Magic Egg, and Click/Shot/Hit/Grunt sounds under `Assets/Brackeys/2D Mega Pack/` |
+| **Animated Sceleton Warrior**, version 1.0, product ID 262058 | PONETI, imported from the Unity Asset Store | Standard Unity Asset Store EULA | Skeleton PSB artwork and animation controllers under `Assets/SceletonAnimated2D/`; used by `SkeletonEnemy.prefab` |
+| [Free Castle 2D Game Assets](https://craftpix.net/freebies/free-castle-2d-game-assets/) | CraftPix | CraftPix Freebie License: royalty-free use in unlimited personal and commercial projects; modification and distribution inside a game are allowed, but redistribution of reusable source art is prohibited | `Assets/Background/2D_packge_art/png/Asset 21.png`, used as the castle artwork in Main Menu and gameplay |
+| [Sofija](https://www.dafont.com/sofija.font) | Vladimir Nikolic, DaFont | Free for personal use; a separate license is required for commercial use | `Assets/Background/2D_packge_art/TXT/Sofija.ttf` |
+| **Bow and Arrow Asset** | Digital Ruby, LLC / Jeff Johnson; [Digital Ruby](https://www.digitalruby.com/) | © 2016 Digital Ruby, LLC; confirm the original marketplace license/receipt before submission | Arrow artwork used by the player Archer and defender attacks |
+| **TextMesh Pro and bundled font/emoji samples** | Unity Technologies; EmojiOne; Vernon Adams; Google/Ascender | Package notices include the SIL Open Font License 1.1, Apache License 2.0, and bundled EmojiOne attribution as applicable | Text rendering, Bangers, Roboto, Liberation Sans, and EmojiOne resources under `Assets/TextMesh Pro/` |
 
-- Hero Knight - Pixel Art
-- Phoenix3D
-- Skeleton/animated enemy resources
-- All music and sound-effect sources
-- Generated ability and projectile artwork
+### Project-Created and Pending Asset Credits
 
-The final README will list the creator, asset name, source URL, and license for every externally sourced asset.
+- **AI-assisted project artwork:** Freeze, Candy Shower and its individual candy sprites, Emotional Damage, and the Bomber character/bomb assets were generated with OpenAI image tools from team direction, then selected, adapted, and integrated into the game by the development team.
+- **Project-created UI artwork:** `MenuGradient.png` and `Vignette.png` are project UI presentation assets.
+- Existing enemy artwork is covered by the audited Hero Knight, Brackeys, and Animated Sceleton Warrior packages. Existing card artwork is either project-created AI-assisted ability art or UI assembled by the project. Additional enemy and boss credits will be added when that in-progress content is integrated.
+- Audio and music credits remain pending until the team supplies or verifies the source, creator, URL, and license for every file under `Assets/Audio/` and `Assets/Music/`.
+- Before final submission, remove unused CraftPix AI/EPS/source files that are not required by the game so the repository retains only the licensed artwork actually used by the project.
 
 ## System Requirements
 
