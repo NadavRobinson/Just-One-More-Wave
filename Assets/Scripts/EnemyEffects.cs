@@ -426,7 +426,16 @@ public class EnemyEffects : MonoBehaviour
             return;
         }
 
-        // Play detached so the sound finishes even after the enemy is destroyed.
-        AudioSource.PlayClipAtPoint(clip, transform.position, soundVolume);
+        if (AudioManager.Instance != null)
+        {
+            // Route through the shared SFX mixer so both Settings screens control it.
+            AudioManager.Instance.PlaySFX(clip, soundVolume);
+            return;
+        }
+
+        // Safe fallback for direct scene testing without the persistent manager.
+        float savedMaster = PlayerPrefs.GetFloat(AudioManager.MasterPrefKey, 1f);
+        float savedSfx = PlayerPrefs.GetFloat(AudioManager.SFXPrefKey, 1f);
+        AudioSource.PlayClipAtPoint(clip, transform.position, soundVolume * savedMaster * savedSfx);
     }
 }

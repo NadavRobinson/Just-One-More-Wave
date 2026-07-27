@@ -190,7 +190,6 @@ The project includes background music, menu feedback, attack and ability sounds,
 - Music volume
 - Sound-effects volume
 - Fullscreen toggle
-- Resolution selection
 
 ### Pause Menu
 
@@ -273,7 +272,7 @@ The following package identities, versions, and product IDs were extracted from 
 
 ### Player Build
 
-Final minimum and recommended specifications will be recorded after testing the release build on the target machines.
+Final minimum and recommended specifications will be recorded after testing the Windows built version on the target machines.
 
 ## Known Issues and Troubleshooting
 
@@ -296,7 +295,7 @@ Confirm `MainMenu.unity` and `SampleScene.unity` are enabled in the build profil
 
 ### Final known issues
 
-[COMPLETE AFTER THE FINAL CLEAN-CLONE, PLAYTHROUGH, RESOLUTION, AND BUILD TESTS]
+[COMPLETE AFTER THE FINAL CLEAN-CLONE, PLAYTHROUGH, AND BUILD TESTS]
 
 ## Media
 
@@ -342,4 +341,4 @@ Development was tracked through GitHub issues, feature branches, commits, and pu
 - **Course project version:** `1.0`
 - **Unity version:** `6000.0.40f1`
 - **README draft created:** July 2026
-- **Final release/build:** [ADD BEFORE SUBMISSION]
+- **Final evaluated build:** [ADD BEFORE SUBMISSION]
