@@ -34,7 +34,7 @@ Items derived directly from `instructions.md`, the starter `README.md`, or `READ
 
 ## Facts Requiring Team Confirmation
 
-- [ ] Confirm the official team name.
+- [x] Confirm the official team name: Group K, as assigned by the instructor.
 - [x] Confirm the full name to display for KoKaTiM1: Daniel Cohen.
 - [x] Add Yarden Ben-Tal as the fifth team participant.
 - [ ] Confirm the final spelling and preferred display name for every participant.
@@ -64,7 +64,9 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 - [ ] Audit every file under `Assets/Audio` and `Assets/Music`.
 - [x] Verify the castle source and license: CraftPix `Free Castle 2D Game Assets`, under the CraftPix Freebie License.
 - [x] Audit current enemy, card, and UI artwork: existing third-party enemy sources are covered, ability/card art is project-created and AI-assisted, and additional enemy/boss credits are pending with that in-progress content.
-- [x] Label AI-assisted project artwork: Freeze, Candy Shower/candies, Emotional Damage, and Bomber assets were generated with OpenAI image tools and integrated by the team.
+- [x] Label Daniel Cohen's AI-assisted project artwork with exact paths: Freeze, Candy Shower/candies, Emotional Damage, and the Bomber character/bomb projectile were generated with OpenAI image tools and integrated by Daniel.
+- [x] Trace the Emotional Damage MP3 to its Myinstants download page and uploader; document the team's reliance on educational fair use under Section 19 of Israel's Copyright Act for the restricted, noncommercial course submission.
+- [ ] If the repository or build will be distributed publicly beyond the course context, replace `Assets/Resources/emotional-damage.mp3` with original/licensed audio or obtain documented permission.
 - [ ] Remove unused third-party packages or document why each retained dependency is necessary.
 - [ ] Remove unused CraftPix AI/EPS/PNG source files before final submission, retaining only the castle PNG assets actually required by the game and their attribution/license notes.
 
