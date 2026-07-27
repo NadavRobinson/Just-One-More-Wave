@@ -66,23 +66,23 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 - [x] Audit current enemy, card, and UI artwork: existing third-party enemy sources are covered, ability/card art is project-created and AI-assisted, and additional enemy/boss credits are pending with that in-progress content.
 - [x] Label Daniel Cohen's AI-assisted project artwork with exact paths: Freeze, Candy Shower/candies, Emotional Damage, and the Bomber character/bomb projectile were generated with OpenAI image tools and integrated by Daniel.
 - [x] Trace the Emotional Damage MP3 to its Myinstants download page and uploader; document the team's reliance on educational fair use under Section 19 of Israel's Copyright Act for the restricted, noncommercial course submission.
-- [ ] If the repository or build will be distributed publicly beyond the course context, replace `Assets/Resources/emotional-damage.mp3` with original/licensed audio or obtain documented permission.
-- [ ] Remove unused third-party packages or document why each retained dependency is necessary.
+- [x] Confirm the current submission is restricted to the private GitHub Classroom repository and noncommercial course evaluation. If the repository or build is distributed publicly later, replace `Assets/Resources/emotional-damage.mp3` with original/licensed audio or obtain documented permission.
+- [x] Remove unused third-party packages or document why each retained dependency is necessary. Phoenix3D was removed; every retained package and its current project usage are documented in `README_DRAFT.md`.
 - [ ] Remove unused CraftPix AI/EPS/PNG source files before final submission, retaining only the castle PNG assets actually required by the game and their attribution/license notes.
 
 ## Repository and Clean-Clone Verification
 
-- [ ] Merge all approved feature branches into `main`.
+- [x] Merge all approved feature branches into `main`. The remaining unmerged remote `feature/pause-menu-issue-4` branch has no PR and is not an approved submission change; its pause functionality is already present through merged work.
 - [ ] Confirm the final evaluated commit is on `main`.
 - [ ] Confirm `git status` is clean except for deliberately ignored local files.
-- [ ] Confirm no relevant untracked assets or `.meta` files are missing.
+- [x] Confirm no relevant untracked assets or `.meta` files are missing.
 - [ ] Run `git lfs status` and confirm large binary assets are tracked correctly.
 - [ ] Clone the repository into a fresh directory or a second machine.
 - [ ] Run `git lfs pull` in the fresh clone.
 - [ ] Open the fresh clone with Unity `6000.0.40f1`.
 - [ ] Confirm there are no compile errors, missing scripts, missing prefabs, missing materials, or broken serialized references.
 - [ ] Confirm unused optional packages are not required to open or build the project.
-- [ ] Confirm no build output, `Library`, `Temp`, or other generated folders are committed.
+- [x] Confirm no build output, `Library`, `Temp`, or other generated folders are committed.
 
 ## Scene and Build Verification
 
@@ -160,7 +160,7 @@ In the Windows built version, verify:
 ## Official Submission Verification
 
 - [x] Confirm this is the official team repository created by GitHub Classroom; do not fork, import, rename, delete, change visibility, detach it, or delete `main`.
-- [ ] Confirm every approved change is merged into `main`; only `main` or `master` is evaluated.
+- [x] Confirm every approved change is merged into `main`; only `main` or `master` is evaluated. The unapproved `feature/pause-menu-issue-4` branch has no PR and is excluded from the evaluated changes.
 - [x] Confirm all team members are assigned to the correct Moodle group.
 - [ ] Agree which single group member will submit so another submission does not overwrite it.
 - [ ] Submit the official GitHub Classroom repository URL in Moodle.
