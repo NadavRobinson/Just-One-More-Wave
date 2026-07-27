@@ -6,7 +6,7 @@ Just One More Wave is an endless 2D castle-defense game. Aim from the castle, de
 
 ## Team
 
-- **Team name:** [VERIFY OFFICIAL TEAM NAME]
+- **Team name:** Group K
 - **Project:** Just One More Wave
 - **Participants:**
   - Daniel Cohen (GitHub: KoKaTiM1)
@@ -225,7 +225,7 @@ Important gameplay code is organized under `Assets/Scripts/`. Third-party and pr
 
 ### Development Team
 
-- **Daniel Cohen (KoKaTiM1)** — abilities and HUD integration, pause behavior, defender roster and attacks, Shop/cheat tools, Credits integration
+- **Daniel Cohen (KoKaTiM1)** — abilities and HUD integration, pause-behavior fixes, defender roster and attacks, Shop/cheat tools, Credits integration
 - **Nadav Robinson** — Main Menu and How to Play, audio systems, presentation and effects
 - **Yuval Cohen** — crosshair shooting, settings and pause UI foundations, upgrade-card mechanics, enemy/boss work
 - **Sawsan Iyad** — endless defeat flow, end-state UI, transitions, and pause access
@@ -245,12 +245,18 @@ The following package identities, versions, and product IDs were extracted from 
 | **Animated Sceleton Warrior**, version 1.0, product ID 262058 | PONETI, imported from the Unity Asset Store | Standard Unity Asset Store EULA | Skeleton PSB artwork and animation controllers under `Assets/SceletonAnimated2D/`; used by `SkeletonEnemy.prefab` |
 | [Free Castle 2D Game Assets](https://craftpix.net/freebies/free-castle-2d-game-assets/) | CraftPix | CraftPix Freebie License: royalty-free use in unlimited personal and commercial projects; modification and distribution inside a game are allowed, but redistribution of reusable source art is prohibited | `Assets/Background/2D_packge_art/png/Asset 21.png`, used as the castle artwork in Main Menu and gameplay |
 | [Sofija](https://www.dafont.com/sofija.font) | Vladimir Nikolic, DaFont | Free for personal use; a separate license is required for commercial use | `Assets/Background/2D_packge_art/TXT/Sofija.ttf` |
-| **Bow and Arrow Asset** | Digital Ruby, LLC / Jeff Johnson; [Digital Ruby](https://www.digitalruby.com/) | © 2016 Digital Ruby, LLC; confirm the original marketplace license/receipt before submission | Arrow artwork used by the player Archer and defender attacks |
+| **Bow and Arrow - 2D**, version 1.0, product ID 61904 | Digital Ruby, LLC / Jeff Johnson; [Digital Ruby](https://www.digitalruby.com/); identity confirmed from the Unity `AssetOrigin` metadata and the package README | Imported Unity Asset Store asset; Standard Unity Asset Store EULA expected, but the importing team member/account should confirm the original marketplace license or receipt before submission | `Assets/Scripts/BowAndArrow/Textures/Arrow.png`; used by `Assets/Prefab/Arrow.prefab` for the player Archer and defender attacks |
 | **TextMesh Pro and bundled font/emoji samples** | Unity Technologies; EmojiOne; Vernon Adams; Google/Ascender | Package notices include the SIL Open Font License 1.1, Apache License 2.0, and bundled EmojiOne attribution as applicable | Text rendering, Bangers, Roboto, Liberation Sans, and EmojiOne resources under `Assets/TextMesh Pro/` |
+| [Emotional Damage Meme](https://www.myinstants.com/en/instant/emotional-damage-meme-74555/) | Underlying recording creator not identified on the source page; uploaded to Myinstants by user `metal_sonic`; downloaded and integrated by Daniel Cohen | No separate redistribution license was identified. Used as a brief excerpt in a noncommercial educational project submitted for instruction and examination; the team relies on fair use under Section 19 of Israel's Copyright Act, 2007. If the repository or build is distributed publicly beyond the course context, replace the recording with licensed/original audio or obtain permission. | `Assets/Resources/emotional-damage.mp3`; played at double speed by the Emotional Damage ability |
 
 ### Project-Created and Pending Asset Credits
 
-- **AI-assisted project artwork:** Freeze, Candy Shower and its individual candy sprites, Emotional Damage, and the Bomber character/bomb assets were generated with OpenAI image tools from team direction, then selected, adapted, and integrated into the game by the development team.
+- **AI-assisted artwork directed and integrated by Daniel Cohen using OpenAI image tools:** Freeze, Candy Shower and its individual candy sprites, Emotional Damage, and the Bomber character and bomb projectile were generated from Daniel's direction, then selected, separated or adapted as needed, imported, configured, and integrated into the Unity project by Daniel.
+  - Freeze artwork: `Assets/Resources/FreezeOverlay.png`; used by the Freeze HUD/card presentation and the transparent overlay applied to frozen enemies.
+  - Candy Shower artwork: `Assets/Resources/CandyShower.png` and the five falling-candy sprites under `Assets/Resources/CandyShowerCandies/`.
+  - Emotional Damage artwork: `Assets/Resources/EmotionalDamage.png`; used by the ability HUD/card and rainbow impact presentation.
+  - Bomber artwork and generated projectile: `Assets/Generated/Defenders/Bomber/Body.png`, `Head.png`, `Left_Foot.png`, `Right_Foot.png`, and `Bomb.png`; used to assemble the Bomber defender and the bomb projectile visual.
+  - Other defender projectile visuals are not AI-generated: the Archer arrow is from Bow and Arrow - 2D, while the Wizard fish and Soldier egg come from Brackeys' Free 2D Mega Pack; their package credits appear above.
 - **Project-created UI artwork:** `MenuGradient.png` and `Vignette.png` are project UI presentation assets.
 - Existing enemy artwork is covered by the audited Hero Knight, Brackeys, and Animated Sceleton Warrior packages. Existing card artwork is either project-created AI-assisted ability art or UI assembled by the project. Additional enemy and boss credits will be added when that in-progress content is integrated.
 - Audio and music credits remain pending until the team supplies or verifies the source, creator, URL, and license for every file under `Assets/Audio/` and `Assets/Music/`.
