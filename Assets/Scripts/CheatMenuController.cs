@@ -59,6 +59,7 @@ public class CheatMenuController : MonoBehaviour
     private bool fieldsInitialized;
     private int selectedCardRarityIndex;
     private string statusMessage = "Ready.";
+    private GameObject cheatPrompt;
 
     private WaveManager waveManager;
     private CastleHealth castleHealth;
@@ -115,19 +116,33 @@ public class CheatMenuController : MonoBehaviour
                 SyncFieldsFromGame();
             }
         }
+
+        UpdateCheatPromptVisibility();
     }
 
     private void OnGUI()
     {
         if (!isVisible)
         {
-            GUI.Label(new Rect(20f, 20f, 220f, 25f), "Press F1 for cheat menu");
             return;
         }
 
         FitWindowToScreen();
         windowRect = GUI.Window(79131, windowRect, DrawWindow, "Cheat Menu");
         FitWindowToScreen();
+    }
+
+    private void UpdateCheatPromptVisibility()
+    {
+        if (cheatPrompt == null)
+        {
+            cheatPrompt = GameObject.Find("CheatPrompt");
+        }
+
+        if (cheatPrompt != null && cheatPrompt.activeSelf == isVisible)
+        {
+            cheatPrompt.SetActive(!isVisible);
+        }
     }
 
     private void FitWindowToScreen()

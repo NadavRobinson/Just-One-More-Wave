@@ -36,6 +36,15 @@ public class RunProgressionManager : MonoBehaviour
     public static int LastWaveReached => PlayerPrefs.GetInt(LastWaveReachedKey, 0);
     public static int CurrentRunGold => instance != null ? instance.currentRunGold : 0;
     public static int PendingWaveGold => instance != null ? instance.pendingWaveGold : 0;
+    public static int LiveRunGold => CurrentRunGold + PendingWaveGold;
+    public static bool IsWaveRewardNotificationVisible =>
+        instance != null &&
+        Time.unscaledTime <= instance.waveRewardPopupHideTime &&
+        instance.lastCommittedWaveReward > 0;
+    public static string WaveRewardNotificationText =>
+        instance != null
+            ? "Wave Reward: +" + instance.lastCommittedWaveReward + " | Gold: " + instance.currentRunGold
+            : string.Empty;
 
     public static bool TrySpendCurrency(int amount)
     {
@@ -145,25 +154,6 @@ public class RunProgressionManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (waveManager != null)
-        {
-            string hudText = "Wave: " + waveManager.WaveNumber + "\nGold: " + currentRunGold;
-
-            if (pendingWaveGold > 0)
-            {
-                hudText += "\nNext: +" + pendingWaveGold;
-            }
-
-            GUI.Box(new Rect(Screen.width - 200f, 15f, 185f, 68f), hudText);
-        }
-
-        if (Time.unscaledTime <= waveRewardPopupHideTime && lastCommittedWaveReward > 0)
-        {
-            GUI.Box(
-                new Rect(Screen.width - 260f, 90f, 245f, 32f),
-                "Wave Reward: +" + lastCommittedWaveReward + " | Gold: " + currentRunGold);
-        }
-
         if (Time.unscaledTime <= rewardPopupHideTime)
         {
             string rewardMessage = "Run Over - Wave " + lastWaveReached +
