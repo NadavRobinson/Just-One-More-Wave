@@ -38,7 +38,7 @@ public class PauseMenu : MonoBehaviour
         // Toggle pause menu when player presses Escape (or 'P')
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
         {
-            if (GameFlowManager.IsRunOver || DefenderRosterManager.IsChoosingStarter)
+            if (GameFlowManager.IsRunOver)
             {
                 return;
             }
@@ -56,7 +56,7 @@ public class PauseMenu : MonoBehaviour
 
     public void PauseGame()
     {
-        if (isPaused || DefenderRosterManager.IsChoosingStarter)
+        if (isPaused)
         {
             return;
         }
@@ -91,11 +91,6 @@ public class PauseMenu : MonoBehaviour
 
     public void OpenSettings()
     {
-        if (DefenderRosterManager.IsChoosingStarter)
-        {
-            return;
-        }
-
         // Hide the pause menu and fade settings in
         if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
         BringOverlayToFront(settingsPanel);

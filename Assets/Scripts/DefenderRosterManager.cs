@@ -112,7 +112,9 @@ public class DefenderRosterManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isChoosingStarter)
+        // Pause/Settings owns the screen while open. Keep the starter choice
+        // pending and reveal the same options again when the player resumes.
+        if (!isChoosingStarter || PauseMenu.IsPaused)
         {
             return;
         }
