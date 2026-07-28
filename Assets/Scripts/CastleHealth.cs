@@ -31,6 +31,11 @@ public class CastleHealth : MonoBehaviour
 
     public void TakeDamage(int damageAmount)
     {
+        if (GameCheatSettings.IsCastleInvincible)
+        {
+            return;
+        }
+
         if (AudioManager.Instance != null && hitSound != null)
         {
             AudioManager.Instance.PlaySFX(hitSound);

@@ -13,8 +13,14 @@ public class PauseMenu : MonoBehaviour
 
     private bool isPaused;
     private float timeScaleBeforePause = 1f;
+    private static PauseMenu instance;
 
     public static bool IsPaused { get; private set; }
+
+    private void Awake()
+    {
+        instance = this;
+    }
 
     private void Start()
     {
@@ -32,7 +38,7 @@ public class PauseMenu : MonoBehaviour
         // Toggle pause menu when player presses Escape (or 'P')
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
         {
-            if (GameFlowManager.IsRunOver)
+            if (GameFlowManager.IsRunOver || DefenderRosterManager.IsChoosingStarter)
             {
                 return;
             }
@@ -50,7 +56,7 @@ public class PauseMenu : MonoBehaviour
 
     public void PauseGame()
     {
-        if (isPaused)
+        if (isPaused || DefenderRosterManager.IsChoosingStarter)
         {
             return;
         }
@@ -60,21 +66,36 @@ public class PauseMenu : MonoBehaviour
         timeScaleBeforePause = Time.timeScale;
         Time.timeScale = 0f; // Stops the game time
         if (settingsPanel != null) settingsPanel.SetActive(false); // Make sure settings isn't open by default
+        UpgradeManager.SetUpgradePanelHiddenForPause(true);
         BringOverlayToFront(pauseMenuPanel);
         UIPanelTransition.Show(pauseMenuPanel); // Fade the pause menu in
     }
 
     public void ResumeGame()
     {
+        if (UpgradeManager.IsUpgradeMenuOpen)
+        {
+            HidePanels();
+            isPaused = false;
+            IsPaused = false;
+            Time.timeScale = 0f;
+            UpgradeManager.SetUpgradePanelHiddenForPause(false);
+            return;
+        }
+
         isPaused = false;
         IsPaused = false;
         Time.timeScale = timeScaleBeforePause; // Restore card/starter selection state or gameplay speed.
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
-        if (settingsPanel != null) settingsPanel.SetActive(false);
+        HidePanels();
     }
 
     public void OpenSettings()
     {
+        if (DefenderRosterManager.IsChoosingStarter)
+        {
+            return;
+        }
+
         // Hide the pause menu and fade settings in
         if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
         BringOverlayToFront(settingsPanel);
@@ -120,6 +141,56 @@ public class PauseMenu : MonoBehaviour
         {
             isPaused = false;
             IsPaused = false;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
+
+    // Return the gameplay speed beneath Pause/Settings. The card picker keeps
+    // any existing pause overlay open above its cards and owns timeScale == 0
+    // until a card is selected.
+    public static float GetGameplayTimeScaleForUpgradeSelection()
+    {
+        if (instance == null)
+        {
+            return Time.timeScale;
+        }
+
+        return instance.isPaused
+            ? instance.timeScaleBeforePause
+            : Time.timeScale;
+    }
+
+    // If a card is somehow clicked while Pause/Settings is still open, keep
+    // the game frozen and update the speed that Resume should restore.
+    public static bool KeepPausedAfterUpgradeSelection(float gameplayTimeScale)
+    {
+        if (instance == null || !instance.isPaused)
+        {
+            return false;
+        }
+
+        instance.timeScaleBeforePause = gameplayTimeScale;
+        Time.timeScale = 0f;
+        return true;
+    }
+
+    private void HidePanels()
+    {
+        if (pauseMenuPanel != null)
+        {
+            pauseMenuPanel.SetActive(false);
+        }
+
+        if (settingsPanel != null)
+        {
+            settingsPanel.SetActive(false);
         }
     }
 

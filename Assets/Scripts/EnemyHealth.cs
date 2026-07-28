@@ -27,6 +27,7 @@ public class EnemyHealth : MonoBehaviour
     private int currentHealth;
     private bool isDead;
     private WaveManager waveManager;
+    private int configuredMaxHealth;
     private int baseMaxHealth;
     private EnemyEffects effects;
     private PlayerMovement enemyMovement;
@@ -40,9 +41,16 @@ public class EnemyHealth : MonoBehaviour
 
     private void Awake()
     {
-        if (GameCheatSettings.HasEnemyMaxHealthOverride)
+        if (healthFill == null)
         {
-            maxHealth = Mathf.Max(1, GameCheatSettings.EnemyMaxHealthOverride);
+            healthFill = FindHealthFill();
+        }
+
+        configuredMaxHealth = maxHealth;
+        EnemyCheatType enemyType = GameCheatSettings.GetEnemyType(this);
+        if (GameCheatSettings.TryGetEnemyOverride(enemyType, out EnemyCheatStats cheatStats))
+        {
+            maxHealth = cheatStats.MaxHealth;
         }
 
         baseMaxHealth = maxHealth;
@@ -111,6 +119,33 @@ public class EnemyHealth : MonoBehaviour
 
         // Convert health to a fill value between 0 and 1.
         healthFill.fillAmount = (float)currentHealth / maxHealth;
+    }
+
+    private Image FindHealthFill()
+    {
+        Image[] images = GetComponentsInChildren<Image>(true);
+        Image fallbackFilledImage = null;
+
+        for (int i = 0; i < images.Length; i++)
+        {
+            Image image = images[i];
+            if (image == null || image.type != Image.Type.Filled)
+            {
+                continue;
+            }
+
+            if (image.gameObject.name.ToLowerInvariant().Contains("fill"))
+            {
+                return image;
+            }
+
+            if (fallbackFilledImage == null)
+            {
+                fallbackFilledImage = image;
+            }
+        }
+
+        return fallbackFilledImage;
     }
 
     private void Die()
@@ -199,10 +234,25 @@ public class EnemyHealth : MonoBehaviour
 
     public void ScaleForWave(int waveNumber, float healthScalePerWave)
     {
+        EnemyCheatType enemyType = GameCheatSettings.GetEnemyType(this);
+        if (GameCheatSettings.TryGetEnemyOverride(enemyType, out EnemyCheatStats cheatStats))
+        {
+            maxHealth = cheatStats.MaxHealth;
+            currentHealth = maxHealth;
+            UpdateHealthBar();
+            return;
+        }
+
         float healthMultiplier = 1f + (waveNumber * healthScalePerWave);
         maxHealth = Mathf.Max(1, Mathf.RoundToInt(baseMaxHealth * healthMultiplier));
         currentHealth = maxHealth;
         UpdateHealthBar();
+    }
+
+    public void ResetCheatOverrideForWave(int waveNumber, float healthScalePerWave)
+    {
+        baseMaxHealth = configuredMaxHealth;
+        ScaleForWave(waveNumber, healthScalePerWave);
     }
 
     public void ApplyFreeze(float duration)

@@ -266,8 +266,17 @@ public class DefenderRosterManager : MonoBehaviour
             float permanentRangeBonus = defenderType == DefenderType.Archer
                 ? PermanentUpgradeManager.GetArcherRangeBonus()
                 : 0f;
-            stats.Damage = defenderStats.Damage + permanentDamageBonus;
-            stats.AttackDelay = defenderStats.AttackDelay;
+            int configuredDamage = defenderStats.Damage + permanentDamageBonus;
+            float configuredAttackDelay = defenderStats.AttackDelay;
+            if (GameCheatSettings.TryGetDefenderOverride(defenderType, out DefenderCheatStats cheatStats))
+            {
+                configuredDamage = cheatStats.Damage;
+                configuredAttackDelay = cheatStats.AttackDelay;
+                permanentRangeBonus = cheatStats.AttackRange - defenderStats.Range;
+            }
+
+            stats.Damage = configuredDamage;
+            stats.AttackDelay = configuredAttackDelay;
             stats.AttackRange = defenderStats.Range + permanentRangeBonus;
         }
 
@@ -336,6 +345,14 @@ public class DefenderRosterManager : MonoBehaviour
             configuredRange += PermanentUpgradeManager.GetArcherRangeBonus();
         }
 
+        float configuredAttackDelay = stats.AttackDelay;
+        if (GameCheatSettings.TryGetDefenderOverride(defenderType, out DefenderCheatStats cheatStats))
+        {
+            configuredDamage = cheatStats.Damage;
+            configuredAttackDelay = cheatStats.AttackDelay;
+            configuredRange = cheatStats.AttackRange;
+        }
+
         attack.Configure(
             defenderType,
             arrowPrefab,
@@ -343,7 +360,7 @@ public class DefenderRosterManager : MonoBehaviour
             GetPrimaryAttackSprite(defenderType),
             GetAlternateAttackSprite(defenderType),
             configuredDamage,
-            stats.AttackDelay,
+            configuredAttackDelay,
             configuredRange);
         activeDefenders.Add(defenderType);
     }
