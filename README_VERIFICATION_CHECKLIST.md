@@ -54,6 +54,7 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 
 - [x] Digital Ruby / Jeff Johnson Bow and Arrow Asset has a bundled readme and copyright notice.
 - [x] CraftPix package includes a stored license URL and its used castle file was traced to `Assets/Background/2D_packge_art/png/Asset 21.png`.
+- [x] Re-scan all 136 CraftPix package GUIDs outside the package: only `png/Asset 21.png` is referenced, by `MainMenu.unity` and `SampleScene.unity`; the AI, EPS, other PNG, and Sofija font files are unused by the current project.
 - [x] Sofija font source and usage restriction were verified: free for personal use, with a separate commercial license required.
 - [x] TextMesh Pro, EmojiOne, and Roboto bundled attribution files were identified.
 - [x] Verify Jovial Games package metadata: `2D Simple Cute Characters Pack` 1.0.0, product ID 371120, and document its current official pack page.
@@ -76,12 +77,12 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 - [ ] Confirm the final evaluated commit is on `main`.
 - [ ] Confirm `git status` is clean except for deliberately ignored local files.
 - [x] Confirm no relevant untracked assets or `.meta` files are missing.
-- [ ] Run `git lfs status` and confirm large binary assets are tracked correctly.
-- [ ] Clone the repository into a fresh directory or a second machine.
-- [ ] Run `git lfs pull` in the fresh clone.
-- [ ] Open the fresh clone with Unity `6000.0.40f1`.
-- [ ] Confirm there are no compile errors, missing scripts, missing prefabs, missing materials, or broken serialized references.
-- [ ] Confirm unused optional packages are not required to open or build the project.
+- [x] Run `git lfs status` and confirm large binary assets are tracked correctly. Preliminary verification on current `main` found no LFS objects waiting to be committed or pushed; repeat after the final boss/UI merges.
+- [x] Clone the repository into a fresh directory or a second machine. A team member completed a preliminary clean clone of the current project; repeat for the final evaluated commit.
+- [x] Run `git lfs pull` in the fresh clone. Completed during the preliminary team clean-clone test.
+- [x] Open the fresh clone with Unity `6000.0.40f1`. The preliminary clean clone opened successfully.
+- [x] Confirm there are no compile errors, missing scripts, missing prefabs, missing materials, or broken serialized references. None were reported in the preliminary clean-clone verification.
+- [x] Confirm unused optional packages are not required to open or build the project. The clean clone worked after removal of the unused Phoenix3D package.
 - [x] Confirm no build output, `Library`, `Temp`, or other generated folders are committed.
 
 ## Scene and Build Verification
@@ -132,9 +133,9 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 - [x] Confirm at least three interaction types are demonstrable: mouse/keyboard player input, 2D collision/trigger detection, and event-driven UI, animation, enemy-death, and wave-progression callbacks are implemented.
 - [x] Confirm at least ten distinct visual/audio assets are present and correctly referenced. The current gameplay scenes and prefabs directly reference more than 26 package assets, before counting project-created ability, defender, UI, and dynamically loaded Resource assets.
 - [x] Disable the legacy `Background Music` AudioSource in `SampleScene`; gameplay music now comes only from `MusicPlayer` through `AudioManager` and `MainMixer`.
-- [ ] Verify Master, Music, and SFX sliders update audio immediately from both Main Menu Settings and in-game Settings, then persist across scene changes and restart.
-- [ ] Play long enough to check for repeated console errors, warning spam, major performance problems, uncontrolled spawning, memory leaks, or accumulating unused GameObjects.
-- [ ] Repeat scene transitions and restarts to confirm persistent managers are not duplicated and game state resets correctly.
+- [x] Verify Master, Music, and SFX sliders update audio immediately from both Main Menu Settings and in-game Settings, then persist across scene changes and restart. Verified by the team in both Settings screens.
+- [x] Play long enough to check for repeated console errors, warning spam, major performance problems, uncontrolled spawning, memory leaks, or accumulating unused GameObjects. The completed Windows playthrough and recent Player log showed no repeated runtime errors or obvious accumulation problems; repeat after final boss/UI integration.
+- [x] Repeat scene transitions and restarts to confirm persistent managers are not duplicated and game state resets correctly. Team testing found no duplicate persistent managers; repeat once on the final evaluated build.
 
 ## UI Layout Verification
 
