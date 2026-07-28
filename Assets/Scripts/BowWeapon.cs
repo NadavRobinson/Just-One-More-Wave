@@ -14,6 +14,8 @@ public class BowWeapon : Weapon
     
     // We will read the upgrades from the DefenderAttack script!
     private DefenderAttack defenderStats;
+
+    public DefenderType DefenderType => defenderType;
     
     private void Awake()
     {

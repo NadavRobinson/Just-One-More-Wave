@@ -5,6 +5,9 @@ using UnityEngine.UI;
 
 public class UpgradeManager : MonoBehaviour
 {
+    private const int UpgradeOverlaySortingOrder = 500;
+    private static UpgradeManager instance;
+
     public static bool IsUpgradeMenuOpen = false;
 
     [System.Serializable]
@@ -43,9 +46,15 @@ public class UpgradeManager : MonoBehaviour
     private UpgradeCardUI[] cardSlots;
     private bool hasSelectedUpgrade;
     private float timeScaleBeforeUpgradeSelection = 1f;
+    private UpgradeRarity? forcedRarityForNextSelection;
 
     private void Awake()
     {
+        instance = this;
+
+        // Static modal state must not leak into a restarted gameplay scene.
+        IsUpgradeMenuOpen = false;
+
         if (!EnsureUpgradePanel())
         {
             Debug.LogWarning("UpgradeManager could not resolve or create an upgrade panel.");
@@ -81,11 +90,18 @@ public class UpgradeManager : MonoBehaviour
         // Allow the player to select one card again.
         hasSelectedUpgrade = false;
 
+        // Preserve the gameplay speed beneath a possible Pause/Settings
+        // overlay. Cards stay paused until one is selected.
+        timeScaleBeforeUpgradeSelection = PauseMenu.GetGameplayTimeScaleForUpgradeSelection();
+
         // Show the upgrade card panel.
         upgradePanel.gameObject.SetActive(true);
         IsUpgradeMenuOpen = true;
-        timeScaleBeforeUpgradeSelection = Time.timeScale;
         Time.timeScale = 0f;
+
+        // If Pause/Settings was already open when the wave ended, keep the
+        // cards hidden underneath it until the player resumes.
+        SetUpgradePanelHiddenForPause(PauseMenu.IsPaused);
 
         // Stop safely if no upgrades were assigned.
         if (allUpgrades == null || allUpgrades.Length == 0)
@@ -111,11 +127,16 @@ public class UpgradeManager : MonoBehaviour
 
         for (int i = 0; i < allUpgrades.Length; i++)
         {
-            if (allUpgrades[i] != null && IsUpgradeAvailableThisRun(allUpgrades[i]))
+            if (allUpgrades[i] != null &&
+                IsUpgradeAvailableThisRun(allUpgrades[i]) &&
+                (!forcedRarityForNextSelection.HasValue ||
+                 allUpgrades[i].rarity == forcedRarityForNextSelection.Value))
             {
                 availableUpgrades.Add(allUpgrades[i]);
             }
         }
+
+        forcedRarityForNextSelection = null;
 
         // Pick only as many cards as we can actually display.
         int amountToPick = Mathf.Min(cardsToShow, availableUpgrades.Count, cardSlots.Length);
@@ -140,6 +161,70 @@ public class UpgradeManager : MonoBehaviour
             cardSlots[i].SetUpgrade(selectedUpgrade);
 
             Debug.Log("Card " + (i + 1) + ": " + selectedUpgrade.upgradeName);
+        }
+    }
+
+    public bool ShowUpgradeChoicesForCheat(UpgradeRarity? forcedRarity)
+    {
+        if (allUpgrades == null || allUpgrades.Length == 0)
+        {
+            return false;
+        }
+
+        if (forcedRarity.HasValue)
+        {
+            bool hasMatchingUpgrade = false;
+            for (int i = 0; i < allUpgrades.Length; i++)
+            {
+                if (allUpgrades[i] != null &&
+                    allUpgrades[i].rarity == forcedRarity.Value &&
+                    IsUpgradeAvailableThisRun(allUpgrades[i]))
+                {
+                    hasMatchingUpgrade = true;
+                    break;
+                }
+            }
+
+            if (!hasMatchingUpgrade)
+            {
+                return false;
+            }
+        }
+
+        forcedRarityForNextSelection = forcedRarity;
+        ShowUpgradeChoices();
+        return IsUpgradeMenuOpen;
+    }
+
+    public void CloseUpgradeChoicesForCheat()
+    {
+        if (upgradePanel != null)
+        {
+            upgradePanel.gameObject.SetActive(false);
+        }
+
+        IsUpgradeMenuOpen = false;
+        hasSelectedUpgrade = false;
+        forcedRarityForNextSelection = null;
+        Time.timeScale = Mathf.Max(1f, timeScaleBeforeUpgradeSelection);
+    }
+
+    public static void SetUpgradePanelHiddenForPause(bool hidden)
+    {
+        if (instance == null || instance.upgradePanel == null || !IsUpgradeMenuOpen)
+        {
+            return;
+        }
+
+        instance.upgradePanel.gameObject.SetActive(!hidden);
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
+            IsUpgradeMenuOpen = false;
         }
     }
 
@@ -243,7 +328,10 @@ public class UpgradeManager : MonoBehaviour
         // Hide the upgrade panel after one card is selected.
         upgradePanel.gameObject.SetActive(false);
         IsUpgradeMenuOpen = false;
-        Time.timeScale = timeScaleBeforeUpgradeSelection;
+        if (!PauseMenu.KeepPausedAfterUpgradeSelection(timeScaleBeforeUpgradeSelection))
+        {
+            Time.timeScale = timeScaleBeforeUpgradeSelection;
+        }
 
         // Continue to the next wave after the upgrade selection.
         if (waveManager == null)
@@ -271,6 +359,8 @@ public class UpgradeManager : MonoBehaviour
         {
             return false;
         }
+
+        ConfigureUpgradeOverlay(upgradePanel);
 
         if (cardSlots == null || cardSlots.Length == 0)
         {
@@ -322,7 +412,7 @@ public class UpgradeManager : MonoBehaviour
 
     private Transform CreateFallbackUpgradePanel()
     {
-        Canvas canvas = FindAnyObjectByType<Canvas>();
+        Canvas canvas = FindGameplayCanvas();
         if (canvas == null)
         {
             return null;
@@ -346,6 +436,56 @@ public class UpgradeManager : MonoBehaviour
         }
 
         return panelRect;
+    }
+
+    private Canvas FindGameplayCanvas()
+    {
+        PauseMenu pauseMenu = FindAnyObjectByType<PauseMenu>();
+        if (pauseMenu != null)
+        {
+            Canvas pauseCanvas = pauseMenu.GetComponent<Canvas>();
+            if (pauseCanvas != null)
+            {
+                return pauseCanvas;
+            }
+        }
+
+        Canvas[] canvases = FindObjectsByType<Canvas>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+
+        for (int i = 0; i < canvases.Length; i++)
+        {
+            if (canvases[i].isRootCanvas &&
+                canvases[i].gameObject.scene == gameObject.scene)
+            {
+                return canvases[i];
+            }
+        }
+
+        return null;
+    }
+
+    private static void ConfigureUpgradeOverlay(Transform panel)
+    {
+        if (panel == null)
+        {
+            return;
+        }
+
+        Canvas panelCanvas = panel.GetComponent<Canvas>();
+        if (panelCanvas == null)
+        {
+            panelCanvas = panel.gameObject.AddComponent<Canvas>();
+        }
+
+        panelCanvas.overrideSorting = true;
+        panelCanvas.sortingOrder = UpgradeOverlaySortingOrder;
+
+        if (panel.GetComponent<GraphicRaycaster>() == null)
+        {
+            panel.gameObject.AddComponent<GraphicRaycaster>();
+        }
     }
 
     private void CreateFallbackCard(RectTransform parent, int index)

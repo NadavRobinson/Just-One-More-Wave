@@ -205,6 +205,138 @@ public class WaveManager : MonoBehaviour
 
     public int WaveNumber => waveNumber;
 
+    public void SetWaveNumberForCheat(int requestedWaveNumber)
+    {
+        waveNumber = Mathf.Max(BaseWaveNumber, requestedWaveNumber);
+        RescaleActiveEnemiesForCheat();
+    }
+
+    public int GetScaledHealthForCheat(int baseHealth)
+    {
+        float multiplier = 1f + (waveNumber * enemyHealthScalePerWave);
+        return Mathf.Max(1, Mathf.RoundToInt(baseHealth * multiplier));
+    }
+
+    public int GetScaledDamageForCheat(int baseDamage)
+    {
+        float multiplier = 1f + (waveNumber * enemyDamageScalePerWave);
+        return Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
+    }
+
+    public void ResetEnemyTypeForCheat(EnemyCheatType enemyType)
+    {
+        EnemyHealth[] healthComponents =
+            FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < healthComponents.Length; i++)
+        {
+            if (GameCheatSettings.GetEnemyType(healthComponents[i]) == enemyType)
+            {
+                healthComponents[i].ResetCheatOverrideForWave(waveNumber, enemyHealthScalePerWave);
+            }
+        }
+
+        EnemyAttack[] attackComponents =
+            FindObjectsByType<EnemyAttack>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < attackComponents.Length; i++)
+        {
+            if (GameCheatSettings.GetEnemyType(attackComponents[i]) == enemyType)
+            {
+                attackComponents[i].ResetCheatOverrideForWave(waveNumber, enemyDamageScalePerWave);
+            }
+        }
+
+        PlayerMovement[] movementComponents =
+            FindObjectsByType<PlayerMovement>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < movementComponents.Length; i++)
+        {
+            if (GameCheatSettings.GetEnemyType(movementComponents[i]) == enemyType)
+            {
+                movementComponents[i].ResetCheatOverride();
+            }
+        }
+    }
+
+    public bool StartNextWaveNowForCheat()
+    {
+        if (!finishedSpawning || enemiesAlive > 0)
+        {
+            return false;
+        }
+
+        StopAllCoroutines();
+        isChangingWave = false;
+        waveNumber++;
+        enemyCount += enemyIncreasePerWave;
+        StartCoroutine(SpawnWave());
+        return true;
+    }
+
+    public void StopSpawningForCheatClear()
+    {
+        StopAllCoroutines();
+        finishedSpawning = true;
+        isChangingWave = false;
+
+        if (enemiesAlive == 0)
+        {
+            CheckWaveCompleted();
+        }
+    }
+
+    public bool SpawnEnemyForCheat(EnemyCheatType enemyType)
+    {
+        if (enemySpawner == null || enemyPrefab == null)
+        {
+            return false;
+        }
+
+        GameObject selectedPrefab = null;
+        string expectedName = enemyType == EnemyCheatType.Fast ? "Fast" : "Skeleton";
+
+        for (int i = 0; i < enemyPrefab.Length; i++)
+        {
+            if (enemyPrefab[i] != null &&
+                enemyPrefab[i].name.IndexOf(expectedName, System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                selectedPrefab = enemyPrefab[i];
+                break;
+            }
+        }
+
+        if (selectedPrefab == null)
+        {
+            return false;
+        }
+
+        GameObject spawnedEnemy = enemySpawner.SpawnEnemy(selectedPrefab);
+        if (spawnedEnemy == null)
+        {
+            return false;
+        }
+
+        ApplyWaveScaling(spawnedEnemy);
+        enemiesSpawned++;
+        enemiesAlive++;
+        return true;
+    }
+
+    private void RescaleActiveEnemiesForCheat()
+    {
+        EnemyHealth[] healthComponents =
+            FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < healthComponents.Length; i++)
+        {
+            healthComponents[i].ScaleForWave(waveNumber, enemyHealthScalePerWave);
+        }
+
+        EnemyAttack[] attackComponents =
+            FindObjectsByType<EnemyAttack>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < attackComponents.Length; i++)
+        {
+            attackComponents[i].ScaleForWave(waveNumber, enemyDamageScalePerWave);
+        }
+    }
+
     private float GetCurrentSpawnDelay()
     {
         return Mathf.Max(minimumSpawnDelay, spawnDelay - (waveNumber * spawnDelayReductionPerWave));

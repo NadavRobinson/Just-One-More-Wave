@@ -8,6 +8,9 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 1f;
 
+    [Header("Attack Animation Settings")]
+    [SerializeField] private float attackSpeedMultiplier = 1f;
+
     // Purpose: Stores the Rigidbody2D attached to the enemy root object.
     private Rigidbody2D rb;
 
@@ -18,16 +21,22 @@ public class PlayerMovement : MonoBehaviour
     private bool isStop = false;
     private bool isFrozen;
     private float freezeEndTime;
+    private float configuredMoveSpeed;
+    private float configuredAttackSpeedMultiplier;
 
     private void Awake()
     {
         // Gets required components from the root character object.
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        configuredMoveSpeed = moveSpeed;
+        configuredAttackSpeedMultiplier = attackSpeedMultiplier;
 
-        if (GameCheatSettings.HasEnemyMoveSpeedOverride)
+        EnemyCheatType enemyType = GameCheatSettings.GetEnemyType(this);
+        if (GameCheatSettings.TryGetEnemyOverride(enemyType, out EnemyCheatStats cheatStats))
         {
-            moveSpeed = Mathf.Max(0f, GameCheatSettings.EnemyMoveSpeedOverride);
+            moveSpeed = cheatStats.MoveSpeed;
+            attackSpeedMultiplier = cheatStats.AttackSpeedMultiplier;
         }
     }
 
@@ -41,7 +50,7 @@ public class PlayerMovement : MonoBehaviour
         // Updates the animation state based on whether the enemy is stopped.
         animator.SetBool("isMoving", !isStop && !isFrozen);
         animator.SetBool("isAttacking", isStop && !isFrozen);
-        animator.speed = isFrozen ? 0f : 1f;
+        animator.speed = isFrozen ? 0f : (isStop ? attackSpeedMultiplier : 1f);
     }
 
     private void FixedUpdate()
@@ -78,6 +87,18 @@ public class PlayerMovement : MonoBehaviour
         set => moveSpeed = Mathf.Max(0f, value);
     }
 
+    public float AttackSpeedMultiplier
+    {
+        get => attackSpeedMultiplier;
+        set => attackSpeedMultiplier = Mathf.Max(0.05f, value);
+    }
+
+    public void ResetCheatOverride()
+    {
+        moveSpeed = configuredMoveSpeed;
+        attackSpeedMultiplier = configuredAttackSpeedMultiplier;
+    }
+
     public void ApplyFreeze(float duration)
     {
         if (duration <= 0f)
@@ -100,7 +121,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (animator != null)
         {
-            animator.speed = frozen ? 0f : 1f;
+            animator.speed = frozen ? 0f : (isStop ? attackSpeedMultiplier : 1f);
         }
     }
 }

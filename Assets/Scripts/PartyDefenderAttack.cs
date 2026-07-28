@@ -12,6 +12,26 @@ public class PartyDefenderAttack : MonoBehaviour
     private float attackRange;
     private float nextAttackTime;
 
+    public DefenderType DefenderType => defenderType;
+
+    public int Damage
+    {
+        get => damage;
+        set => damage = Mathf.Max(1, value);
+    }
+
+    public float AttackDelay
+    {
+        get => attackDelay;
+        set => attackDelay = Mathf.Max(0.05f, value);
+    }
+
+    public float AttackRange
+    {
+        get => attackRange;
+        set => attackRange = Mathf.Max(0.1f, value);
+    }
+
     public void Configure(
         DefenderType type,
         GameObject projectile,

@@ -239,3 +239,74 @@ public class GameFlowManager : MonoBehaviour
         ScreenFader.Instance.FadeToScene(MainMenuSceneName);
     }
 }
+
+// Applies a small correction to narrower Windows build viewports without
+// changing the Editor Game view or any screen-space HUD elements.
+[DisallowMultipleComponent]
+[RequireComponent(typeof(Camera))]
+internal sealed class GameplayCameraAspectFitter : MonoBehaviour
+{
+    private const string GameplaySceneName = "SampleScene";
+    private const float ReferenceAspect = 16f / 9f;
+    private const float MaximumZoomOutScale = 1.4f;
+
+    private Camera gameplayCamera;
+    private float referenceOrthographicSize;
+    private int lastScreenWidth;
+    private int lastScreenHeight;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterForSceneLoads()
+    {
+#if !UNITY_EDITOR
+        SceneManager.sceneLoaded -= AddToGameplayCamera;
+        SceneManager.sceneLoaded += AddToGameplayCamera;
+#endif
+    }
+
+    private static void AddToGameplayCamera(Scene scene, LoadSceneMode loadMode)
+    {
+        if (scene.name != GameplaySceneName)
+        {
+            return;
+        }
+
+        Camera activeCamera = Camera.main;
+        if (activeCamera != null &&
+            activeCamera.orthographic &&
+            activeCamera.GetComponent<GameplayCameraAspectFitter>() == null)
+        {
+            activeCamera.gameObject.AddComponent<GameplayCameraAspectFitter>();
+        }
+    }
+
+    private void Awake()
+    {
+        gameplayCamera = GetComponent<Camera>();
+        referenceOrthographicSize = gameplayCamera.orthographicSize;
+        ApplyAspectFit();
+    }
+
+    private void Update()
+    {
+        if (Screen.width != lastScreenWidth || Screen.height != lastScreenHeight)
+        {
+            ApplyAspectFit();
+        }
+    }
+
+    private void ApplyAspectFit()
+    {
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
+
+        if (gameplayCamera == null || lastScreenWidth <= 0 || lastScreenHeight <= 0)
+        {
+            return;
+        }
+
+        float currentAspect = (float)lastScreenWidth / lastScreenHeight;
+        float aspectScale = Mathf.Clamp(ReferenceAspect / currentAspect, 1f, MaximumZoomOutScale);
+        gameplayCamera.orthographicSize = referenceOrthographicSize * aspectScale;
+    }
+}
