@@ -12,6 +12,8 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
     [SerializeField] private Sprite yardenPortrait;
     [SerializeField] private Sprite yuvalPortrait;
     [SerializeField] private Sprite nadavPortrait;
+    [SerializeField] private Sprite panelFrameSprite;
+    [SerializeField] private Sprite tileFrameSprite;
 
     private CanvasGroup canvasGroup;
     private bool[] hudActiveStates;
@@ -45,7 +47,7 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
         new Color(0.90f, 0.45f, 0.16f, 1f)
     };
 
-    private static readonly float[] PortraitScales = { 1.30f, 1.32f, 1.42f, 1.36f, 1.32f };
+    private static readonly float[] PortraitScales = { 1.30f, 1.32f, 1.42f, 1.40f, 1.32f };
     private static readonly Vector2[] PortraitOffsets =
     {
         new Vector2(0f, -16f),
@@ -138,30 +140,28 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
         Image darkOverlay = CreateImage("DarkOverlay", transform, new Color(0.025f, 0.02f, 0.018f, 0.82f));
         Stretch(darkOverlay.rectTransform);
 
-        Image selectionPanel = CreateImage("SelectionPanel", transform, new Color(0.105f, 0.073f, 0.043f, 0.98f));
-        SetCenteredSize(selectionPanel.rectTransform, new Vector2(880f, 460f));
-        selectionPanel.rectTransform.anchoredPosition = new Vector2(0f, -18f);
-        Outline panelOutline = selectionPanel.gameObject.AddComponent<Outline>();
-        panelOutline.effectColor = new Color(0.72f, 0.49f, 0.20f, 0.70f);
-        panelOutline.effectDistance = new Vector2(1f, -1f);
+        Image selectionPanel = CreateImage("SelectionPanel", transform, Color.white);
+        selectionPanel.sprite = panelFrameSprite;
+        selectionPanel.preserveAspect = true;
+        SetCenteredSize(selectionPanel.rectTransform, new Vector2(936f, 624f));
 
         TMP_Text title = CreateText(
             "Title",
             selectionPanel.transform,
             "Choose Your Starting Defender",
-            34f,
+            31f,
             FontStyles.Bold,
             new Color(1f, 0.86f, 0.55f, 1f));
-        SetTopRect(title.rectTransform, -22f, 48f, 820f);
+        SetTopRect(title.rectTransform, -158f, 42f, 820f);
 
         TMP_Text subtitle = CreateText(
             "Subtitle",
             selectionPanel.transform,
             "Defenders purchased in the Shop automatically join your castle party.",
-            20f,
+            18f,
             FontStyles.Normal,
             new Color(0.88f, 0.83f, 0.72f, 1f));
-        SetTopRect(subtitle.rectTransform, -70f, 34f, 820f);
+        SetTopRect(subtitle.rectTransform, -199f, 32f, 820f);
 
         GameObject rowObject = new GameObject("DefenderRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
         rowObject.layer = gameObject.layer;
@@ -170,11 +170,11 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
         rowRect.anchorMin = new Vector2(0.5f, 0.5f);
         rowRect.anchorMax = new Vector2(0.5f, 0.5f);
         rowRect.pivot = new Vector2(0.5f, 0.5f);
-        rowRect.anchoredPosition = new Vector2(0f, -32f);
-        rowRect.sizeDelta = new Vector2(808f, 286f);
+        rowRect.anchoredPosition = new Vector2(0f, -53f);
+        rowRect.sizeDelta = new Vector2(738f, 247f);
 
         HorizontalLayoutGroup row = rowObject.GetComponent<HorizontalLayoutGroup>();
-        row.spacing = 12f;
+        row.spacing = -18f;
         row.childAlignment = TextAnchor.MiddleCenter;
         row.childControlWidth = false;
         row.childControlHeight = false;
@@ -210,29 +210,30 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
             typeof(Image),
             typeof(Button),
             typeof(LayoutElement),
+            typeof(Canvas),
+            typeof(GraphicRaycaster),
             typeof(StartingDefenderTileHover));
         tile.layer = gameObject.layer;
         RectTransform tileRect = tile.GetComponent<RectTransform>();
         tileRect.SetParent(parent, false);
-        tileRect.sizeDelta = new Vector2(152f, 282f);
+        tileRect.sizeDelta = new Vector2(162f, 243f);
 
         LayoutElement layoutElement = tile.GetComponent<LayoutElement>();
-        layoutElement.preferredWidth = 152f;
-        layoutElement.preferredHeight = 282f;
+        layoutElement.preferredWidth = 162f;
+        layoutElement.preferredHeight = 243f;
 
         Image tileBackground = tile.GetComponent<Image>();
-        tileBackground.color = new Color(0.12f, 0.085f, 0.055f, 1f);
-        Outline tileOutline = tile.gameObject.AddComponent<Outline>();
-        tileOutline.effectColor = new Color(0.40f, 0.27f, 0.12f, 0.90f);
-        tileOutline.effectDistance = new Vector2(1f, -1f);
+        tileBackground.color = Color.clear;
+        Canvas tileCanvas = tile.GetComponent<Canvas>();
+        tileCanvas.overrideSorting = false;
 
-        Image portraitFrame = CreateImage("PortraitFrame", tile.transform, new Color(0.035f, 0.025f, 0.018f, 1f));
+        Image portraitFrame = CreateImage("PortraitViewport", tile.transform, Color.clear);
         RectTransform frameRect = portraitFrame.rectTransform;
         frameRect.anchorMin = new Vector2(0.5f, 1f);
         frameRect.anchorMax = new Vector2(0.5f, 1f);
         frameRect.pivot = new Vector2(0.5f, 1f);
-        frameRect.anchoredPosition = new Vector2(0f, -8f);
-        frameRect.sizeDelta = new Vector2(136f, 218f);
+        frameRect.anchoredPosition = new Vector2(0f, -23f);
+        frameRect.sizeDelta = new Vector2(115f, 136f);
         portraitFrame.raycastTarget = false;
         portraitFrame.gameObject.AddComponent<RectMask2D>();
 
@@ -254,34 +255,31 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
         accentRect.anchorMin = new Vector2(0.5f, 0f);
         accentRect.anchorMax = new Vector2(0.5f, 0f);
         accentRect.pivot = new Vector2(0.5f, 0f);
-        accentRect.anchoredPosition = new Vector2(0f, 50f);
-        accentRect.sizeDelta = new Vector2(128f, 2f);
+        accentRect.anchoredPosition = new Vector2(0f, 51f);
+        accentRect.sizeDelta = new Vector2(106f, 2f);
         accent.raycastTarget = false;
 
-        Image namePanel = CreateImage("NamePanel", tile.transform, new Color(0.045f, 0.032f, 0.022f, 0.96f));
-        RectTransform namePanelRect = namePanel.rectTransform;
-        namePanelRect.anchorMin = new Vector2(0.5f, 0f);
-        namePanelRect.anchorMax = new Vector2(0.5f, 0f);
-        namePanelRect.pivot = new Vector2(0.5f, 0f);
-        namePanelRect.anchoredPosition = new Vector2(0f, 8f);
-        namePanelRect.sizeDelta = new Vector2(136f, 40f);
-        namePanel.raycastTarget = false;
+        Image tileFrame = CreateImage("TileFrame", tile.transform, Color.white);
+        Stretch(tileFrame.rectTransform);
+        tileFrame.sprite = tileFrameSprite;
+        tileFrame.preserveAspect = true;
+        tileFrame.raycastTarget = false;
 
         TMP_Text nameText = CreateText(
             "Name",
             tile.transform,
             displayName,
-            22f,
+            19f,
             FontStyles.Bold,
             new Color(0.98f, 0.91f, 0.72f, 1f));
         nameText.rectTransform.anchorMin = new Vector2(0.5f, 0f);
         nameText.rectTransform.anchorMax = new Vector2(0.5f, 0f);
         nameText.rectTransform.pivot = new Vector2(0.5f, 0f);
-        nameText.rectTransform.anchoredPosition = new Vector2(0f, 10f);
-        nameText.rectTransform.sizeDelta = new Vector2(132f, 36f);
+        nameText.rectTransform.anchoredPosition = new Vector2(0f, 55f);
+        nameText.rectTransform.sizeDelta = new Vector2(122f, 30f);
 
         StartingDefenderTileHover hover = tile.GetComponent<StartingDefenderTileHover>();
-        hover.Configure(portrait, tileOutline, 1.03f);
+        hover.Configure(portrait, tileFrame, tileCanvas, 1.03f);
 
         Button button = tile.GetComponent<Button>();
         button.targetGraphic = tileBackground;
@@ -354,24 +352,28 @@ public sealed class StartingDefenderTileHover :
     IPointerExitHandler
 {
     private Image portrait;
-    private Outline tileFrame;
+    private Image tileFrame;
+    private Canvas tileCanvas;
     private float hoverScale;
     private Vector3 originalScale;
     private Color originalPortraitColor;
     private Color originalFrameColor;
-    private Vector2 originalFrameDistance;
+    private bool originalOverrideSorting;
+    private int originalSortingOrder;
     private int originalSiblingIndex;
     private bool isConfigured;
 
-    public void Configure(Image portraitImage, Outline frame, float scale)
+    public void Configure(Image portraitImage, Image frame, Canvas canvas, float scale)
     {
         portrait = portraitImage;
         tileFrame = frame;
+        tileCanvas = canvas;
         hoverScale = scale;
         originalScale = transform.localScale;
         originalPortraitColor = portrait.color;
-        originalFrameColor = tileFrame.effectColor;
-        originalFrameDistance = tileFrame.effectDistance;
+        originalFrameColor = tileFrame.color;
+        originalOverrideSorting = tileCanvas.overrideSorting;
+        originalSortingOrder = tileCanvas.sortingOrder;
         originalSiblingIndex = transform.GetSiblingIndex();
         isConfigured = true;
     }
@@ -385,8 +387,9 @@ public sealed class StartingDefenderTileHover :
 
         transform.localScale = originalScale * hoverScale;
         portrait.color = Brighten(originalPortraitColor, 1.12f);
-        tileFrame.effectColor = new Color(1f, 0.70f, 0.24f, 0.98f);
-        tileFrame.effectDistance = new Vector2(2f, -2f);
+        tileFrame.color = new Color(1f, 0.92f, 0.72f, 1f);
+        tileCanvas.overrideSorting = true;
+        tileCanvas.sortingOrder = 100;
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -408,8 +411,9 @@ public sealed class StartingDefenderTileHover :
 
         transform.localScale = originalScale;
         portrait.color = originalPortraitColor;
-        tileFrame.effectColor = originalFrameColor;
-        tileFrame.effectDistance = originalFrameDistance;
+        tileFrame.color = originalFrameColor;
+        tileCanvas.overrideSorting = originalOverrideSorting;
+        tileCanvas.sortingOrder = originalSortingOrder;
         if (transform.GetSiblingIndex() != originalSiblingIndex)
         {
             transform.SetSiblingIndex(originalSiblingIndex);
