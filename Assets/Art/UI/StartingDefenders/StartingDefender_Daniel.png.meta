@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: 1e287cf221ed36a49adac78c2c1ae51c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4333535394010952929
+    second: StartingDefender_Daniel_0
+  - first:
+      213: 5084489569321298164
+    second: StartingDefender_Daniel_1
+  - first:
+      213: 8181216622752703040
+    second: StartingDefender_Daniel_2
+  - first:
+      213: 3640193991952880844
+    second: StartingDefender_Daniel_3
+  - first:
+      213: 611447929028252194
+    second: StartingDefender_Daniel_4
+  - first:
+      213: -2821519601224488070
+    second: StartingDefender_Daniel_5
+  - first:
+      213: -4835260229432755725
+    second: StartingDefender_Daniel_6
+  - first:
+      213: 2479725788185706733
+    second: StartingDefender_Daniel_7
+  - first:
+      213: -7417300266515105806
+    second: StartingDefender_Daniel_8
+  - first:
+      213: 1394471176336677115
+    second: StartingDefender_Daniel_9
+  - first:
+      213: -4388012268150311072
+    second: StartingDefender_Daniel_10
+  - first:
+      213: 3000098665228528721
+    second: StartingDefender_Daniel_11
+  - first:
+      213: -5553391111949252555
+    second: StartingDefender_Daniel_12
+  - first:
+      213: 4968996058915421969
+    second: StartingDefender_Daniel_13
+  - first:
+      213: 4633107188558599487
+    second: StartingDefender_Daniel_14
+  - first:
+      213: -3815971694619915461
+    second: StartingDefender_Daniel_15
+  - first:
+      213: 2355554938372778240
+    second: StartingDefender_Daniel_16
+  - first:
+      213: -8278469609379743206
+    second: StartingDefender_Daniel_17
+  - first:
+      213: 7440878501027876448
+    second: StartingDefender_Daniel_18
+  - first:
+      213: 7374211753669831402
+    second: StartingDefender_Daniel_19
+  - first:
+      213: -4585146700536032214
+    second: StartingDefender_Daniel_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 315
+        width: 1024
+        height: 1195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e4fa951b7fc32c30800000000000000
+      internalID: 4333535394010952929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 8
+        width: 1024
+        height: 302
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f82393135cbf8640800000000000000
+      internalID: 5084489569321298164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_2
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 298
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04222b52c25898170800000000000000
+      internalID: 8181216622752703040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_3
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 163
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc4dcdb2621948230800000000000000
+      internalID: 3640193991952880844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_4
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 161
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2229060e6ac4c7800800000000000000
+      internalID: 611447929028252194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_5
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 163
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7b663a2fd2f7d8d0800000000000000
+      internalID: -2821519601224488070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_6
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 163
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f9361c8074b5ecb0800000000000000
+      internalID: -4835260229432755725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_7
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 163
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de04f295771c96220800000000000000
+      internalID: 2479725788185706733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_8
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 165
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f7f4f5c4b4701990800000000000000
+      internalID: -7417300266515105806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_9
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 163
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf8911b85282a5310800000000000000
+      internalID: 1394471176336677115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_10
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 161
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06738de3716aa13c0800000000000000
+      internalID: -4388012268150311072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_11
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 163
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15ce11047dd72a920800000000000000
+      internalID: 3000098665228528721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_12
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 152
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5380471f4346ee2b0800000000000000
+      internalID: -5553391111949252555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_13
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 154
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11f38f5b69b65f440800000000000000
+      internalID: 4968996058915421969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_14
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 155
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f351854d07a1c4040800000000000000
+      internalID: 4633107188558599487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_15
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 156
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3b0c3d26f1fa0bc0800000000000000
+      internalID: -3815971694619915461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_16
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 155
+        width: 14
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00960a67cbc90b020800000000000000
+      internalID: 2355554938372778240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_17
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 155
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1abd0160c7fc1d80800000000000000
+      internalID: -8278469609379743206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_18
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 153
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06e8b9eb29f434760800000000000000
+      internalID: 7440878501027876448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_19
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 155
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aea200c0586765660800000000000000
+      internalID: 7374211753669831402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StartingDefender_Daniel_20
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 155
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a24de777e594e50c0800000000000000
+      internalID: -4585146700536032214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      StartingDefender_Daniel_0: 4333535394010952929
+      StartingDefender_Daniel_1: 5084489569321298164
+      StartingDefender_Daniel_10: -4388012268150311072
+      StartingDefender_Daniel_11: 3000098665228528721
+      StartingDefender_Daniel_12: -5553391111949252555
+      StartingDefender_Daniel_13: 4968996058915421969
+      StartingDefender_Daniel_14: 4633107188558599487
+      StartingDefender_Daniel_15: -3815971694619915461
+      StartingDefender_Daniel_16: 2355554938372778240
+      StartingDefender_Daniel_17: -8278469609379743206
+      StartingDefender_Daniel_18: 7440878501027876448
+      StartingDefender_Daniel_19: 7374211753669831402
+      StartingDefender_Daniel_2: 8181216622752703040
+      StartingDefender_Daniel_20: -4585146700536032214
+      StartingDefender_Daniel_3: 3640193991952880844
+      StartingDefender_Daniel_4: 611447929028252194
+      StartingDefender_Daniel_5: -2821519601224488070
+      StartingDefender_Daniel_6: -4835260229432755725
+      StartingDefender_Daniel_7: 2479725788185706733
+      StartingDefender_Daniel_8: -7417300266515105806
+      StartingDefender_Daniel_9: 1394471176336677115
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

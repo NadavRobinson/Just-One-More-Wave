@@ -3196,6 +3196,7 @@ MonoBehaviour:
   warriorShield: {fileID: 21300000, guid: abafbc00c7387a14c8a78cfa1b18f3a7, type: 3}
   wizardOrb: {fileID: 21300000, guid: 5ff9fd1dfa3921644a587a08e82b9e1c, type: 3}
   wizardFish: {fileID: 21300000, guid: 78040fcc3a5ca0646b20e131d68b3660, type: 3}
+  startingDefenderSelectionView: {fileID: 920000000000000003}
   archerSlot: {x: 0, y: 0, z: 0}
   soldierSlot: {x: 0.6, y: -0.6, z: 0}
   warriorSlot: {x: 2.75, y: -2.59, z: 0}
@@ -4705,6 +4706,7 @@ RectTransform:
   - {fileID: 9000000000000002001}
   - {fileID: 9000000000000002061}
   - {fileID: 9000000000000002071}
+  - {fileID: 920000000000000001}
   m_Father: {fileID: 741852931}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -5060,6 +5062,65 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &920000000000000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 920000000000000001}
+  - component: {fileID: 920000000000000003}
+  m_Layer: 5
+  m_Name: StartingDefenderOverlay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &920000000000000001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920000000000000000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9000000000000002051}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &920000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920000000000000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78f55dca88544a2ca449709f7db1dd86, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  rosterManager: {fileID: 2071914323}
+  gameplayHudRoots:
+  - {fileID: 1562965905}
+  - {fileID: 9000000000000002000}
+  - {fileID: 9000000000000002060}
+  - {fileID: 9000000000000002070}
+  sawsanPortrait: {fileID: 21300000, guid: 8d31e52795eba584584bfa171260d5f0, type: 3}
+  danielPortrait: {fileID: 21300000, guid: 1e287cf221ed36a49adac78c2c1ae51c, type: 3}
+  yardenPortrait: {fileID: 21300000, guid: a0fc28936e58bc74184e655858a226e2, type: 3}
+  yuvalPortrait: {fileID: 21300000, guid: c1666fbc9ececdf43b8c183f932e7fcb, type: 3}
+  nadavPortrait: {fileID: 21300000, guid: 41a1e6d7dfee55d4290f190e0986d136, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -42,6 +42,9 @@ public class DefenderRosterManager : MonoBehaviour
     [SerializeField] private Sprite wizardOrb;
     [SerializeField] private Sprite wizardFish;
 
+    [Header("Starting Defender Selection")]
+    [SerializeField] private StartingDefenderSelectionView startingDefenderSelectionView;
+
     [Header("Fixed Castle Tower Slots")]
     [Tooltip("Adjust these positions later to match the final castle tower artwork.")]
     [SerializeField] private Vector3 archerSlot = new Vector3(0f, 0f, 0f);
@@ -77,6 +80,7 @@ public class DefenderRosterManager : MonoBehaviour
         timeScaleBeforeSelection = Time.timeScale;
         Time.timeScale = 0f;
         isChoosingStarter = true;
+        startingDefenderSelectionView?.Show();
 
         // Keep the defender root and its current visual alive while the starter
         // menu is open. Time is paused, so it cannot attack during selection.
@@ -110,48 +114,11 @@ public class DefenderRosterManager : MonoBehaviour
         }
     }
 
-    private void OnGUI()
+    public void SelectStartingDefender(DefenderType defenderType)
     {
-        // Pause/Settings owns the screen while open. Keep the starter choice
-        // pending and reveal the same options again when the player resumes.
-        if (!isChoosingStarter || PauseMenu.IsPaused)
+        if (isChoosingStarter)
         {
-            return;
-        }
-
-        const float panelWidth = 960f;
-        const float panelHeight = 210f;
-        Rect panel = new Rect(
-            (Screen.width - panelWidth) * 0.5f,
-            (Screen.height - panelHeight) * 0.5f,
-            panelWidth,
-            panelHeight);
-
-        GUI.Box(panel, string.Empty);
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 24f, panel.width - 60f, 35f), "Choose your starting defender");
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 58f, panel.width - 60f, 28f), "Purchased defenders join the castle party automatically.");
-
-        DefenderType[] choices =
-        {
-            DefenderType.Archer,
-            DefenderType.Soldier,
-            DefenderType.Warrior,
-            DefenderType.Wizard,
-            DefenderType.Bomber
-        };
-
-        float buttonWidth = 160f;
-        float gap = 20f;
-        float startX = panel.x + (panel.width - ((buttonWidth * choices.Length) + (gap * (choices.Length - 1)))) * 0.5f;
-
-        for (int i = 0; i < choices.Length; i++)
-        {
-            DefenderType choice = choices[i];
-            Rect buttonRect = new Rect(startX + (i * (buttonWidth + gap)), panel.y + 112f, buttonWidth, 58f);
-            if (GUI.Button(buttonRect, choice.ToString()))
-            {
-                ConfigureRun(choice);
-            }
+            ConfigureRun(defenderType);
         }
     }
 
@@ -205,6 +172,7 @@ public class DefenderRosterManager : MonoBehaviour
 
     private void ConfigureRun(DefenderType starter)
     {
+        startingDefenderSelectionView?.Hide();
         isChoosingStarter = false;
         activeDefenders.Clear();
         ConfigurePlayerDefender(starter);

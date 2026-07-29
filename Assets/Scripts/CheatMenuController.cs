@@ -139,9 +139,10 @@ public class CheatMenuController : MonoBehaviour
             cheatPrompt = GameObject.Find("CheatPrompt");
         }
 
-        if (cheatPrompt != null && cheatPrompt.activeSelf == isVisible)
+        bool shouldShowPrompt = !isVisible && !DefenderRosterManager.IsChoosingStarter;
+        if (cheatPrompt != null && cheatPrompt.activeSelf != shouldShowPrompt)
         {
-            cheatPrompt.SetActive(!isVisible);
+            cheatPrompt.SetActive(shouldShowPrompt);
         }
     }
 
