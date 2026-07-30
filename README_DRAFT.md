@@ -12,7 +12,7 @@ Just One More Wave is an endless 2D castle-defense game. Aim from the castle, de
   - Daniel Cohen (GitHub: KoKaTiM1)
   - Nadav Robinson
   - Yuval Cohen
-  - Sawsan Iyad [VERIFY FINAL SPELLING]
+  - Sawsan Iyad (GitHub: sawsaniyad)
   - Yarden Ben-Tal
 
 ## Table of Contents
@@ -234,7 +234,7 @@ Important gameplay code is organized under `Assets/Scripts/`. Third-party and pr
 - **Daniel Cohen (KoKaTiM1)** — abilities and HUD integration, pause-behavior fixes, defender roster and attacks, Shop/cheat tools, Credits integration
 - **Nadav Robinson** — Main Menu and How to Play, audio systems, presentation and effects
 - **Yuval Cohen** — crosshair shooting, settings and pause UI foundations, upgrade-card mechanics, enemy/boss work
-- **Sawsan Iyad** — endless defeat flow, end-state UI, transitions, and pause access
+- **Sawsan Iyad (sawsaniyad)** — endless defeat/lose condition (`GameFlowManager`, castle-death handling), styled defeat screen with button hover/press feedback, and the full screen-transition system (issue #9): scene fades via `ScreenFader` plus panel fade-in/out for the pause, settings, upgrade-card, and starter-selection menus (`UIPanelTransition`); also fixed the stale freeze-ability UI
 - **Yarden Ben-Tal** — UI updates, layout improvements, and final interface polish
 
 These role summaries are based on the repository issues and Git history and must receive final team approval before submission.
