@@ -178,15 +178,11 @@ public class PauseMenu : MonoBehaviour
 
     private void HidePanels()
     {
-        if (pauseMenuPanel != null)
-        {
-            pauseMenuPanel.SetActive(false);
-        }
-
-        if (settingsPanel != null)
-        {
-            settingsPanel.SetActive(false);
-        }
+        // Fade the panels out (instead of a hard SetActive) so resuming matches
+        // the fade-in when the pause menu opened. Hide is a no-op on an already
+        // inactive panel, so only the visible one actually animates.
+        UIPanelTransition.Hide(pauseMenuPanel);
+        UIPanelTransition.Hide(settingsPanel);
     }
 
     private static void ConfigurePauseOverlay(GameObject panel)
