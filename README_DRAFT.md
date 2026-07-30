@@ -234,7 +234,7 @@ Important gameplay code is organized under `Assets/Scripts/`. Third-party and pr
 - **Daniel Cohen (KoKaTiM1)** — abilities and HUD integration, pause-behavior fixes, defender roster and attacks, Shop/cheat tools, Credits integration
 - **Nadav Robinson** — Main Menu and How to Play, audio systems, presentation and effects
 - **Yuval Cohen** — crosshair shooting, settings and pause UI foundations, upgrade-card mechanics, enemy/boss work
-- **Sawsan Iyad (sawsaniyad)** — endless defeat/lose condition (`GameFlowManager`, castle-death handling), styled defeat screen with button hover/press feedback, scene and panel fade transitions (`ScreenFader`, `UIPanelTransition`), the top-left HUD pause button, and the fix for the stale freeze-ability UI
+- **Sawsan Iyad (sawsaniyad)** — endless defeat/lose condition (`GameFlowManager`, castle-death handling), styled defeat screen with button hover/press feedback, and the full screen-transition system (issue #9): scene fades via `ScreenFader` plus panel fade-in/out for the pause, settings, upgrade-card, and starter-selection menus (`UIPanelTransition`); also fixed the stale freeze-ability UI
 - **Yarden Ben-Tal** — UI updates, layout improvements, and final interface polish
 
 These role summaries are based on the repository issues and Git history and must receive final team approval before submission.
