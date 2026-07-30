@@ -94,8 +94,10 @@ public class UpgradeManager : MonoBehaviour
         // overlay. Cards stay paused until one is selected.
         timeScaleBeforeUpgradeSelection = PauseMenu.GetGameplayTimeScaleForUpgradeSelection();
 
-        // Show the upgrade card panel.
-        upgradePanel.gameObject.SetActive(true);
+        // Show the upgrade card panel with a short fade-in, matching the
+        // menu/pause panel transitions. Re-shows after pause use a plain
+        // SetActive (alpha already 1), so resuming does not re-fade.
+        UIPanelTransition.Show(upgradePanel.gameObject);
         IsUpgradeMenuOpen = true;
         Time.timeScale = 0f;
 
