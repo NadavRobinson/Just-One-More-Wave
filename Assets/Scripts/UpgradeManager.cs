@@ -327,8 +327,9 @@ public class UpgradeManager : MonoBehaviour
                 break;
         }
 
-        // Hide the upgrade panel after one card is selected.
-        upgradePanel.gameObject.SetActive(false);
+        // Fade the upgrade panel out after one card is selected, matching the
+        // fade-in when the cards appeared instead of popping away.
+        UIPanelTransition.Hide(upgradePanel.gameObject);
         IsUpgradeMenuOpen = false;
         if (!PauseMenu.KeepPausedAfterUpgradeSelection(timeScaleBeforeUpgradeSelection))
         {
