@@ -3128,7 +3128,24 @@ MonoBehaviour:
   - rarity: 4
     weight: 2
   defenderAttack: {fileID: 995290417}
-  upgradePanel: {fileID: 0}
+  upgradePanel: {fileID: 910000000000000001}
+  commonCardFrame: {fileID: 21300000, guid: d4c25f2c81bbdbc44baf35beceb1da44, type: 3}
+  rareCardFrame: {fileID: 21300000, guid: 7b839c0e2285c5943b439ea3766d32bf, type: 3}
+  epicCardFrame: {fileID: 21300000, guid: 04a99ba2f0d5c874e8a93754129ce95c, type: 3}
+  legendaryCardFrame: {fileID: 21300000, guid: ceeaa56c1f936a44c94cd6b131091eda, type: 3}
+  finishedCardSprites:
+  - {fileID: 21300000, guid: f4118d361f2f46949b7a8d3711058ab7, type: 3}
+  - {fileID: 21300000, guid: 0a929539cb736cd4e861825fe02e8cf4, type: 3}
+  - {fileID: 21300000, guid: 9d62d757cc873e54f900676e14f60b39, type: 3}
+  - {fileID: 21300000, guid: 81faa7a6a08d8fb44a43c2072044483d, type: 3}
+  - {fileID: 21300000, guid: caeb6bf68c0b1624494b065b131e0fcc, type: 3}
+  - {fileID: 21300000, guid: 595ac36f76646384399f981b39007361, type: 3}
+  - {fileID: 21300000, guid: 292a9af72f0d8ca45afa5083e6e15699, type: 3}
+  - {fileID: 21300000, guid: 7809f703a46e75742ab89604cf0f2358, type: 3}
+  - {fileID: 21300000, guid: ffe613811adc29149b29f3040653c362, type: 3}
+  - {fileID: 21300000, guid: d67bc0854ad359e459c2daa09d73149e, type: 3}
+  - {fileID: 21300000, guid: c987dac7181aacc4b8f444f4b5db1e55, type: 3}
+  - {fileID: 21300000, guid: a6924f8cca58cac4bb1f33a38c862f58, type: 3}
   waveManager: {fileID: 1680427164}
   castleHealth: {fileID: 123898932}
 --- !u!1 &2071914321
@@ -4708,8 +4725,44 @@ RectTransform:
   - {fileID: 9000000000000002001}
   - {fileID: 9000000000000002061}
   - {fileID: 9000000000000002071}
+  - {fileID: 910000000000000001}
   - {fileID: 920000000000000001}
   m_Father: {fileID: 741852931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &910000000000000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 910000000000000001}
+  m_Layer: 5
+  m_Name: UpgradePanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &910000000000000001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000000000000000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9000000000000002051}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
