@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public sealed class StartingDefenderSelectionView : MonoBehaviour
 {
+    private const float FadeDuration = 0.3f;
+
     [SerializeField] private DefenderRosterManager rosterManager;
     [SerializeField] private GameObject[] gameplayHudRoots;
     [SerializeField] private Sprite sawsanPortrait;
@@ -19,6 +21,8 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
     private bool[] hudActiveStates;
     private bool isBuilt;
     private bool isOpen;
+    private bool wasPaused;
+    private float fadeElapsed;
 
     private static readonly DefenderType[] DefenderChoices =
     {
@@ -63,6 +67,8 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         isOpen = true;
+        wasPaused = PauseMenu.IsPaused;
+        fadeElapsed = 0f;
 
         hudActiveStates = new bool[gameplayHudRoots.Length];
         for (int i = 0; i < gameplayHudRoots.Length; i++)
@@ -105,6 +111,15 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
 
     private void Update()
     {
+        bool isPaused = PauseMenu.IsPaused;
+        if (wasPaused && !isPaused)
+        {
+            // Replay the reveal after Pause/Settings gives the screen back to
+            // the still-pending starter selection.
+            fadeElapsed = 0f;
+        }
+
+        wasPaused = isPaused;
         RefreshPauseVisibility();
     }
 
@@ -116,7 +131,12 @@ public sealed class StartingDefenderSelectionView : MonoBehaviour
         }
 
         bool visible = isOpen && !PauseMenu.IsPaused;
-        canvasGroup.alpha = visible ? 1f : 0f;
+        if (visible)
+        {
+            fadeElapsed += Time.unscaledDeltaTime;
+        }
+
+        canvasGroup.alpha = visible ? Mathf.Clamp01(fadeElapsed / FadeDuration) : 0f;
         canvasGroup.interactable = visible;
         canvasGroup.blocksRaycasts = visible;
     }

@@ -12,7 +12,7 @@ Just One More Wave is an endless 2D castle-defense game. Aim from the castle, de
   - Daniel Cohen (GitHub: KoKaTiM1)
   - Nadav Robinson
   - Yuval Cohen
-  - Sawsan Iyad [VERIFY FINAL SPELLING]
+  - Sawsan Iyad (GitHub: sawsaniyad)
   - Yarden Ben-Tal
 
 ## Table of Contents
@@ -195,17 +195,24 @@ The project includes background music, menu feedback, attack and ability sounds,
 
 The pause menu stops gameplay and ability cooldown progression. It provides Resume, Restart, Settings, and Main Menu controls without allowing paused abilities to activate.
 
+Pause remains available while choosing a starting defender or an upgrade card. The active selection is temporarily hidden while Pause or Settings owns the screen, then the same pending choices return when the player resumes. Gameplay remains stopped until the required defender or card selection is completed.
+
 ## Development Cheat Menu
 
-Press `F1` in the Unity Editor or a Development Build to open the cheat menu. Game speed remains available across tabs, while grouped controls cover:
+Press `F1` in the Unity Editor or a Development Build to open the tabbed cheat menu. Game-speed controls remain available across tabs. The grouped testing controls include:
 
-- Wave and castle settings
-- Currency and Shop unlocks
-- Defender unlocks
-- Ability unlocks
-- Upgrade and progression testing
+- Direct wave-number entry, plus/minus adjustment, next-wave start, enemy spawning, and clearing all active enemies
+- Castle health editing and invincibility
+- Persistent currency, Shop prerequisites, defender-card discovery, and permanent defender unlocks
+- Ability unlocks and ability-value testing
+- Forced upgrade-card selections by rarity
+- Per-defender damage, attacks per second, and attack-range overrides for Archer, Soldier, Warrior, Wizard, and Bomber
+- Per-enemy maximum health, attack damage, attack-animation speed, and movement-speed overrides for Skeleton and Fast enemies
+- Individual type resets and a complete reset of active cheat overrides
 
-The cheat menu is intended only for development and evaluation testing. The final implementation must compile it only in the Unity Editor or Development Builds, as required by the course instructions.
+Enemy health and damage overrides represent exact runtime values and can bypass normal wave scaling for reproducible tests. Clearing an override restores the correct value for the active wave.
+
+The cheat menu is intended only for development and evaluation testing. Its implementation is conditionally compiled only in the Unity Editor or Development Builds, as required by the course instructions, and is absent from an ordinary Windows build.
 
 The **Reset Shop** button is not a cheat. It is a normal player-facing Shop control that refunds all gold spent on permanent upgrades and clears those upgrades so the player can rebuild their progression tree.
 
@@ -227,7 +234,7 @@ Important gameplay code is organized under `Assets/Scripts/`. Third-party and pr
 - **Daniel Cohen (KoKaTiM1)** — abilities and HUD integration, pause-behavior fixes, defender roster and attacks, Shop/cheat tools, Credits integration
 - **Nadav Robinson** — Main Menu and How to Play, audio systems, presentation and effects
 - **Yuval Cohen** — crosshair shooting, settings and pause UI foundations, upgrade-card mechanics, enemy/boss work
-- **Sawsan Iyad** — endless defeat flow, end-state UI, transitions, and pause access
+- **Sawsan Iyad (sawsaniyad)** — endless defeat/lose condition (`GameFlowManager`, castle-death handling), styled defeat screen with button hover/press feedback, and the full screen-transition system (issue #9): scene fades via `ScreenFader` plus panel fade-in/out for the pause, settings, upgrade-card, and starter-selection menus (`UIPanelTransition`); also fixed the stale freeze-ability UI
 - **Yarden Ben-Tal** — UI updates, layout improvements, and final interface polish
 
 These role summaries are based on the repository issues and Git history and must receive final team approval before submission.
@@ -243,7 +250,7 @@ The following package identities, versions, and product IDs were extracted from 
 | [Free 2D Mega Pack](https://assetstore.unity.com/packages/2d/free-2d-mega-pack-177430), version 1.0, product ID 177430 | Brackeys, Unity Asset Store | Standard Unity Asset Store EULA | Battlefield backgrounds/environment, Fireball, Fish, Magic Egg, and Click/Shot/Hit/Grunt sounds under `Assets/Brackeys/2D Mega Pack/` |
 | **Animated Sceleton Warrior**, version 1.0, product ID 262058 | PONETI, imported from the Unity Asset Store | Standard Unity Asset Store EULA | Skeleton PSB artwork and animation controllers under `Assets/SceletonAnimated2D/`; used by `SkeletonEnemy.prefab` |
 | [Free Castle 2D Game Assets](https://craftpix.net/freebies/free-castle-2d-game-assets/) | CraftPix | CraftPix Freebie License: royalty-free use in unlimited personal and commercial projects; modification and distribution inside a game are allowed, but redistribution of reusable source art is prohibited | `Assets/Background/2D_packge_art/png/Asset 21.png`, used as the castle artwork in Main Menu and gameplay |
-| [Sofija](https://www.dafont.com/sofija.font) | Vladimir Nikolic, DaFont | Free for personal use; a separate license is required for commercial use | `Assets/Background/2D_packge_art/TXT/Sofija.ttf` |
+| [Sofija](https://www.dafont.com/sofija.font) | Vladimir Nikolic, DaFont | Free for personal use; a separate license is required for commercial use | `Assets/Background/2D_packge_art/TXT/Sofija.ttf` is present in the imported source package but is not referenced by the project and is scheduled for removal before final submission |
 | **Bow and Arrow - 2D**, version 1.0, product ID 61904 | Digital Ruby, LLC / Jeff Johnson; [Digital Ruby](https://www.digitalruby.com/); identity confirmed from the Unity `AssetOrigin` metadata and the package README | Imported Unity Asset Store asset; Standard Unity Asset Store EULA expected, but the importing team member/account should confirm the original marketplace license or receipt before submission | `Assets/Scripts/BowAndArrow/Textures/Arrow.png`; used by `Assets/Prefab/Arrow.prefab` for the player Archer and defender attacks |
 | **TextMesh Pro and bundled font/emoji samples** | Unity Technologies; EmojiOne; Vernon Adams; Google/Ascender | Package notices include the SIL Open Font License 1.1, Apache License 2.0, and bundled EmojiOne attribution as applicable | Text rendering, Bangers, Roboto, Liberation Sans, and EmojiOne resources under `Assets/TextMesh Pro/` |
 | [Emotional Damage Meme](https://www.myinstants.com/en/instant/emotional-damage-meme-74555/) | Underlying recording creator not identified on the source page; uploaded to Myinstants by user `metal_sonic`; downloaded and integrated by Daniel Cohen | No separate redistribution license was identified. Used as a brief excerpt in a noncommercial educational project submitted for instruction and examination; the team relies on fair use under Section 19 of Israel's Copyright Act, 2007. If the repository or build is distributed publicly beyond the course context, replace the recording with licensed/original audio or obtain permission. | `Assets/Resources/emotional-damage.mp3`; played at double speed by the Emotional Damage ability |

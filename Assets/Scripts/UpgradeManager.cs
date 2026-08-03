@@ -102,8 +102,10 @@ public class UpgradeManager : MonoBehaviour
         // overlay. Cards stay paused until one is selected.
         timeScaleBeforeUpgradeSelection = PauseMenu.GetGameplayTimeScaleForUpgradeSelection();
 
-        // Show the upgrade card panel.
-        upgradePanel.gameObject.SetActive(true);
+        // Show the upgrade card panel with a short fade-in, matching the
+        // menu/pause panel transitions. Re-shows after pause use a plain
+        // SetActive (alpha already 1), so resuming does not re-fade.
+        UIPanelTransition.Show(upgradePanel.gameObject);
         HideGameplayHud();
         IsUpgradeMenuOpen = true;
         Time.timeScale = 0f;
@@ -337,8 +339,9 @@ public class UpgradeManager : MonoBehaviour
                 break;
         }
 
-        // Hide the upgrade panel after one card is selected.
-        upgradePanel.gameObject.SetActive(false);
+        // Fade the upgrade panel out after one card is selected, matching the
+        // fade-in when the cards appeared instead of popping away.
+        UIPanelTransition.Hide(upgradePanel.gameObject);
         RestoreGameplayHud();
         IsUpgradeMenuOpen = false;
         if (!PauseMenu.KeepPausedAfterUpgradeSelection(timeScaleBeforeUpgradeSelection))
