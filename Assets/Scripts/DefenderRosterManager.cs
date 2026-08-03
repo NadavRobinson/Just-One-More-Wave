@@ -42,6 +42,9 @@ public class DefenderRosterManager : MonoBehaviour
     [SerializeField] private Sprite wizardOrb;
     [SerializeField] private Sprite wizardFish;
 
+    [Header("Starting Defender Selection")]
+    [SerializeField] private StartingDefenderSelectionView startingDefenderSelectionView;
+
     [Header("Fixed Castle Tower Slots")]
     [Tooltip("Adjust these positions later to match the final castle tower artwork.")]
     [SerializeField] private Vector3 archerSlot = new Vector3(0f, 0f, 0f);
@@ -54,12 +57,6 @@ public class DefenderRosterManager : MonoBehaviour
     private readonly HashSet<DefenderType> activeDefenders = new HashSet<DefenderType>();
     private bool isChoosingStarter;
     private float timeScaleBeforeSelection = 1f;
-
-    // Short fade-in for the starter panel. It is IMGUI (like the defeat banner),
-    // so a CanvasGroup transition cannot apply; advance a timer and tint via
-    // GUI.color instead, matching the rest of the game's 0.3s panel transitions.
-    private const float StarterFadeDuration = 0.3f;
-    private float starterFadeTimer;
 
     public static bool IsChoosingStarter => instance != null && instance.isChoosingStarter;
 
@@ -83,7 +80,7 @@ public class DefenderRosterManager : MonoBehaviour
         timeScaleBeforeSelection = Time.timeScale;
         Time.timeScale = 0f;
         isChoosingStarter = true;
-        starterFadeTimer = 0f;
+        startingDefenderSelectionView?.Show();
 
         // Keep the defender root and its current visual alive while the starter
         // menu is open. Time is paused, so it cannot attack during selection.
@@ -117,69 +114,12 @@ public class DefenderRosterManager : MonoBehaviour
         }
     }
 
-    private void Update()
+    public void SelectStartingDefender(DefenderType defenderType)
     {
-        // Ease the starter panel in. Unscaled time, since selection pauses the
-        // game (Time.timeScale = 0). Frozen while Pause/Settings owns the screen
-        // so the reveal plays once the player is actually looking at the choice.
-        if (isChoosingStarter && !PauseMenu.IsPaused && starterFadeTimer < StarterFadeDuration)
+        if (isChoosingStarter)
         {
-            starterFadeTimer += Time.unscaledDeltaTime;
+            ConfigureRun(defenderType);
         }
-    }
-
-    private void OnGUI()
-    {
-        // Pause/Settings owns the screen while open. Keep the starter choice
-        // pending and reveal the same options again when the player resumes.
-        if (!isChoosingStarter || PauseMenu.IsPaused)
-        {
-            return;
-        }
-
-        // Tint the whole panel by the fade progress so it eases in instead of
-        // popping, matching the defeat banner and CanvasGroup panel fades.
-        float fadeAlpha = Mathf.Clamp01(starterFadeTimer / StarterFadeDuration);
-        Color previousGuiColor = GUI.color;
-        GUI.color = new Color(previousGuiColor.r, previousGuiColor.g, previousGuiColor.b, previousGuiColor.a * fadeAlpha);
-
-        const float panelWidth = 960f;
-        const float panelHeight = 210f;
-        Rect panel = new Rect(
-            (Screen.width - panelWidth) * 0.5f,
-            (Screen.height - panelHeight) * 0.5f,
-            panelWidth,
-            panelHeight);
-
-        GUI.Box(panel, string.Empty);
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 24f, panel.width - 60f, 35f), "Choose your starting defender");
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 58f, panel.width - 60f, 28f), "Purchased defenders join the castle party automatically.");
-
-        DefenderType[] choices =
-        {
-            DefenderType.Archer,
-            DefenderType.Soldier,
-            DefenderType.Warrior,
-            DefenderType.Wizard,
-            DefenderType.Bomber
-        };
-
-        float buttonWidth = 160f;
-        float gap = 20f;
-        float startX = panel.x + (panel.width - ((buttonWidth * choices.Length) + (gap * (choices.Length - 1)))) * 0.5f;
-
-        for (int i = 0; i < choices.Length; i++)
-        {
-            DefenderType choice = choices[i];
-            Rect buttonRect = new Rect(startX + (i * (buttonWidth + gap)), panel.y + 112f, buttonWidth, 58f);
-            if (GUI.Button(buttonRect, choice.ToString()))
-            {
-                ConfigureRun(choice);
-            }
-        }
-
-        // Restore so the fade tint does not leak into other IMGUI drawing.
-        GUI.color = previousGuiColor;
     }
 
     public static bool CanRecruitForRun(DefenderType defenderType)
@@ -232,6 +172,7 @@ public class DefenderRosterManager : MonoBehaviour
 
     private void ConfigureRun(DefenderType starter)
     {
+        startingDefenderSelectionView?.Hide();
         isChoosingStarter = false;
         activeDefenders.Clear();
         ConfigurePlayerDefender(starter);
