@@ -73,6 +73,14 @@ public class EnemyAttack : MonoBehaviour
         AttackTarget();
     }
 
+    public void SetCastleTarget(CastleHealth castleHealth)
+    {
+        if (castleHealth != null)
+        {
+            currentTargetHealth = castleHealth;
+        }
+    }
+
     private void AttackTarget()
     {
         if (isFrozen)
