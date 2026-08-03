@@ -3146,6 +3146,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d67bc0854ad359e459c2daa09d73149e, type: 3}
   - {fileID: 21300000, guid: c987dac7181aacc4b8f444f4b5db1e55, type: 3}
   - {fileID: 21300000, guid: a6924f8cca58cac4bb1f33a38c862f58, type: 3}
+  - {fileID: 21300000, guid: 12a2565aeb715854b93753ecc2a69e39, type: 3}
   waveManager: {fileID: 1680427164}
   castleHealth: {fileID: 123898932}
 --- !u!1 &2071914321

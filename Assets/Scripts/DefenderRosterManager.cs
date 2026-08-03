@@ -71,7 +71,7 @@ public class DefenderRosterManager : MonoBehaviour
             worldParent = playerDefender.transform.parent;
         }
 
-        if (AreAllAdditionalDefendersOwned())
+        if (AreAllDefendersOwned())
         {
             ConfigureRun(DefenderType.Archer);
             return;
@@ -124,14 +124,13 @@ public class DefenderRosterManager : MonoBehaviour
 
     public static bool CanRecruitForRun(DefenderType defenderType)
     {
-        return defenderType != DefenderType.Archer &&
-               instance != null &&
+        return instance != null &&
                !instance.activeDefenders.Contains(defenderType);
     }
 
     public static void RecruitForRun(DefenderType defenderType)
     {
-        if (defenderType == DefenderType.Archer || instance == null)
+        if (instance == null)
         {
             return;
         }
@@ -142,7 +141,7 @@ public class DefenderRosterManager : MonoBehaviour
 
     public static bool HasDiscoveredCard(DefenderType defenderType)
     {
-        return defenderType == DefenderType.Archer || PlayerPrefs.GetInt(DiscoveryPrefix + defenderType, 0) > 0;
+        return PlayerPrefs.GetInt(DiscoveryPrefix + defenderType, 0) > 0;
     }
 
     public static void MarkCardDiscovered(DefenderType defenderType)
@@ -152,11 +151,6 @@ public class DefenderRosterManager : MonoBehaviour
 
     public static void SetCardDiscoveredForCheat(DefenderType defenderType, bool discovered)
     {
-        if (defenderType == DefenderType.Archer)
-        {
-            return;
-        }
-
         string key = DiscoveryPrefix + defenderType;
         if (discovered)
         {
@@ -178,14 +172,7 @@ public class DefenderRosterManager : MonoBehaviour
         ConfigurePlayerDefender(starter);
         activeDefenders.Add(starter);
 
-        // Archer is the castle's permanent default defender. When another
-        // starter is selected, that starter remains player-controlled while
-        // Archer automatically covers the default tower as a party defender.
-        if (starter != DefenderType.Archer)
-        {
-            SpawnAiDefender(DefenderType.Archer);
-        }
-
+        SpawnOwnedDefender(DefenderType.Archer, PermanentUpgradeId.ArcherDefender);
         SpawnOwnedDefender(DefenderType.Soldier, PermanentUpgradeId.SoldierDefender);
         SpawnOwnedDefender(DefenderType.Warrior, PermanentUpgradeId.WarriorDefender);
         SpawnOwnedDefender(DefenderType.Wizard, PermanentUpgradeId.WizardDefender);
@@ -339,6 +326,7 @@ public class DefenderRosterManager : MonoBehaviour
     {
         return new[]
         {
+            CreateRecruitmentCard(DefenderType.Archer, UpgradeType.ArcherDefenderRecruit, "Call Sharp-Eyed Sawsan", "Adds Sawsan to her castle tower for this run."),
             CreateRecruitmentCard(DefenderType.Soldier, UpgradeType.SoldierDefenderRecruit, "Call the Soldier", "Adds the Soldier to his castle tower for this run."),
             CreateRecruitmentCard(DefenderType.Warrior, UpgradeType.WarriorDefenderRecruit, "Call the Warrior", "Adds the Warrior to his castle tower for this run."),
             CreateRecruitmentCard(DefenderType.Wizard, UpgradeType.WizardDefenderRecruit, "Call the Wizard", "Adds the Wizard to his castle tower for this run."),
@@ -349,7 +337,9 @@ public class DefenderRosterManager : MonoBehaviour
     private UpgradeData CreateRecruitmentCard(DefenderType defenderType, UpgradeType upgradeType, string title, string description)
     {
         UpgradeData card = ScriptableObject.CreateInstance<UpgradeData>();
-        card.name = defenderType + "MysticRecruitCard";
+        card.name = defenderType == DefenderType.Archer
+            ? "RangerMysticRecruitCard"
+            : defenderType + "MysticRecruitCard";
         card.hideFlags = HideFlags.DontSave;
         card.upgradeName = title;
         card.description = description + " Finding this card also unlocks the defender in the Shop.";
@@ -379,9 +369,10 @@ public class DefenderRosterManager : MonoBehaviour
         return card;
     }
 
-    private bool AreAllAdditionalDefendersOwned()
+    private bool AreAllDefendersOwned()
     {
-        return PermanentUpgradeManager.IsOwned(PermanentUpgradeId.SoldierDefender) &&
+        return PermanentUpgradeManager.IsOwned(PermanentUpgradeId.ArcherDefender) &&
+               PermanentUpgradeManager.IsOwned(PermanentUpgradeId.SoldierDefender) &&
                PermanentUpgradeManager.IsOwned(PermanentUpgradeId.WarriorDefender) &&
                PermanentUpgradeManager.IsOwned(PermanentUpgradeId.WizardDefender) &&
                PermanentUpgradeManager.IsOwned(PermanentUpgradeId.BomberDefender);

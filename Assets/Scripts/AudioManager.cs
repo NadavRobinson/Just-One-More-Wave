@@ -13,6 +13,7 @@ using UnityEngine.Audio;
 /// Everything degrades gracefully: if the mixer or a clip is missing, the
 /// relevant call simply does nothing instead of throwing.
 /// </summary>
+[DefaultExecutionOrder(-1000)]
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
@@ -77,6 +78,19 @@ public class AudioManager : MonoBehaviour
 
         // Apply saved volumes so the mixer matches the player's settings from the
         // very first frame, before any UI has a chance to push new values.
+        ApplySavedVolumes();
+    }
+
+    private void Start()
+    {
+        if (Instance != this)
+        {
+            return;
+        }
+
+        // Exposed AudioMixer values are not guaranteed to accept changes during
+        // Awake. Apply them again at the start of the first frame. The early
+        // execution order ensures this happens before MusicPlayer starts a track.
         ApplySavedVolumes();
     }
 

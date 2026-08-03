@@ -79,7 +79,7 @@ Enemies advance from the left toward the castle. The player controls the aiming 
 ## How to Play
 
 1. Select **Play** from the Main Menu.
-2. Choose a starting defender. The Archer always remains part of the castle defense and supplies the player-controlled aiming attack.
+2. Choose a starting defender. Until permanent defenders are purchased, only that chosen defender joins the run. Purchased defenders automatically join at their fixed castle positions.
 3. Aim with the mouse and fire at enemies before they reach the castle.
 4. Use unlocked abilities with `Q`, `W`, and `E`.
 5. After clearing a wave, choose one of three upgrade cards.
@@ -124,10 +124,10 @@ Gold saved across runs can be spent in the Upgrade Shop on:
 - Archer damage and range upgrades
 - Gold reward multipliers
 - Freeze cooldown and damage upgrades
-- Permanent Soldier, Warrior, Wizard, and Bomber party unlocks
+- Permanent Archer, Soldier, Warrior, Wizard, and Bomber party unlocks
 - A repeatable upgrade that allows future runs to start at a later wave
 
-Each additional defender must first be discovered through that defender's Mystic recruitment card before the defender becomes available through normal Shop progression.
+The Archer and the other defenders must first be discovered through their Mystic recruitment cards before becoming available through normal Shop progression.
 
 ## Gameplay Mechanics and Features
 

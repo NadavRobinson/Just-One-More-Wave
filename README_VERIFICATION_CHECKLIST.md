@@ -108,7 +108,8 @@ For every external asset, record the asset name, creator/publisher, source URL, 
 ## Gameplay Regression Checklist
 
 - [x] Starting-defender selection works for every defender.
-- [x] Archer remains present and player-controlled with every starting defender.
+- [ ] Verify an unowned Archer does not automatically join when another starting defender is chosen; after the Archer Shop purchase, it joins future runs at its fixed tower position.
+- [ ] Verify the Archer Mystic card recruits Sawsan for the current run and reveals the Archer purchase in the Shop.
 - [x] Archer arrows display and damage enemies.
 - [x] Soldier egg projectiles display and damage enemies.
 - [x] Warrior sword/shield projectiles display and damage enemies.

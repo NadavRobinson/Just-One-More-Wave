@@ -7,6 +7,7 @@ using UnityEngine;
 /// Leave the clip empty to use one of the AudioManager's shared tracks based on
 /// the selected role.
 /// </summary>
+[DefaultExecutionOrder(-900)]
 public class MusicPlayer : MonoBehaviour
 {
     private enum Track
