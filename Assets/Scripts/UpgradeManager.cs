@@ -331,6 +331,9 @@ public class UpgradeManager : MonoBehaviour
             case UpgradeType.BomberDefenderRecruit:
                 DefenderRosterManager.RecruitForRun(DefenderType.Bomber);
                 break;
+            case UpgradeType.ArcherDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Archer);
+                break;
             case UpgradeType.EmotionalDamageAbilityUnlock:
                 EmotionalDamageAbilityController.UnlockForRun();
                 break;
@@ -804,6 +807,11 @@ public class UpgradeManager : MonoBehaviour
         if (upgradeData.upgradeType == UpgradeType.BomberDefenderRecruit)
         {
             return DefenderRosterManager.CanRecruitForRun(DefenderType.Bomber);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.ArcherDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Archer);
         }
 
         return true;

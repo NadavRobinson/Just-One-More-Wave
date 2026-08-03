@@ -35,9 +35,16 @@ public class SettingsMenu : MonoBehaviour
             sfxSlider.SetValueWithoutNotify(sfxVolume);
         }
 
-        SetVolume(masterVolume);
-        SetMusicVolume(musicVolume);
-        SetSFXVolume(sfxVolume);
+        if (AudioManager.Instance != null)
+        {
+            // Refreshing the panel must mirror the saved values, not create new
+            // ones or become the first place where those values take effect.
+            AudioManager.Instance.ApplySavedVolumes();
+        }
+        else
+        {
+            AudioListener.volume = masterVolume;
+        }
 
         if (fullscreenToggle != null)
         {

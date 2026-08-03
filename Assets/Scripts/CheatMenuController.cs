@@ -405,6 +405,7 @@ public class CheatMenuController : MonoBehaviour
 
         if (GUILayout.Button("Reveal All Defender Cards in Shop"))
         {
+            DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Archer, true);
             DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Soldier, true);
             DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Warrior, true);
             DefenderRosterManager.SetCardDiscoveredForCheat(DefenderType.Wizard, true);
@@ -413,6 +414,7 @@ public class CheatMenuController : MonoBehaviour
         }
 
         GUILayout.Space(8f);
+        DrawDefenderUnlockRow(DefenderType.Archer, PermanentUpgradeId.ArcherDefender);
         DrawDefenderUnlockRow(DefenderType.Soldier, PermanentUpgradeId.SoldierDefender);
         DrawDefenderUnlockRow(DefenderType.Warrior, PermanentUpgradeId.WarriorDefender);
         DrawDefenderUnlockRow(DefenderType.Wizard, PermanentUpgradeId.WizardDefender);
