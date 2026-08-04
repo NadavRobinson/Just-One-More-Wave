@@ -72,8 +72,21 @@ public class PlayerMovement : MonoBehaviour
         // Updates the animation state based on whether the enemy is stopped.
         if (animator != null && animator.runtimeAnimatorController != null)
         {
+            // Old-style enemies (Skeleton, HeroKnight) use bool parameters.
             SafeSetBool("isMoving", !isStop && !isFrozen);
             SafeSetBool("isAttacking", isStop && !isFrozen);
+
+            // New-style enemies (Shield, Support) use a Speed float.
+            float currentSpeed = (!isStop && !isFrozen) ? Mathf.Abs(moveSpeed) : 0f;
+            SafeSetFloat("Speed", currentSpeed);
+
+            // Shield enemy: tell the animator whether the shield is still up.
+            ShieldEnemy shield = GetComponent<ShieldEnemy>();
+            if (shield != null)
+            {
+                SafeSetBool("ShieldUp", shield.HasShield);
+            }
+
             animator.speed = isFrozen ? 0f : 1f;
         }
 
@@ -196,6 +209,23 @@ public class PlayerMovement : MonoBehaviour
             if (parameter.type == AnimatorControllerParameterType.Bool && parameter.name == parameterName)
             {
                 animator.SetBool(parameterName, value);
+                return;
+            }
+        }
+    }
+
+    private void SafeSetFloat(string parameterName, float value)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Float && parameter.name == parameterName)
+            {
+                animator.SetFloat(parameterName, value);
                 return;
             }
         }

@@ -85,6 +85,12 @@ public class WaveManager : MonoBehaviour
                 ApplyWaveScaling(spawnedBoss);
                 enemiesSpawned++;
                 enemiesAlive++;
+
+                // Show dramatic boss wave announcement.
+                BossBase boss = spawnedBoss.GetComponentInChildren<BossBase>();
+                string bossName = boss != null ? boss.BossDisplayName : null;
+                BossWaveAnnouncement.ShowAnnouncement(bossName);
+
                 Debug.Log("Boss spawned. Alive enemies: " + enemiesAlive);
             }
         }

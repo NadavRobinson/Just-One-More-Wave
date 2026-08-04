@@ -18,11 +18,13 @@ public class SupportEnemy : MonoBehaviour
 
     private float nextSupportTime;
     private EnemyHealth selfHealth;
+    private EnemyEffects selfEffects;
     private readonly HashSet<PlayerMovement> buffedAllies = new HashSet<PlayerMovement>();
 
     private void Awake()
     {
         selfHealth = GetComponentInChildren<EnemyHealth>();
+        selfEffects = GetComponentInChildren<EnemyEffects>();
         nextSupportTime = Time.time + firstSupportDelay;
     }
 
@@ -37,6 +39,12 @@ public class SupportEnemy : MonoBehaviour
         {
             ProvideSupport();
             nextSupportTime = Time.time + supportInterval;
+
+            // Green flash to show the wizard is casting the support pulse.
+            if (selfEffects != null)
+            {
+                selfEffects.PlaySupportFlash();
+            }
         }
     }
 
