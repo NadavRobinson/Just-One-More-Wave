@@ -1,48 +1,136 @@
-# 04 — Charge Boss (crystal weak point + beam)
+# 04 — Charge Boss (Robot + Crystal)
 
 ## Goal
 
-- Big tanky boss
-- Every ~20s: stops, spawns a **crystal at a random map spot**
-- **Progress beam** grows from crystal → boss (LineRenderer, automatic in script)
-- Destroy crystal in time → charge cancelled
-- Fail → **massive damage** to castle
-- Visual: you still need final art; use temp body for now
+- Big **robot** boss walks toward the tower
+- Every ~20s: stops, spawns a **dark crystal** at a random map spot
+- A **progress beam** grows from crystal → boss (script draws this automatically)
+- Destroy the crystal in time → charge cancelled
+- Fail → **massive damage** to the castle
 
-## Scripts
+## Your art (already in the project)
 
-| Script | Where |
-|--------|--------|
+| Role | Path |
+|------|------|
+| Robot body | `Assets/NewEnemies/MilitaryBot/Military Incursion Bot Sprite Sheet.png` |
+| Extra parts (optional later) | Arms/Legs/Chest/Death Beam sheets in same folder |
+| Crystal | `Assets/NewEnemies/CrystalDark/free_crystal_dark_frakassets/crystal_dark_64x64_12f_20d.png` (best size) |
+
+Credit: robot from [Elthen – Military Incursion Bot](https://elthen.itch.io/2d-pixel-art-military-incursion-bot-sprites)
+
+## Scripts (code already exists)
+
+| Script | On |
+|--------|-----|
 | `BossBase` | Root |
 | `ChargeBoss` | Root |
 | `EnemyHealth` | Root (high HP) |
 | `PlayerMovement` | Root |
-| `EnemyAttack` | AttackRange child |
+| `EnemyAttack` | Child `AttackRange` |
 
 Plus separate prefab: **`ChargeCrystal`**
 
 ---
 
-## Part A — Temporary body art (until you find robot/knight)
+## Important: fix `RobotBoss.prefab` first
 
-Pick one:
-
-- `Assets/Brackeys/2D Mega Pack/Characters/Fantasy/Brute.png`
-- or scaled Hero Knight
-
-Import as Sprite, Point filter, reasonable PPU.
-
-Crystal temp art:
-
-- `Assets/Brackeys/2D Mega Pack/Items & Icons/.../Diamond.png` or `SoulFragment.png` or `Shapes/Diamond.png`
+Your current `Assets/NewEnemies/RobotBoss.prefab` is still a **goblin copy** (Max Health 1, Y wander, Goblin_Thief child).  
+We will **rebuild it properly** as the charge boss (you can keep the name `RobotBoss` or rename to `ChargeBoss`).
 
 ---
 
-## Part B — Create boss prefab
+# STEP 1 — Import sprites (Unity Inspector)
 
-1. Duplicate a sturdy enemy (Skeleton or Shield base) → **`ChargeBoss`**
-2. Open Prefab mode
-3. Root:
+Do this for **both** PNGs below. Play mode must be **OFF**.
+
+### A) Robot sheet
+
+1. **Project** → `Assets/NewEnemies/MilitaryBot`
+2. Click **`Military Incursion Bot Sprite Sheet.png`**
+3. **Inspector**:
+
+| Setting | Value |
+|---------|--------|
+| Texture Type | Sprite (2D and UI) |
+| Sprite Mode | **Multiple** |
+| Pixels Per Unit | `32` (try 32; if huge later, use 64) |
+| Filter Mode | **Point (no filter)** |
+| Compression | None |
+
+4. Click **Apply**
+5. Click **Sprite Editor** (button in Inspector)
+6. Top-left **Slice** → Type **Automatic** (or Grid By Cell Size if you know frame size) → **Slice** → **Apply**
+7. In Project, click the **arrow** on the PNG — you should see many frames (`…_0`, `…_1`, …)
+
+**For v1 gameplay:** pick **one standing/walk frame** as the body sprite. Full animation can wait.
+
+### B) Crystal sheet
+
+1. Project → `Assets/NewEnemies/CrystalDark/free_crystal_dark_frakassets`
+2. Click **`crystal_dark_64x64_12f_20d.png`** (good default)
+3. Same import settings as robot (Multiple, Point, PPU 32 or 64)
+4. Apply → Sprite Editor → Slice → Apply
+5. Expand arrow — use frame 0 as crystal look
+
+---
+
+# STEP 2 — Create `ChargeCrystal` prefab (do this before the boss)
+
+### 2.1 Create empty object
+
+1. Open **SampleScene** (or any scene)
+2. Hierarchy empty area → right-click → **Create Empty**
+3. Name it **`ChargeCrystal`**
+4. Inspector top:
+   - **Tag** = `Enemy` (so arrows can hit it)
+   - **Layer** = `Enemy`
+
+### 2.2 Sprite
+
+1. With `ChargeCrystal` selected → **Add Component** → **Sprite Renderer**
+2. **Sprite** = first crystal frame (drag from Project)
+3. **Sorting Layer** = `Enemy` (or same as other enemies)
+4. **Order in Layer** = `20` (on top)
+5. **Scale** ≈ `1.5, 1.5, 1` so it’s easy to see/shoot
+
+### 2.3 Collider
+
+1. **Add Component** → **Circle Collider 2D**
+2. **Is Trigger** = ❌ **unchecked** (same style as normal enemies)
+3. Adjust **Radius** so it covers the crystal
+
+### 2.4 Health (CRITICAL setting)
+
+1. **Add Component** → **Enemy Health**
+2. Set:
+
+| Field | Value | Why |
+|--------|--------|-----|
+| Max Health | `3` | 2–4 shots to break |
+| **Report Death To Wave Manager** | ❌ **OFF** | Crystal must NOT count as a wave enemy |
+| Health Fill | leave empty for now (optional bar later) |
+
+### 2.5 Save as prefab
+
+1. Project → open `Assets/NewEnemies`
+2. Drag **`ChargeCrystal`** from Hierarchy into that folder
+3. Delete the scene instance from Hierarchy (blue prefab icon in Project is enough)
+
+---
+
+# STEP 3 — Build the robot charge boss prefab
+
+### 3.1 Duplicate a clean base (not the broken RobotBoss)
+
+1. Project → `Assets/Prefab` → **SkeletonEnemy** (or `FastEnemy`)
+2. Right-click → **Duplicate**
+3. Rename to **`ChargeBoss`** (clearer than RobotBoss)
+4. Optional: move to `Assets/NewEnemies/`
+5. **Double-click** to open Prefab mode
+
+### 3.2 Root identity
+
+Select **root**:
 
 | Field | Value |
 |--------|--------|
@@ -50,135 +138,156 @@ Crystal temp art:
 | Tag | `Enemy` |
 | Layer | `Enemy` |
 
-### Enemy Health
+### 3.3 Stats — Enemy Health (root)
 
 | Field | Value |
 |--------|--------|
-| Max Health | `50`–`80` |
+| Max Health | `60`–`80` |
 | Wave Gold Reward | `15` |
-| Report Death To Wave Manager | ✅ |
+| Report Death To Wave Manager | ✅ **ON** |
 
-### Player Movement
+### 3.4 Stats — Player Movement (root)
 
 | Field | Value |
 |--------|--------|
 | Move Speed | `0.7`–`1.0` |
-| Enable Vertical Wander | ❌ |
+| Enable Vertical Wander | ❌ **OFF** |
 
-### AttackRange
+### 3.5 Rigidbody 2D (root)
 
 | Field | Value |
 |--------|--------|
-| Damage | `20` |
+| Gravity Scale | `0` |
+| Freeze Position Y | ✅ OK (boss walks in a lane) |
+| Freeze Rotation Z | ✅ ON |
+
+### 3.6 AttackRange child
+
+Hierarchy → **AttackRange**:
+
+| Field | Value |
+|--------|--------|
+| Is Trigger (collider) | ✅ |
+| Enemy Attack → Damage | `20` |
 | Use Timed Attack | ✅ |
 | Attack Interval | `1.5` |
 
-### Add components on root
+Move AttackRange a bit toward the tower (usually +X) so it touches the Wall.
 
-1. **Add Component** → `Boss Base`  
-   - Boss Display Name: `Charge Titan` (or any name)
-2. **Add Component** → `Charge Boss`
+### 3.7 Visual — robot only
 
-### Charge Boss settings
+1. On **root**: Sprite Renderer → Sprite **None** / disable component  
+2. Hide/delete old skeleton / HeroKnight / Goblin children  
+3. Hierarchy → right-click root → **Create Empty** → name **`Visual_Robot`**
+4. Select `Visual_Robot` → **Add Component** → **Sprite Renderer**
+5. Sprite = one robot frame from the Military Bot sheet
+6. Sorting Layer = Enemy  
+7. Scale: start `1, 1, 1` then grow until boss looks **bigger** than normal enemies (often `1.5`–`2.5`)
+8. If facing wrong way: Scale X = negative
+
+### 3.8 Add boss scripts on **root**
+
+1. Root selected → **Add Component** → **`Boss Base`**
+   - Boss Display Name: `Incursion Bot`
+2. **Add Component** → **`Charge Boss`**
+
+### 3.9 Wire Charge Boss fields
 
 | Field | Value |
 |--------|--------|
 | Charge Cooldown | `20` |
 | Charge Duration | `5` |
 | Beam Damage | `50` |
-| First Charge Delay | `8` |
-| Crystal Prefab | *(assign after Part C)* |
-| Crystal Spawn Area | optional — leave empty to auto-use EnemySpawner |
-| Fallback Spawn Min/Max | tune if crystal spawns off-screen |
+| First Charge Delay | `6`–`8` (faster for testing; raise later) |
+| **Crystal Prefab** | drag **`ChargeCrystal`** from Project |
+| Crystal Spawn Area | leave empty (auto uses EnemySpawner) |
+| Fallback Spawn Min | `-7, -3` |
+| Fallback Spawn Max | `1.5, 3` |
 | Min Distance From Boss | `2.5` |
 
-Visual child: large brute/knight sprite, scale up (~1.5–2× normal enemies).
+Leave beam colors default (script creates LineRenderer at runtime).
+
+### 3.10 Save
+
+`Ctrl+S` → exit Prefab mode (back arrow)
+
+### Optional cleanup
+
+You can delete or ignore the old broken `RobotBoss.prefab` so you don’t confuse it with `ChargeBoss`.
 
 ---
 
-## Part C — ChargeCrystal prefab (critical)
+# STEP 4 — Put boss on WaveManager
 
-This is a **separate** prefab the boss spawns.
+1. Open **SampleScene**
+2. Hierarchy → **WaveManager**
+3. Inspector → **Boss Prefabs**
+4. Set **Size** to `1` (or `2` if Magician is ready)
+5. **Element 0** = drag **`ChargeBoss`**
 
-### Create
+Boss waves: **10, 20, 30…**
 
-1. Hierarchy (or empty scene object): **Create Empty** → name `ChargeCrystal`
-2. Add components:
+### Test without waiting for wave 10
 
-| Component | Settings |
-|-----------|----------|
-| **Sprite Renderer** | Crystal/diamond sprite, Sorting Layer Enemy, order high |
-| **Circle Collider 2D** | Is Trigger ❌ **off** (solid) OR on if your arrows use triggers — match other enemies. Your arrows use `EnemyHealth` targeting, so collider should be hittable like enemies. Prefer **non-trigger** body collider like normal enemies, Tag Enemy. |
-| **Enemy Health** | Max Health `3`–`4` |
-| | **Report Death To Wave Manager** → ❌ **UNCHECKED** (must not count as wave enemy) |
+**Easiest:**
 
-3. Tag: **`Enemy`** (so player/projectiles can target it)
-4. Layer: **Enemy**
-5. Scale crystal so it’s easy to see and click/shoot
+1. Stop Play
+2. Drag `ChargeBoss` from Project into Hierarchy (place left of tower)
+3. Press Play
+4. Wait for first charge delay (~6–8s)
+5. You should see: orange tint, crystal appears, beam grows
+6. Shoot the crystal → charge should cancel
+7. Or ignore crystal → castle takes big hit
 
-### Optional health bar
-
-Tiny bar above crystal so players know to shoot it.
-
-### Save as prefab
-
-1. Drag `ChargeCrystal` from Hierarchy into `Assets/NewEnemies/`
-2. Delete scene instance
-3. Open `ChargeBoss` prefab → Charge Boss script → **Crystal Prefab** = `ChargeCrystal`
+Delete the scene instance after testing (keep only the Project prefab).
 
 ---
 
-## Part D — WaveManager bosses
+# STEP 5 — Test checklist
 
-1. Hierarchy → WaveManager
-2. **Boss Prefabs** array Size ≥ 1 (later 2 with magician)
-3. Element 0 = `ChargeBoss`
-
-Boss waves: 10, 20, 30… (`waveNumber % 10 == 0`)
-
-### Testing early
-
-Use cheat menu to jump wave / lower HP, or temporarily change code — easiest: set starting wave via permanent upgrades / cheats if available, or temporarily set `enemyCount` low and use a debug change.  
-Simple test: temporarily change condition in code is advanced; prefer cheat **starting wave** if your project has it (`PermanentUpgradeManager` / cheat menu).
-
-Or temporarily set in WaveManager inspector nothing for early test — spawn boss by putting ChargeBoss alone in a test scene.  
-Easiest student approach: in Play mode use cheat menu “wave” tools if present; else temporarily set first wave high via permanent upgrade shop if available.
-
-**Manual test without wave 10:** drag ChargeBoss into SampleScene Hierarchy, press Play, shoot crystal when charge starts (orange tint).
+- [ ] Robot visible, bigger than normal enemies  
+- [ ] Walks right, attacks tower at wall  
+- [ ] After delay: stops + orange tint  
+- [ ] Crystal spawns on map  
+- [ ] Beam grows crystal → boss  
+- [ ] Destroy crystal → no massive castle hit  
+- [ ] Let charge finish → castle loses ~50 HP  
+- [ ] Killing crystal does **not** end the wave early  
+- [ ] Killing boss still counts for the wave  
 
 ---
-
-## Part E — What you should see in play
-
-1. Boss walks toward tower
-2. After first delay: stops, tints orange, crystal appears somewhere on map
-3. Beam line grows from crystal toward boss
-4. Shoot crystal until it dies → charge cancels
-5. If crystal survives full duration → castle loses large HP
-
----
-
-## Test checklist
-
-- [ ] Boss spawns (or scene-placed works)
-- [ ] Crystal appears on charge
-- [ ] Beam visible and grows
-- [ ] Destroying crystal stops beam / no huge damage
-- [ ] Failing crystal hit damages castle a lot
-- [ ] Killing crystal does **not** break wave counter early
-- [ ] Killing boss still counts for wave
 
 ## Common problems
 
 | Problem | Fix |
 |---------|-----|
-| No crystal | Crystal Prefab not assigned |
-| Crystal unshootable | Tag Enemy + EnemyHealth + collider |
-| Wave ends early when crystal dies | Report Death To Wave Manager must be **false** |
-| Beam invisible | Script creates LineRenderer; camera/sorting — check Console |
-| Crystal off map | Tune fallback spawn min/max or spawn area |
-| No charge | ChargeBoss on root; boss not dead |
+| Still looks like goblin | You edited old `RobotBoss`; use new `ChargeBoss` from Skeleton duplicate |
+| No crystal | Crystal Prefab slot empty on ChargeBoss |
+| Crystal unshootable | Tag `Enemy` + EnemyHealth + collider |
+| Wave ends when crystal dies | **Report Death To Wave Manager** must be **OFF** on crystal |
+| Beam invisible | Wait until charge starts; check Console; sorting order 50 |
+| Crystal off-screen | Tune Fallback Spawn Min/Max in ChargeBoss |
+| Sprite blurry | Filter Mode **Point** on PNGs |
+| Robot huge/tiny | Change PPU or Visual_Robot scale |
+| No ChargeBoss component | Add Component on **root**, not on visual child |
 
-## Art TODO
+---
 
-Replace temp brute with your final big robot/knight when found. Crystal can stay diamond-like.
+## What the robot “charge attack” sheets mean
+
+The pack includes **Death Beam** sheets. Our game logic does **not** need those for v1:
+
+- Gameplay charge = `ChargeBoss` script (crystal + LineRenderer + castle damage)
+- Death Beam art is optional polish later (impact VFX)
+
+Same for multi-part arms/legs — optional later assembly. **One full body frame is enough** to ship the mechanic.
+
+---
+
+## After this works
+
+1. Add **MagicianBoss** (`05_MagicianBoss.md`) to Boss Prefabs Element 1  
+2. Confirm regulars list in WaveManager (`06_…`)  
+3. Message with any step that fails  
+
+**Do only ChargeCrystal + ChargeBoss now.** Don’t start Magician until crystal interrupt works once.

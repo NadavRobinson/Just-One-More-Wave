@@ -15,6 +15,9 @@ public class WaveManager : MonoBehaviour
     [Header("Boss Prefab")]
     [SerializeField] private GameObject[] bossPrefabs;
 
+    [Tooltip("A boss spawns every X waves. Set to 10 for the real game, lower it to test bosses quickly.")]
+    [SerializeField] private int bossWaveInterval = 10;
+
     [Header("Wave Settings")]
     [SerializeField] private int enemyCount = 5;
     [SerializeField] private float spawnDelay = 2f;
@@ -71,7 +74,8 @@ public class WaveManager : MonoBehaviour
             yield break;
         }
 
-        bool isBossWave = (waveNumber % 10 == 0) && (bossPrefabs != null && bossPrefabs.Length > 0);
+        int interval = Mathf.Max(1, bossWaveInterval);
+        bool isBossWave = (waveNumber % interval == 0) && (bossPrefabs != null && bossPrefabs.Length > 0);
         int enemiesToSpawn = isBossWave ? (enemyCount / 2) : enemyCount; // Half normal enemies on boss wave
 
         if (isBossWave)

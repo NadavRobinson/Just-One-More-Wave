@@ -194,6 +194,12 @@ public class DefenderAttack : MonoBehaviour
         set => attackDelay = Mathf.Max(0.05f, value);
     }
 
+    /// <summary>
+    /// The trigger that defines this defender's firing range.
+    /// Used by ChargeBoss to spawn its crystal somewhere the player can actually shoot it.
+    /// </summary>
+    public Collider2D AttackRangeCollider => attackRangeCollider;
+
     public float AttackRange
     {
         get => attackRangeCollider != null ? attackRangeCollider.radius : 0f;
