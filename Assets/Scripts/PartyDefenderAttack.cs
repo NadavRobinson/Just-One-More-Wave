@@ -11,6 +11,7 @@ public class PartyDefenderAttack : MonoBehaviour
     private float attackDelay;
     private float attackRange;
     private float nextAttackTime;
+    private Transform presentationFirePoint;
 
     public DefenderType DefenderType => defenderType;
 
@@ -40,7 +41,8 @@ public class PartyDefenderAttack : MonoBehaviour
         Sprite alternateSprite,
         int configuredDamage,
         float configuredDelay,
-        float configuredRange)
+        float configuredRange,
+        Transform visualFirePoint)
     {
         defenderType = type;
         projectilePrefab = projectile;
@@ -50,6 +52,7 @@ public class PartyDefenderAttack : MonoBehaviour
         damage = Mathf.Max(1, configuredDamage);
         attackDelay = Mathf.Max(0.1f, configuredDelay);
         attackRange = Mathf.Max(0.5f, configuredRange);
+        presentationFirePoint = visualFirePoint;
         nextAttackTime = Time.time + Random.Range(0.05f, attackDelay);
     }
 
@@ -92,7 +95,7 @@ public class PartyDefenderAttack : MonoBehaviour
         }
 
         GameObject bomb = new GameObject("Bomber Projectile", typeof(SpriteRenderer), typeof(BomberProjectile));
-        bomb.transform.position = transform.position + (Vector3.up * 0.35f);
+        bomb.transform.position = GetProjectileOrigin();
         bomb.transform.localScale = Vector3.one * 0.075f;
 
         SpriteRenderer renderer = bomb.GetComponent<SpriteRenderer>();
@@ -142,7 +145,7 @@ public class PartyDefenderAttack : MonoBehaviour
 
         DefenderProjectile projectile = DefenderProjectile.Create(
             defenderType + (useAlternate ? " Alternate Projectile" : " Projectile"),
-            transform.position + (Vector3.up * 0.35f),
+            GetProjectileOrigin(),
             defenderType,
             projectileSprite,
             useAlternate);
@@ -157,7 +160,7 @@ public class PartyDefenderAttack : MonoBehaviour
             return;
         }
 
-        GameObject projectile = Instantiate(projectilePrefab, transform.position + (Vector3.up * 0.35f), Quaternion.identity);
+        GameObject projectile = Instantiate(projectilePrefab, GetProjectileOrigin(), Quaternion.identity);
         ArrowProjectile arrow = projectile.GetComponent<ArrowProjectile>();
         if (arrow == null)
         {
@@ -167,5 +170,12 @@ public class PartyDefenderAttack : MonoBehaviour
         }
 
         arrow.Initialize(target, damage);
+    }
+
+    private Vector3 GetProjectileOrigin()
+    {
+        return presentationFirePoint != null
+            ? presentationFirePoint.position
+            : transform.position + (Vector3.up * 0.35f);
     }
 }
