@@ -13,6 +13,7 @@ using UnityEngine.Audio;
 /// Everything degrades gracefully: if the mixer or a clip is missing, the
 /// relevant call simply does nothing instead of throwing.
 /// </summary>
+[DefaultExecutionOrder(-1000)]
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
@@ -77,6 +78,19 @@ public class AudioManager : MonoBehaviour
 
         // Apply saved volumes so the mixer matches the player's settings from the
         // very first frame, before any UI has a chance to push new values.
+        ApplySavedVolumes();
+    }
+
+    private void Start()
+    {
+        if (Instance != this)
+        {
+            return;
+        }
+
+        // Exposed AudioMixer values are not guaranteed to accept changes during
+        // Awake. Apply them again at the start of the first frame. The early
+        // execution order ensures this happens before MusicPlayer starts a track.
         ApplySavedVolumes();
     }
 
@@ -217,6 +231,53 @@ public class AudioManager : MonoBehaviour
         }
 
         sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
+    }
+
+    /// <summary>
+    /// Plays a one-shot through the SFX mixer group at a custom playback speed.
+    /// A temporary source keeps its pitch independent from other simultaneous SFX.
+    /// </summary>
+    public void PlaySFXWithPitch(AudioClip clip, float pitch, float volumeScale = 1f)
+    {
+        if (sfxSource == null || clip == null)
+        {
+            return;
+        }
+
+        float safePitch = Mathf.Clamp(pitch, 0.1f, 3f);
+        if (Mathf.Approximately(safePitch, 1f))
+        {
+            PlaySFX(clip, volumeScale);
+            return;
+        }
+
+        GameObject sourceObject = new GameObject("Pitched SFX - " + clip.name);
+        sourceObject.transform.SetParent(transform, false);
+
+        AudioSource pitchedSource = sourceObject.AddComponent<AudioSource>();
+        pitchedSource.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+        pitchedSource.volume = sfxSource.volume * Mathf.Clamp01(volumeScale);
+        pitchedSource.mute = sfxSource.mute;
+        pitchedSource.spatialBlend = sfxSource.spatialBlend;
+        pitchedSource.ignoreListenerPause = sfxSource.ignoreListenerPause;
+        pitchedSource.ignoreListenerVolume = sfxSource.ignoreListenerVolume;
+        pitchedSource.playOnAwake = false;
+        pitchedSource.loop = false;
+        pitchedSource.pitch = safePitch;
+        pitchedSource.clip = clip;
+        pitchedSource.Play();
+
+        float playbackDuration = (clip.length / safePitch) + 0.1f;
+        StartCoroutine(DestroyTemporarySfxSource(sourceObject, playbackDuration));
+    }
+
+    private System.Collections.IEnumerator DestroyTemporarySfxSource(GameObject sourceObject, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        if (sourceObject != null)
+        {
+            Destroy(sourceObject);
+        }
     }
 
     /// <summary>Convenience for the shared UI click sound.</summary>

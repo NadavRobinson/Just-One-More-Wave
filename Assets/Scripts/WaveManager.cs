@@ -5,6 +5,7 @@ using UnityEngine;
 public class WaveManager : MonoBehaviour
 {
     private const int BaseWaveNumber = 1;
+    private const float WaveClearPresentationDelay = 1f;
 
     [Header("Spawner Reference")]
     [SerializeField] private EnemySpawner enemySpawner;
@@ -48,8 +49,13 @@ public class WaveManager : MonoBehaviour
         startingEnemyCount = enemyCount;
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
+        while (DefenderRosterManager.IsChoosingStarter)
+        {
+            yield return null;
+        }
+
         ApplyPermanentStartingWave();
         RunProgressionManager.BeginRun();
 
@@ -183,20 +189,29 @@ public class WaveManager : MonoBehaviour
 
         RunProgressionManager.CommitPendingWaveGold();
 
-        Debug.Log("Wave " + waveNumber + " completed! Next wave starts in " + timeBetweenWaves + " seconds.");
-
-        // The upgrade screen is what starts the next wave. Without it the run would
-        // stall here, so fall back to advancing directly.
-        if (upgradeManager == null)
-        {
-            Debug.LogWarning("WaveManager is missing UpgradeManager, skipping upgrade choices.");
-            StartCoroutine(StartNextWaveAfterDelay());
-            return;
-        }
-
-        upgradeManager.ShowUpgradeChoices();
+        Debug.Log("Wave " + waveNumber + " completed! Showing upgrades after the clear animation delay.");
+        StartCoroutine(ShowUpgradeChoicesAfterClearDelay());
 
         //StartCoroutine(StartNextWaveAfterDelay());
+    }
+
+    private IEnumerator ShowUpgradeChoicesAfterClearDelay()
+    {
+        // Let the final enemy death and active ability visuals finish before the
+        // upgrade menu freezes scaled game time.
+        yield return new WaitForSeconds(WaveClearPresentationDelay);
+
+        if (upgradeManager != null)
+        {
+            upgradeManager.ShowUpgradeChoices();
+        }
+        else
+        {
+            // The upgrade screen is what starts the next wave, so without it the
+            // run would stall here. Advance directly instead.
+            Debug.LogWarning("WaveManager is missing UpgradeManager after completing a wave.");
+            StartCoroutine(StartNextWaveAfterDelay());
+        }
     }
 
     public IEnumerator StartNextWaveAfterDelay()
@@ -239,6 +254,138 @@ public class WaveManager : MonoBehaviour
     }
 
     public int WaveNumber => waveNumber;
+
+    public void SetWaveNumberForCheat(int requestedWaveNumber)
+    {
+        waveNumber = Mathf.Max(BaseWaveNumber, requestedWaveNumber);
+        RescaleActiveEnemiesForCheat();
+    }
+
+    public int GetScaledHealthForCheat(int baseHealth)
+    {
+        float multiplier = 1f + (waveNumber * enemyHealthScalePerWave);
+        return Mathf.Max(1, Mathf.RoundToInt(baseHealth * multiplier));
+    }
+
+    public int GetScaledDamageForCheat(int baseDamage)
+    {
+        float multiplier = 1f + (waveNumber * enemyDamageScalePerWave);
+        return Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
+    }
+
+    public void ResetEnemyTypeForCheat(EnemyCheatType enemyType)
+    {
+        EnemyHealth[] healthComponents =
+            FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < healthComponents.Length; i++)
+        {
+            if (GameCheatSettings.GetEnemyType(healthComponents[i]) == enemyType)
+            {
+                healthComponents[i].ResetCheatOverrideForWave(waveNumber, enemyHealthScalePerWave);
+            }
+        }
+
+        EnemyAttack[] attackComponents =
+            FindObjectsByType<EnemyAttack>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < attackComponents.Length; i++)
+        {
+            if (GameCheatSettings.GetEnemyType(attackComponents[i]) == enemyType)
+            {
+                attackComponents[i].ResetCheatOverrideForWave(waveNumber, enemyDamageScalePerWave);
+            }
+        }
+
+        PlayerMovement[] movementComponents =
+            FindObjectsByType<PlayerMovement>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < movementComponents.Length; i++)
+        {
+            if (GameCheatSettings.GetEnemyType(movementComponents[i]) == enemyType)
+            {
+                movementComponents[i].ResetCheatOverride();
+            }
+        }
+    }
+
+    public bool StartNextWaveNowForCheat()
+    {
+        if (!finishedSpawning || enemiesAlive > 0)
+        {
+            return false;
+        }
+
+        StopAllCoroutines();
+        isChangingWave = false;
+        waveNumber++;
+        enemyCount += enemyIncreasePerWave;
+        StartCoroutine(SpawnWave());
+        return true;
+    }
+
+    public void StopSpawningForCheatClear()
+    {
+        StopAllCoroutines();
+        finishedSpawning = true;
+        isChangingWave = false;
+
+        if (enemiesAlive == 0)
+        {
+            CheckWaveCompleted();
+        }
+    }
+
+    public bool SpawnEnemyForCheat(EnemyCheatType enemyType)
+    {
+        if (enemySpawner == null || enemyPrefab == null)
+        {
+            return false;
+        }
+
+        GameObject selectedPrefab = null;
+        string expectedName = enemyType == EnemyCheatType.Fast ? "Fast" : "Skeleton";
+
+        for (int i = 0; i < enemyPrefab.Length; i++)
+        {
+            if (enemyPrefab[i] != null &&
+                enemyPrefab[i].name.IndexOf(expectedName, System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                selectedPrefab = enemyPrefab[i];
+                break;
+            }
+        }
+
+        if (selectedPrefab == null)
+        {
+            return false;
+        }
+
+        GameObject spawnedEnemy = enemySpawner.SpawnEnemy(selectedPrefab);
+        if (spawnedEnemy == null)
+        {
+            return false;
+        }
+
+        ApplyWaveScaling(spawnedEnemy);
+        enemiesSpawned++;
+        enemiesAlive++;
+        return true;
+    }
+
+    private void RescaleActiveEnemiesForCheat()
+    {
+        EnemyHealth[] healthComponents =
+            FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < healthComponents.Length; i++)
+        {
+            healthComponents[i].ScaleForWave(waveNumber, enemyHealthScalePerWave);
+        }
+
+        EnemyAttack[] attackComponents =
+            FindObjectsByType<EnemyAttack>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < attackComponents.Length; i++)
+        {
+            attackComponents[i].ScaleForWave(waveNumber, enemyDamageScalePerWave);
+        }
+    }
 
     private float GetCurrentSpawnDelay()
     {

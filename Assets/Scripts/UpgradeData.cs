@@ -5,7 +5,8 @@ public enum UpgradeRarity
     Common,
     Rare,
     Epic,
-    Legendary
+    Legendary,
+    Mystic
 }
 
 public enum UpgradeType
@@ -15,7 +16,14 @@ public enum UpgradeType
     CastleMaxHealth,
     CastleHeal,
     DefenderAttackSpeed,
-    FreezeAbilityUnlock
+    FreezeAbilityUnlock,
+    CandyShowerAbilityUnlock,
+    SoldierDefenderRecruit,
+    WarriorDefenderRecruit,
+    WizardDefenderRecruit,
+    BomberDefenderRecruit,
+    EmotionalDamageAbilityUnlock,
+    ArcherDefenderRecruit
 }
 
 [CreateAssetMenu(fileName = "NewUpgradeData", menuName = "Upgrades/Upgrade Data")]

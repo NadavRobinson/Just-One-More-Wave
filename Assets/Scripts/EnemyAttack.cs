@@ -12,6 +12,7 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private float firstAttackDelay = 0.35f;
 
     private CastleHealth currentTargetHealth;
+    private int configuredDamage;
     private int baseDamage;
     private bool isFrozen;
     private float freezeEndTime;
@@ -19,9 +20,11 @@ public class EnemyAttack : MonoBehaviour
 
     private void Awake()
     {
-        if (GameCheatSettings.HasEnemyAttackDamageOverride)
+        configuredDamage = damage;
+        EnemyCheatType enemyType = GameCheatSettings.GetEnemyType(this);
+        if (GameCheatSettings.TryGetEnemyOverride(enemyType, out EnemyCheatStats cheatStats))
         {
-            damage = Mathf.Max(0, GameCheatSettings.EnemyAttackDamageOverride);
+            damage = cheatStats.Damage;
         }
 
         baseDamage = damage;
@@ -109,6 +112,14 @@ public class EnemyAttack : MonoBehaviour
         AttackTarget();
     }
 
+    public void SetCastleTarget(CastleHealth castleHealth)
+    {
+        if (castleHealth != null)
+        {
+            currentTargetHealth = castleHealth;
+        }
+    }
+
     private void AttackTarget()
     {
         if (isFrozen)
@@ -144,8 +155,21 @@ public class EnemyAttack : MonoBehaviour
 
     public void ScaleForWave(int waveNumber, float damageScalePerWave)
     {
+        EnemyCheatType enemyType = GameCheatSettings.GetEnemyType(this);
+        if (GameCheatSettings.TryGetEnemyOverride(enemyType, out EnemyCheatStats cheatStats))
+        {
+            damage = cheatStats.Damage;
+            return;
+        }
+
         float damageMultiplier = 1f + (waveNumber * damageScalePerWave);
         damage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * damageMultiplier));
+    }
+
+    public void ResetCheatOverrideForWave(int waveNumber, float damageScalePerWave)
+    {
+        baseDamage = configuredDamage;
+        ScaleForWave(waveNumber, damageScalePerWave);
     }
 
     public void ApplyFreeze(float duration)

@@ -52,6 +52,12 @@ public class FreezeAbilityController : MonoBehaviour
     {
         EnsureHudUi();
 
+        if (!AbilitySlotBindings.IsGameplaySceneActive)
+        {
+            SetHudVisible(false);
+            return;
+        }
+
         if (!isUnlockedForRun)
         {
             SetHudVisible(false);
@@ -60,7 +66,7 @@ public class FreezeAbilityController : MonoBehaviour
 
         SetHudVisible(true);
 
-        if (Input.GetKeyDown(KeyCode.Q))
+        if (AbilitySlotBindings.CanUseAbilities && Input.GetKeyDown(AbilitySlotBindings.GetKey(AbilitySlot.First)))
         {
             TryActivate();
         }
@@ -105,7 +111,7 @@ public class FreezeAbilityController : MonoBehaviour
 
     private void TryActivate()
     {
-        if (!IsReady)
+        if (!isUnlockedForRun || !IsReady || !AbilitySlotBindings.CanUseAbilities)
         {
             return;
         }
@@ -136,25 +142,15 @@ public class FreezeAbilityController : MonoBehaviour
             return;
         }
 
-        GameObject canvasObject = new GameObject("AbilityHudCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        DontDestroyOnLoad(canvasObject);
-
-        Canvas canvas = canvasObject.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 250;
-
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        Canvas canvas = AbilitySlotBindings.GetOrCreateHudCanvas();
 
         hudRoot = new GameObject("FreezeAbilityHud", typeof(RectTransform), typeof(Image), typeof(Button));
         RectTransform rootRect = hudRoot.GetComponent<RectTransform>();
-        rootRect.SetParent(canvasObject.transform, false);
+        rootRect.SetParent(canvas.transform, false);
         rootRect.anchorMin = new Vector2(0.5f, 0f);
         rootRect.anchorMax = new Vector2(0.5f, 0f);
         rootRect.pivot = new Vector2(0.5f, 0f);
-        rootRect.anchoredPosition = new Vector2(0f, 18f);
+        rootRect.anchoredPosition = AbilitySlotBindings.GetHudPosition(AbilitySlot.First);
         rootRect.sizeDelta = new Vector2(112f, 112f);
 
         Image backgroundImage = hudRoot.GetComponent<Image>();
@@ -195,7 +191,7 @@ public class FreezeAbilityController : MonoBehaviour
         hudCooldownFillImage.color = new Color(0.05f, 0.12f, 0.28f, 0.7f);
         hudCooldownFillImage.raycastTarget = false;
 
-        hotkeyText = CreateHudText(rootRect, "HotkeyText", "Q", new Vector2(0f, 42f), new Vector2(72f, 36f), 28f);
+        hotkeyText = CreateHudText(rootRect, "HotkeyText", AbilitySlotBindings.GetKeyLabel(AbilitySlot.First), new Vector2(0f, 42f), new Vector2(72f, 36f), 28f);
         hotkeyText.color = new Color(0.95f, 0.98f, 1f, 1f);
 
         stateText = CreateHudText(rootRect, "StateText", "Ready", new Vector2(0f, -40f), new Vector2(96f, 32f), 20f);
@@ -222,7 +218,7 @@ public class FreezeAbilityController : MonoBehaviour
         bool isReady = IsReady;
         float cooldownRemaining = Mathf.Max(0f, nextReadyTime - Time.time);
         float cooldownDuration = GetCurrentCooldown();
-        hudButton.interactable = isReady;
+        hudButton.interactable = isReady && AbilitySlotBindings.CanUseAbilities;
         stateText.text = isReady ? "Ready" : Mathf.CeilToInt(cooldownRemaining) + "s";
         hudIconImage.color = isReady ? Color.white : new Color(0.55f, 0.65f, 0.9f, 0.8f);
         hudCooldownFillImage.enabled = !isReady;

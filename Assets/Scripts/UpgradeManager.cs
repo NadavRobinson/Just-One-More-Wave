@@ -7,6 +7,9 @@ using UnityEngine.UI;
 
 public class UpgradeManager : MonoBehaviour
 {
+    private const int UpgradeOverlaySortingOrder = 500;
+    private static UpgradeManager instance;
+
     public static bool IsUpgradeMenuOpen = false;
 
     [System.Serializable]
@@ -37,16 +40,31 @@ public class UpgradeManager : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private Transform upgradePanel;
 
+    [Header("Upgrade Card Frames")]
+    [SerializeField] private Sprite commonCardFrame;
+    [SerializeField] private Sprite rareCardFrame;
+    [SerializeField] private Sprite epicCardFrame;
+    [SerializeField] private Sprite legendaryCardFrame;
+    [SerializeField] private Sprite[] finishedCardSprites;
+
     [Header("Wave Reference")]
     [SerializeField] private WaveManager waveManager;
 
     [SerializeField] private CastleHealth castleHealth;
 
     private UpgradeCardUI[] cardSlots;
+    private readonly Dictionary<GameObject, bool> gameplayHudVisibility = new Dictionary<GameObject, bool>();
     private bool hasSelectedUpgrade;
+    private float timeScaleBeforeUpgradeSelection = 1f;
+    private UpgradeRarity? forcedRarityForNextSelection;
 
     private void Awake()
     {
+        instance = this;
+
+        // Static modal state must not leak into a restarted gameplay scene.
+        IsUpgradeMenuOpen = false;
+
         if (!EnsureUpgradePanel())
         {
             Debug.LogWarning("UpgradeManager could not resolve or create an upgrade panel.");
@@ -82,9 +100,21 @@ public class UpgradeManager : MonoBehaviour
         // Allow the player to select one card again.
         hasSelectedUpgrade = false;
 
-        // Show the upgrade card panel.
-        upgradePanel.gameObject.SetActive(true);
+        // Preserve the gameplay speed beneath a possible Pause/Settings
+        // overlay. Cards stay paused until one is selected.
+        timeScaleBeforeUpgradeSelection = PauseMenu.GetGameplayTimeScaleForUpgradeSelection();
+
+        // Show the upgrade card panel with a short fade-in, matching the
+        // menu/pause panel transitions. Re-shows after pause use a plain
+        // SetActive (alpha already 1), so resuming does not re-fade.
+        UIPanelTransition.Show(upgradePanel.gameObject);
+        HideGameplayHud();
         IsUpgradeMenuOpen = true;
+        Time.timeScale = 0f;
+
+        // If Pause/Settings was already open when the wave ended, keep the
+        // cards hidden underneath it until the player resumes.
+        SetUpgradePanelHiddenForPause(PauseMenu.IsPaused);
 
         // Stop safely if no upgrades were assigned.
         if (allUpgrades == null || allUpgrades.Length == 0)
@@ -110,11 +140,16 @@ public class UpgradeManager : MonoBehaviour
 
         for (int i = 0; i < allUpgrades.Length; i++)
         {
-            if (allUpgrades[i] != null && IsUpgradeAvailableThisRun(allUpgrades[i]))
+            if (allUpgrades[i] != null &&
+                IsUpgradeAvailableThisRun(allUpgrades[i]) &&
+                (!forcedRarityForNextSelection.HasValue ||
+                 allUpgrades[i].rarity == forcedRarityForNextSelection.Value))
             {
                 availableUpgrades.Add(allUpgrades[i]);
             }
         }
+
+        forcedRarityForNextSelection = null;
 
         // Pick only as many cards as we can actually display.
         int amountToPick = Mathf.Min(cardsToShow, availableUpgrades.Count, cardSlots.Length);
@@ -142,6 +177,73 @@ public class UpgradeManager : MonoBehaviour
         }
     }
 
+    public bool ShowUpgradeChoicesForCheat(UpgradeRarity? forcedRarity)
+    {
+        if (allUpgrades == null || allUpgrades.Length == 0)
+        {
+            return false;
+        }
+
+        if (forcedRarity.HasValue)
+        {
+            bool hasMatchingUpgrade = false;
+            for (int i = 0; i < allUpgrades.Length; i++)
+            {
+                if (allUpgrades[i] != null &&
+                    allUpgrades[i].rarity == forcedRarity.Value &&
+                    IsUpgradeAvailableThisRun(allUpgrades[i]))
+                {
+                    hasMatchingUpgrade = true;
+                    break;
+                }
+            }
+
+            if (!hasMatchingUpgrade)
+            {
+                return false;
+            }
+        }
+
+        forcedRarityForNextSelection = forcedRarity;
+        ShowUpgradeChoices();
+        return IsUpgradeMenuOpen;
+    }
+
+    public void CloseUpgradeChoicesForCheat()
+    {
+        if (upgradePanel != null)
+        {
+            upgradePanel.gameObject.SetActive(false);
+        }
+
+        RestoreGameplayHud();
+        IsUpgradeMenuOpen = false;
+        hasSelectedUpgrade = false;
+        forcedRarityForNextSelection = null;
+        Time.timeScale = Mathf.Max(1f, timeScaleBeforeUpgradeSelection);
+    }
+
+    public static void SetUpgradePanelHiddenForPause(bool hidden)
+    {
+        if (instance == null || instance.upgradePanel == null || !IsUpgradeMenuOpen)
+        {
+            return;
+        }
+
+        instance.upgradePanel.gameObject.SetActive(!hidden);
+    }
+
+    private void OnDestroy()
+    {
+        RestoreGameplayHud();
+
+        if (instance == this)
+        {
+            instance = null;
+            IsUpgradeMenuOpen = false;
+        }
+    }
+
     public void OnUpgradeSelected(UpgradeData selectedUpgrade)
     {
         // Prevent the player from selecting more than one card.
@@ -157,13 +259,20 @@ public class UpgradeManager : MonoBehaviour
         // the next wave would never start.
         ApplyUpgrade(selectedUpgrade);
 
-        // Hide the upgrade panel after one card is selected.
+        // Fade the upgrade panel out after one card is selected, matching the
+        // fade-in when the cards appeared instead of popping away.
         if (upgradePanel != null)
         {
-            upgradePanel.gameObject.SetActive(false);
+            UIPanelTransition.Hide(upgradePanel.gameObject);
         }
 
+        RestoreGameplayHud();
         IsUpgradeMenuOpen = false;
+
+        if (!PauseMenu.KeepPausedAfterUpgradeSelection(timeScaleBeforeUpgradeSelection))
+        {
+            Time.timeScale = timeScaleBeforeUpgradeSelection;
+        }
 
         // Continue to the next wave after the upgrade selection.
         if (waveManager == null)
@@ -245,6 +354,28 @@ public class UpgradeManager : MonoBehaviour
                 FreezeAbilityController.UnlockForRun();
                 break;
 
+            case UpgradeType.CandyShowerAbilityUnlock:
+                CandyShowerAbilityController.UnlockForRun();
+                break;
+            case UpgradeType.SoldierDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Soldier);
+                break;
+            case UpgradeType.WarriorDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Warrior);
+                break;
+            case UpgradeType.WizardDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Wizard);
+                break;
+            case UpgradeType.BomberDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Bomber);
+                break;
+            case UpgradeType.ArcherDefenderRecruit:
+                DefenderRosterManager.RecruitForRun(DefenderType.Archer);
+                break;
+            case UpgradeType.EmotionalDamageAbilityUnlock:
+                EmotionalDamageAbilityController.UnlockForRun();
+                break;
+
             default:
                 Debug.Log("Upgrade type not implemented yet: " + selectedUpgrade.upgradeType);
                 break;
@@ -268,12 +399,79 @@ public class UpgradeManager : MonoBehaviour
             return false;
         }
 
+        ConfigureUpgradeOverlay(upgradePanel);
+
+        RectTransform panelRect = upgradePanel as RectTransform;
+        if (panelRect != null)
+        {
+            EnsureUpgradeOverlayBackground(panelRect);
+        }
+
         if (cardSlots == null || cardSlots.Length == 0)
         {
             RefreshCardSlots();
         }
 
+        if (cardSlots == null || cardSlots.Length == 0)
+        {
+            if (panelRect != null)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    CreateFallbackCard(panelRect, i);
+                }
+
+                RefreshCardSlots();
+            }
+        }
+
         return cardSlots != null && cardSlots.Length > 0;
+    }
+
+    private void LateUpdate()
+    {
+        if (IsUpgradeMenuOpen)
+        {
+            HideGameplayHud();
+        }
+    }
+
+    private void HideGameplayHud()
+    {
+        if (upgradePanel == null || upgradePanel.parent == null)
+        {
+            return;
+        }
+
+        Transform safeArea = upgradePanel.parent;
+        for (int i = 0; i < safeArea.childCount; i++)
+        {
+            GameObject sibling = safeArea.GetChild(i).gameObject;
+            if (sibling == upgradePanel.gameObject)
+            {
+                continue;
+            }
+
+            if (!gameplayHudVisibility.ContainsKey(sibling))
+            {
+                gameplayHudVisibility.Add(sibling, sibling.activeSelf);
+            }
+
+            sibling.SetActive(false);
+        }
+    }
+
+    private void RestoreGameplayHud()
+    {
+        foreach (KeyValuePair<GameObject, bool> entry in gameplayHudVisibility)
+        {
+            if (entry.Key != null)
+            {
+                entry.Key.SetActive(entry.Value);
+            }
+        }
+
+        gameplayHudVisibility.Clear();
     }
 
     private void RefreshCardSlots()
@@ -289,6 +487,12 @@ public class UpgradeManager : MonoBehaviour
         for (int i = 0; i < cardSlots.Length; i++)
         {
             cardSlots[i].SetManager(this);
+            cardSlots[i].ConfigureFrameSprites(
+                commonCardFrame,
+                rareCardFrame,
+                epicCardFrame,
+                legendaryCardFrame);
+            cardSlots[i].ConfigureFinishedCardSprites(finishedCardSprites);
         }
     }
 
@@ -333,11 +537,14 @@ public class UpgradeManager : MonoBehaviour
 
     private Transform CreateFallbackUpgradePanel()
     {
-        Canvas canvas = CreateUpgradeCanvas();
+        Canvas canvas = FindGameplayCanvas();
         if (canvas == null)
         {
             return null;
         }
+
+        // UI buttons silently stop responding without an EventSystem.
+        EnsureEventSystem();
 
         GameObject panelObject = new GameObject("UpgradePanel", typeof(RectTransform), typeof(Image));
         RectTransform panelRect = panelObject.GetComponent<RectTransform>();
@@ -360,30 +567,6 @@ public class UpgradeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Builds a canvas owned by this scene for the generated panel. Adopting whatever
-    /// canvas FindAnyObjectByType returned could attach the panel to a persistent
-    /// (DontDestroyOnLoad) canvas, which both leaks it into the next run and can hide
-    /// it behind that canvas's own fading/alpha.
-    /// </summary>
-    private Canvas CreateUpgradeCanvas()
-    {
-        GameObject canvasObject = new GameObject("UpgradeCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-
-        Canvas canvas = canvasObject.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 200;
-
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        EnsureEventSystem();
-
-        return canvas;
-    }
-
-    /// <summary>
     /// UI buttons silently stop responding without an EventSystem.
     /// </summary>
     private static void EnsureEventSystem()
@@ -401,6 +584,79 @@ public class UpgradeManager : MonoBehaviour
         new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
     }
 
+    private Canvas FindGameplayCanvas()
+    {
+        PauseMenu pauseMenu = FindAnyObjectByType<PauseMenu>();
+        if (pauseMenu != null)
+        {
+            Canvas pauseCanvas = pauseMenu.GetComponent<Canvas>();
+            if (pauseCanvas != null)
+            {
+                return pauseCanvas;
+            }
+        }
+
+        Canvas[] canvases = FindObjectsByType<Canvas>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+
+        for (int i = 0; i < canvases.Length; i++)
+        {
+            if (canvases[i].isRootCanvas &&
+                canvases[i].gameObject.scene == gameObject.scene)
+            {
+                return canvases[i];
+            }
+        }
+
+        return null;
+    }
+
+    private static void ConfigureUpgradeOverlay(Transform panel)
+    {
+        if (panel == null)
+        {
+            return;
+        }
+
+        Canvas panelCanvas = panel.GetComponent<Canvas>();
+        if (panelCanvas == null)
+        {
+            panelCanvas = panel.gameObject.AddComponent<Canvas>();
+        }
+
+        panelCanvas.overrideSorting = true;
+        panelCanvas.sortingOrder = UpgradeOverlaySortingOrder;
+
+        if (panel.GetComponent<GraphicRaycaster>() == null)
+        {
+            panel.gameObject.AddComponent<GraphicRaycaster>();
+        }
+    }
+
+    private static void EnsureUpgradeOverlayBackground(RectTransform panel)
+    {
+        Transform existingBackdrop = panel.Find("UpgradeBackdrop");
+        if (existingBackdrop != null)
+        {
+            existingBackdrop.SetAsFirstSibling();
+            return;
+        }
+
+        GameObject backdropObject = new GameObject("UpgradeBackdrop", typeof(RectTransform), typeof(Image));
+        RectTransform backdropRect = backdropObject.GetComponent<RectTransform>();
+        backdropRect.SetParent(panel, false);
+        backdropRect.anchorMin = Vector2.zero;
+        backdropRect.anchorMax = Vector2.one;
+        backdropRect.anchoredPosition = Vector2.zero;
+        backdropRect.sizeDelta = Vector2.zero;
+        backdropRect.SetAsFirstSibling();
+
+        Image backdrop = backdropObject.GetComponent<Image>();
+        backdrop.color = new Color(0f, 0f, 0f, 0.6f);
+        backdrop.raycastTarget = true;
+    }
+
     private void CreateFallbackCard(RectTransform parent, int index)
     {
         GameObject cardObject = new GameObject("UpgradeCard" + (index + 1), typeof(RectTransform), typeof(Image), typeof(Button), typeof(UpgradeCardUI));
@@ -409,22 +665,67 @@ public class UpgradeManager : MonoBehaviour
         cardRect.anchorMin = new Vector2(0.5f, 0.5f);
         cardRect.anchorMax = new Vector2(0.5f, 0.5f);
         cardRect.pivot = new Vector2(0.5f, 0.5f);
-        cardRect.sizeDelta = new Vector2(240f, 240f);
-        cardRect.anchoredPosition = new Vector2((index - 1) * 280f, 0f);
+        cardRect.sizeDelta = new Vector2(280f, 420f);
+        cardRect.anchoredPosition = new Vector2((index - 1) * 290f, -10f);
 
         Image cardImage = cardObject.GetComponent<Image>();
-        cardImage.color = new Color(0.95f, 0.89f, 0.73f, 1f);
+        cardImage.sprite = commonCardFrame;
+        cardImage.type = Image.Type.Simple;
+        cardImage.color = Color.white;
+        cardImage.raycastTarget = true;
+
         Button button = cardObject.GetComponent<Button>();
         button.targetGraphic = cardImage;
+        ColorBlock buttonColors = button.colors;
+        buttonColors.normalColor = Color.white;
+        buttonColors.highlightedColor = Color.white;
+        buttonColors.selectedColor = Color.white;
+        buttonColors.pressedColor = new Color(0.9f, 0.86f, 0.78f, 1f);
+        button.colors = buttonColors;
 
-        TextMeshProUGUI title = CreateCardText(cardRect, "Title", new Vector2(0f, 76f), new Vector2(210f, 44f), 24f, FontStyles.Bold);
-        TextMeshProUGUI rarity = CreateCardText(cardRect, "Rarity", new Vector2(0f, 30f), new Vector2(180f, 32f), 18f, FontStyles.Normal);
-        TextMeshProUGUI description = CreateCardText(cardRect, "Description", new Vector2(0f, -36f), new Vector2(210f, 110f), 18f, FontStyles.Normal);
+        TextMeshProUGUI title = CreateCardText(cardRect, "Title", new Vector2(0f, 118f), new Vector2(160f, 48f), 17f, FontStyles.Bold);
+        title.textWrappingMode = TextWrappingModes.Normal;
+        title.overflowMode = TextOverflowModes.Truncate;
+        title.maxVisibleLines = 2;
+
+        TextMeshProUGUI rarity = CreateCardText(cardRect, "Rarity", new Vector2(0f, 80f), new Vector2(82f, 18f), 10f, FontStyles.Bold);
+        rarity.textWrappingMode = TextWrappingModes.NoWrap;
+        rarity.overflowMode = TextOverflowModes.Truncate;
+
+        Image icon = CreateCardIcon(cardRect);
+        TextMeshProUGUI description = CreateCardText(cardRect, "Description", new Vector2(0f, -34f), new Vector2(190f, 82f), 12.5f, FontStyles.Normal);
         description.textWrappingMode = TextWrappingModes.Normal;
+        description.overflowMode = TextOverflowModes.Truncate;
+        description.lineSpacing = 2f;
 
         UpgradeCardUI cardUi = cardObject.GetComponent<UpgradeCardUI>();
         cardUi.ConfigureTextReferences(title, description, rarity);
+        cardUi.ConfigureIconReference(icon);
+        cardUi.ConfigureVisualReferences(
+            cardImage,
+            commonCardFrame,
+            rareCardFrame,
+            epicCardFrame,
+            legendaryCardFrame);
+        cardUi.ConfigureFinishedCardSprites(finishedCardSprites);
         cardUi.SetManager(this);
+    }
+
+    private Image CreateCardIcon(RectTransform parent)
+    {
+        GameObject iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+        iconRect.SetParent(parent, false);
+        iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+        iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        iconRect.pivot = new Vector2(0.5f, 0.5f);
+        iconRect.sizeDelta = new Vector2(72f, 72f);
+        iconRect.anchoredPosition = new Vector2(0f, 43f);
+
+        Image icon = iconObject.GetComponent<Image>();
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        return icon;
     }
 
     private TextMeshProUGUI CreateCardText(RectTransform parent, string objectName, Vector2 anchoredPosition, Vector2 size, float fontSize, FontStyles style)
@@ -444,6 +745,7 @@ public class UpgradeManager : MonoBehaviour
         text.fontStyle = style;
         text.alignment = TextAlignmentOptions.Center;
         text.color = new Color(0.16f, 0.11f, 0.06f, 1f);
+        text.raycastTarget = false;
 
         return text;
     }
@@ -452,6 +754,30 @@ public class UpgradeManager : MonoBehaviour
     {
         get => cardsToShow;
         set => cardsToShow = Mathf.Max(1, value);
+    }
+
+    public void RegisterRuntimeUpgrades(UpgradeData[] upgrades)
+    {
+        if (upgrades == null || upgrades.Length == 0)
+        {
+            return;
+        }
+
+        List<UpgradeData> combined = new List<UpgradeData>();
+        if (allUpgrades != null)
+        {
+            combined.AddRange(allUpgrades);
+        }
+
+        for (int i = 0; i < upgrades.Length; i++)
+        {
+            if (upgrades[i] != null)
+            {
+                combined.Add(upgrades[i]);
+            }
+        }
+
+        allUpgrades = combined.ToArray();
     }
 
     private UpgradeData GetWeightedRandomUpgrade(List<UpgradeData> availableUpgrades)
@@ -499,7 +825,7 @@ public class UpgradeManager : MonoBehaviour
             }
         }
 
-        return 0;
+        return rarity == UpgradeRarity.Mystic ? 2 : 0;
     }
 
     private bool IsUpgradeAvailableThisRun(UpgradeData upgradeData)
@@ -507,6 +833,41 @@ public class UpgradeManager : MonoBehaviour
         if (upgradeData.upgradeType == UpgradeType.FreezeAbilityUnlock && FreezeAbilityController.IsUnlockedForRun)
         {
             return false;
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.CandyShowerAbilityUnlock && CandyShowerAbilityController.IsUnlockedForRun)
+        {
+            return false;
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.EmotionalDamageAbilityUnlock && EmotionalDamageAbilityController.IsUnlockedForRun)
+        {
+            return false;
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.SoldierDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Soldier);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.WarriorDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Warrior);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.WizardDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Wizard);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.BomberDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Bomber);
+        }
+
+        if (upgradeData.upgradeType == UpgradeType.ArcherDefenderRecruit)
+        {
+            return DefenderRosterManager.CanRecruitForRun(DefenderType.Archer);
         }
 
         return true;
