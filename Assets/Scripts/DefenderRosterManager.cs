@@ -32,6 +32,18 @@ public class DefenderRosterManager : MonoBehaviour
     [SerializeField] private Sprite bomberRightFoot;
     [SerializeField] private Sprite bomberBomb;
 
+    [Header("Static Defender Presentation")]
+    [SerializeField] private Sprite staticSawsan;
+    [SerializeField] private Sprite staticDaniel;
+    [SerializeField] private Sprite staticYarden;
+    [SerializeField] private Sprite staticYuval;
+    [SerializeField] private Sprite staticNadav;
+    [SerializeField] private Transform sawsanStation;
+    [SerializeField] private Transform danielStation;
+    [SerializeField] private Transform yardenStation;
+    [SerializeField] private Transform yuvalStation;
+    [SerializeField] private Transform nadavStation;
+
     [Header("Shared Projectile")]
     [SerializeField] private GameObject arrowPrefab;
 
@@ -65,6 +77,7 @@ public class DefenderRosterManager : MonoBehaviour
         instance = this;
 
         ResolveDefenderMaterialFromSceneVisual();
+        DisablePresentationPreviews();
 
         if (worldParent == null && playerDefender != null)
         {
@@ -213,6 +226,8 @@ public class DefenderRosterManager : MonoBehaviour
             Destroy(oldVisual);
         }
 
+        Transform presentationFirePoint = CreateStaticDefenderVisual(defenderType, playerDefender.transform);
+
         DefenderAttack stats = playerDefender.GetComponent<DefenderAttack>();
         if (stats != null)
         {
@@ -244,7 +259,8 @@ public class DefenderRosterManager : MonoBehaviour
                 defenderType,
                 bomberBomb,
                 GetPrimaryAttackSprite(defenderType),
-                GetAlternateAttackSprite(defenderType));
+                GetAlternateAttackSprite(defenderType),
+                presentationFirePoint);
         }
     }
 
@@ -291,6 +307,7 @@ public class DefenderRosterManager : MonoBehaviour
             defender,
             defenderType != DefenderType.Bomber,
             defenderType != DefenderType.Bomber);
+        Transform presentationFirePoint = CreateStaticDefenderVisual(defenderType, defender.transform);
 
         PartyDefenderAttack attack = defender.AddComponent<PartyDefenderAttack>();
         DefenderStats stats = GetStats(defenderType);
@@ -318,7 +335,8 @@ public class DefenderRosterManager : MonoBehaviour
             GetAlternateAttackSprite(defenderType),
             configuredDamage,
             configuredAttackDelay,
-            configuredRange);
+            configuredRange,
+            presentationFirePoint);
         activeDefenders.Add(defenderType);
     }
 
@@ -571,6 +589,117 @@ public class DefenderRosterManager : MonoBehaviour
                 renderers[i].sharedMaterial = defenderMaterial;
             }
         }
+    }
+
+    private Transform CreateStaticDefenderVisual(DefenderType defenderType, Transform gameplayRoot)
+    {
+        Sprite sprite = GetStaticDefenderSprite(defenderType);
+        if (sprite == null)
+        {
+            Debug.LogWarning("Static defender sprite is missing for " + defenderType +
+                             ". Keeping the legacy visual visible.");
+            return null;
+        }
+
+        Transform station = GetPresentationStation(defenderType);
+        if (station == null)
+        {
+            Debug.LogWarning("Presentation station is missing for " + defenderType +
+                             ". Keeping the legacy visual visible.");
+            return null;
+        }
+
+        // Preserve the complete legacy hierarchy for systems such as recruitment-card
+        // icon lookup, but remove it from presentation without touching gameplay objects.
+        SpriteRenderer[] legacyRenderers = gameplayRoot.GetComponentsInChildren<SpriteRenderer>(true);
+        for (int i = 0; i < legacyRenderers.Length; i++)
+        {
+            legacyRenderers[i].enabled = false;
+        }
+
+        GameObject visualRootObject = new GameObject("StaticVisualRoot");
+        Transform visualRoot = visualRootObject.transform;
+        visualRoot.SetParent(gameplayRoot, false);
+        visualRoot.position = station.position;
+        visualRoot.rotation = station.rotation;
+
+        Vector3 parentScale = gameplayRoot.lossyScale;
+        Vector3 stationScale = station.lossyScale;
+        visualRoot.localScale = new Vector3(
+            SafeScaleRatio(stationScale.x, parentScale.x),
+            SafeScaleRatio(stationScale.y, parentScale.y),
+            SafeScaleRatio(stationScale.z, parentScale.z));
+
+        GameObject spriteObject = new GameObject("StaticDefenderSprite", typeof(SpriteRenderer));
+        spriteObject.layer = LayerMask.NameToLayer("Defender");
+        spriteObject.transform.SetParent(visualRoot, false);
+        spriteObject.transform.localPosition = Vector3.zero;
+        spriteObject.transform.localRotation = Quaternion.identity;
+        spriteObject.transform.localScale = Vector3.one;
+
+        SpriteRenderer renderer = spriteObject.GetComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.flipX = ShouldFlipStaticSprite(defenderType);
+        renderer.sortingLayerName = "Defender";
+        renderer.sortingOrder = -8;
+
+        Transform stationFirePoint = station.Find("FirePoint");
+        return stationFirePoint;
+    }
+
+    private Sprite GetStaticDefenderSprite(DefenderType defenderType)
+    {
+        switch (defenderType)
+        {
+            case DefenderType.Soldier: return staticDaniel;
+            case DefenderType.Warrior: return staticYarden;
+            case DefenderType.Wizard: return staticYuval;
+            case DefenderType.Bomber: return staticNadav;
+            default: return staticSawsan;
+        }
+    }
+
+    private Transform GetPresentationStation(DefenderType defenderType)
+    {
+        switch (defenderType)
+        {
+            case DefenderType.Soldier: return danielStation;
+            case DefenderType.Warrior: return yardenStation;
+            case DefenderType.Wizard: return yuvalStation;
+            case DefenderType.Bomber: return nadavStation;
+            default: return sawsanStation;
+        }
+    }
+
+    private void DisablePresentationPreviews()
+    {
+        Transform[] stations = { sawsanStation, danielStation, yardenStation, yuvalStation, nadavStation };
+        for (int i = 0; i < stations.Length; i++)
+        {
+            if (stations[i] == null)
+            {
+                continue;
+            }
+
+            SpriteRenderer preview = stations[i].GetComponent<SpriteRenderer>();
+            if (preview != null)
+            {
+                preview.enabled = false;
+            }
+        }
+    }
+
+    private static bool ShouldFlipStaticSprite(DefenderType defenderType)
+    {
+        // Sawsan's source artwork already faces left. The other supplied images face right.
+        return defenderType != DefenderType.Archer;
+    }
+
+    private static float SafeScaleRatio(float desiredWorldScale, float parentScale)
+    {
+        return Mathf.Abs(parentScale) > 0.0001f
+            ? desiredWorldScale / parentScale
+            : desiredWorldScale;
     }
 
     private readonly struct DefenderStats

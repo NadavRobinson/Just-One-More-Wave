@@ -11,6 +11,7 @@ public class BowWeapon : Weapon
     private DefenderType defenderType = DefenderType.Archer;
     private Sprite primaryAttackSprite;
     private Sprite alternateAttackSprite;
+    private Transform presentationFirePoint;
     
     // We will read the upgrades from the DefenderAttack script!
     private DefenderAttack defenderStats;
@@ -24,7 +25,9 @@ public class BowWeapon : Weapon
 
     public override void Shoot(Vector3 fireDirection)
     {
-        if (firePoint == null) return;
+        if (firePoint == null && presentationFirePoint == null) return;
+
+        Vector3 projectileOrigin = GetProjectileOrigin();
 
         // Get the upgraded damage and range, or default to 1 and 5
         int currentDamage = defenderStats != null ? defenderStats.Damage : 1;
@@ -38,7 +41,7 @@ public class BowWeapon : Weapon
         if (bomberMode && bomberProjectileSprite != null)
         {
             GameObject bombObject = new GameObject("Player Bomb", typeof(SpriteRenderer), typeof(BomberProjectile));
-            bombObject.transform.position = firePoint.position;
+            bombObject.transform.position = projectileOrigin;
             bombObject.transform.localScale = Vector3.one * 0.075f;
 
             SpriteRenderer bombRenderer = bombObject.GetComponent<SpriteRenderer>();
@@ -59,7 +62,7 @@ public class BowWeapon : Weapon
         if (projectilePrefab == null) return;
 
         // Create the arrow at the fire point
-        GameObject arrowObj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
+        GameObject arrowObj = Instantiate(projectilePrefab, projectileOrigin, Quaternion.identity);
         
         DirectionalProjectile projectile = arrowObj.GetComponent<DirectionalProjectile>();
         if (projectile != null)
@@ -72,13 +75,15 @@ public class BowWeapon : Weapon
         DefenderType configuredType,
         Sprite bombSprite,
         Sprite primarySprite,
-        Sprite alternateSprite)
+        Sprite alternateSprite,
+        Transform visualFirePoint)
     {
         defenderType = configuredType;
         bomberMode = configuredType == DefenderType.Bomber;
         bomberProjectileSprite = bombSprite;
         primaryAttackSprite = primarySprite;
         alternateAttackSprite = alternateSprite;
+        presentationFirePoint = visualFirePoint;
     }
 
     private void FireUniqueProjectile(Vector3 direction, int currentDamage, float currentRange)
@@ -93,11 +98,21 @@ public class BowWeapon : Weapon
 
         DefenderProjectile projectile = DefenderProjectile.Create(
             "Player " + defenderType + (useAlternate ? " Alternate Projectile" : " Projectile"),
-            firePoint.position,
+            GetProjectileOrigin(),
             defenderType,
             projectileSprite,
             useAlternate);
         projectile.InitializeDirection(direction, currentDamage, currentRange);
+    }
+
+    private Vector3 GetProjectileOrigin()
+    {
+        if (presentationFirePoint != null)
+        {
+            return presentationFirePoint.position;
+        }
+
+        return firePoint != null ? firePoint.position : transform.position;
     }
 
 }
