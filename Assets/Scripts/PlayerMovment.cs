@@ -40,13 +40,7 @@ public class PlayerMovement : MonoBehaviour
     {
         // Gets required components from the root character object.
         rb = GetComponent<Rigidbody2D>();
-        animator = GetComponent<Animator>();
-
-        // Animator is optional for simple/placeholder boss visuals.
-        if (animator == null)
-        {
-            animator = GetComponentInChildren<Animator>();
-        }
+        RefreshAnimator();
 
         if (GameCheatSettings.HasEnemyMoveSpeedOverride)
         {
@@ -183,6 +177,44 @@ public class PlayerMovement : MonoBehaviour
             // Immediately tells the Animator to return to idle.
             SafeSetBool("isMoving", false);
         }
+    }
+
+    /// <summary>
+    /// Re-finds the Animator this script should drive. Call it after swapping
+    /// visuals (e.g. the Magician turning into its demon form) so the new
+    /// child's Animator starts receiving isMoving / isAttacking / Speed.
+    /// </summary>
+    public void RefreshAnimator()
+    {
+        // EnemyBase leaves an empty Animator on the root while animated art keeps
+        // its controller on a visual child, so "the first Animator we find" is
+        // usually the wrong one. Prefer a visible Animator that has a controller.
+        Animator[] candidates = GetComponentsInChildren<Animator>(true);
+        Animator inactiveMatch = null;
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            Animator candidate = candidates[i];
+            if (candidate == null || candidate.runtimeAnimatorController == null)
+            {
+                continue;
+            }
+
+            if (candidate.gameObject.activeInHierarchy)
+            {
+                animator = candidate;
+                return;
+            }
+
+            if (inactiveMatch == null)
+            {
+                inactiveMatch = candidate;
+            }
+        }
+
+        // Nothing visible has a controller — fall back so the field is never null
+        // on prefabs that use a plain static sprite.
+        animator = inactiveMatch != null ? inactiveMatch : GetComponent<Animator>();
     }
 
     public float MoveSpeed

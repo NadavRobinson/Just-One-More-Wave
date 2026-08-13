@@ -90,7 +90,25 @@ public class EnemyEffects : MonoBehaviour
         baseScale = transform.localScale;
 
         // Cache an animator if the enemy has one (HeroKnight-based enemies do).
-        animator = GetComponentInChildren<Animator>();
+        animator = FindAnimatorWithController();
+    }
+
+    /// <summary>
+    /// EnemyBase leaves an empty Animator on the root, so the first one found is
+    /// often the wrong one. Prefer whichever Animator actually has a controller.
+    /// </summary>
+    private Animator FindAnimatorWithController()
+    {
+        Animator[] candidates = GetComponentsInChildren<Animator>(true);
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            if (candidates[i] != null && candidates[i].runtimeAnimatorController != null)
+            {
+                return candidates[i];
+            }
+        }
+
+        return GetComponentInChildren<Animator>();
     }
 
     private void Start()

@@ -10,7 +10,8 @@
 
 **Form 2 (Demon Slime — your zip)**
 
-- Triggers at ~50% HP
+- Triggers when the **first health bar hits 0** — the wizard does not die, it
+  transforms and gets a brand new, bigger bar (see `07_Animations_Hitboxes_TwoForms.md`)
 - Becomes fast beast
 - High damage
 - **Tramples** regular enemies in path (not bosses)
@@ -79,7 +80,9 @@ Set each sheet: Sprite, Multiple if needed, **Point** filter, PPU 32–64, slice
 | Summon Interval | `8` |
 | Disable Ability Duration | `5` |
 | Disable Ability Interval | `15` |
-| Form 2 Health Threshold | `0.5` |
+| Form 2 Health Multiplier | `1.5` (second bar size) |
+| Form 2 Display Name | `Demon Magician` |
+| Form 2 Collider Scale | same as Form 2 Scale Multiplier |
 | Beast Speed | `5` |
 | Beast Damage | `100` |
 | Trample Radius | `1.25` |
@@ -106,17 +109,14 @@ MagicianBoss (root — scripts, collider, rb)
 3. Form2 starts **inactive**
 4. Scale both appropriately (form 2 can be larger)
 
-### Optional form swap in code later
+### Form swap (done in code)
 
-`MagicianBoss.TransformToForm2()` currently sets speed/damage and tries animator trigger `TransformToBeast`.  
+`MagicianBoss` has **Form 1 Visual** / **Form 2 Visual** slots. Drag the two child
+objects in and it handles hiding/showing, scaling, growing the collider, and
+re-pointing the movement script at the new Animator.
 
-**For your first version (no code change required if you accept manual test):**  
-You can add a tiny helper later, or for now after form 2 triggers watch Console log `"transformed into Beast Form!"` and optionally swap visuals yourself by extending the script.
-
-**Recommended small manual step in Unity only for v1:**  
-When testing form 2, if visual doesn’t swap, tell me — we can add 2 serialized fields `form1Visual` / `form2Visual` to `MagicianBoss` in one quick code edit.
-
-*(If you want that code now, ask — guides assume we may add it when you reach this step.)*
+Each visual child gets its **own Animator + controller** — see
+`07_Animations_Hitboxes_TwoForms.md` Parts A–C.
 
 ---
 
@@ -169,6 +169,6 @@ Random pick each boss wave (10, 20, …).
 | Summons break wave count | Must use RegisterExternalEnemy path (already in script) + EnemyHealth report death true on summons |
 | No summons | Skeleton Prefab null or wrong |
 | Freeze never disabled | Freeze not unlocked this run |
-| No form 2 | Threshold 0.5; damage boss to half |
+| No form 2 | Kill the first bar completely — the transform fires at 0 HP |
 | No trample | Trample radius; enemies need colliders; CountsTowardWave |
 | Wrong art pack | Support uses **EVil Wizard**; boss form 1 uses **Evil Wizard 2** |

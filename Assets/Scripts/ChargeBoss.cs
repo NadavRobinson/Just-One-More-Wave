@@ -17,7 +17,11 @@ public class ChargeBoss : BossBase
 
     [Header("Crystal Weak Point")]
     [SerializeField] private GameObject crystalPrefab;
-    [Tooltip("Spawn the crystal inside a defender's firing range so the player can actually shoot it.")]
+    [Tooltip("Never let the crystal spawn off-camera. The player cannot shoot what they cannot see.")]
+    [SerializeField] private bool keepCrystalOnScreen = true;
+    [Tooltip("Fraction of the screen kept clear at each edge, so the crystal is never half off-view.")]
+    [SerializeField, Range(0f, 0.4f)] private float screenEdgeMargin = 0.12f;
+    [Tooltip("Prefer a spot inside a defender's firing range. Ignored if it would land off-camera.")]
     [SerializeField] private bool spawnCrystalInDefenderRange = true;
     [Tooltip("How far inside the defender's range edge the crystal stays. 1 = right up to the edge.")]
     [SerializeField, Range(0.1f, 1f)] private float defenderRangeFill = 0.85f;
@@ -26,6 +30,8 @@ public class ChargeBoss : BossBase
     [SerializeField] private Vector2 fallbackSpawnMin = new Vector2(-7f, -3f);
     [SerializeField] private Vector2 fallbackSpawnMax = new Vector2(1.5f, 3f);
     [SerializeField] private float minDistanceFromBoss = 2.5f;
+    [Tooltip("Keeps the crystal out of the castle so it spawns in the open field.")]
+    [SerializeField] private float minDistanceFromCastle = 2f;
     [SerializeField] private int maxSpawnAttempts = 12;
 
     [Header("Charge Progress Beam (crystal → boss)")]
@@ -58,6 +64,7 @@ public class ChargeBoss : BossBase
     private float baseMoveSpeed = 1f;
     private SpriteRenderer[] spriteRenderers;
     private Color[] originalColors;
+    private CastleHealth cachedCastle;
 
     private void Awake()
     {
@@ -183,6 +190,12 @@ public class ChargeBoss : BossBase
             return defenderPosition;
         }
 
+        // Next best: anywhere the camera can see.
+        if (keepCrystalOnScreen && TryPickPositionOnScreen(out Vector3 screenPosition))
+        {
+            return screenPosition;
+        }
+
         for (int attempt = 0; attempt < maxSpawnAttempts; attempt++)
         {
             Vector2 candidate;
@@ -207,8 +220,128 @@ public class ChargeBoss : BossBase
             }
         }
 
-        // Fallback: offset from boss
-        return transform.position + new Vector3(-4f, Random.Range(-2f, 2f), 0f);
+        // Last resort: offset from boss, still forced into view where possible.
+        Vector3 fallback = transform.position + new Vector3(-4f, Random.Range(-2f, 2f), 0f);
+        return ClampIntoView(fallback);
+    }
+
+    /// <summary>
+    /// World-space rectangle the camera can currently see, shrunk by the edge margin.
+    /// </summary>
+    private bool TryGetViewBounds(out Vector2 min, out Vector2 max)
+    {
+        min = Vector2.zero;
+        max = Vector2.zero;
+
+        Camera camera = Camera.main;
+        if (camera == null)
+        {
+            return false;
+        }
+
+        float depth = Mathf.Abs(camera.transform.position.z - transform.position.z);
+        float margin = Mathf.Clamp(screenEdgeMargin, 0f, 0.4f);
+
+        Vector3 worldMin = camera.ViewportToWorldPoint(new Vector3(margin, margin, depth));
+        Vector3 worldMax = camera.ViewportToWorldPoint(new Vector3(1f - margin, 1f - margin, depth));
+
+        min = new Vector2(Mathf.Min(worldMin.x, worldMax.x), Mathf.Min(worldMin.y, worldMax.y));
+        max = new Vector2(Mathf.Max(worldMin.x, worldMax.x), Mathf.Max(worldMin.y, worldMax.y));
+        return true;
+    }
+
+    private bool TryPickPositionOnScreen(out Vector3 position)
+    {
+        position = Vector3.zero;
+
+        if (!TryGetViewBounds(out Vector2 min, out Vector2 max))
+        {
+            return false;
+        }
+
+        for (int attempt = 0; attempt < maxSpawnAttempts; attempt++)
+        {
+            Vector2 candidate = new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
+
+            if (Vector2.Distance(candidate, transform.position) >= minDistanceFromBoss
+                && IsClearOfCastle(candidate))
+            {
+                position = new Vector3(candidate.x, candidate.y, 0f);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Rejects positions on or next to the castle, so the crystal always lands in the
+    /// open field where it reads as a separate target.
+    /// </summary>
+    private bool IsClearOfCastle(Vector2 point)
+    {
+        if (minDistanceFromCastle <= 0f)
+        {
+            return true;
+        }
+
+        CastleHealth castle = Castle;
+        if (castle == null)
+        {
+            return true;
+        }
+
+        Collider2D castleCollider = castle.GetComponentInChildren<Collider2D>();
+        if (castleCollider == null)
+        {
+            return Vector2.Distance(point, castle.transform.position) >= minDistanceFromCastle;
+        }
+
+        Bounds castleBounds = castleCollider.bounds;
+        castleBounds.Expand(minDistanceFromCastle * 2f);
+
+        return !castleBounds.Contains(new Vector3(point.x, point.y, castleBounds.center.z));
+    }
+
+    private CastleHealth Castle
+    {
+        get
+        {
+            if (cachedCastle == null)
+            {
+                cachedCastle = FindAnyObjectByType<CastleHealth>();
+            }
+
+            return cachedCastle;
+        }
+    }
+
+    private bool IsOnScreen(Vector2 point)
+    {
+        if (!keepCrystalOnScreen)
+        {
+            return true;
+        }
+
+        if (!TryGetViewBounds(out Vector2 min, out Vector2 max))
+        {
+            return true;
+        }
+
+        return point.x >= min.x && point.x <= max.x && point.y >= min.y && point.y <= max.y;
+    }
+
+    private Vector3 ClampIntoView(Vector3 point)
+    {
+        if (!keepCrystalOnScreen || !TryGetViewBounds(out Vector2 min, out Vector2 max))
+        {
+            return point;
+        }
+
+        return new Vector3(
+            Mathf.Clamp(point.x, min.x, max.x),
+            Mathf.Clamp(point.y, min.y, max.y),
+            0f);
     }
 
     /// <summary>
@@ -246,7 +379,11 @@ public class ChargeBoss : BossBase
             Vector2 offset = Random.insideUnitCircle * radius;
             Vector3 candidate = new Vector3(center.x + offset.x, center.y + offset.y, 0f);
 
-            if (Vector2.Distance(candidate, transform.position) >= minDistanceFromBoss)
+            // A defender's range can be far wider than the camera view, so a point
+            // inside it is not automatically a point the player can see.
+            if (Vector2.Distance(candidate, transform.position) >= minDistanceFromBoss
+                && IsOnScreen(candidate)
+                && IsClearOfCastle(candidate))
             {
                 position = candidate;
                 return true;
@@ -271,6 +408,9 @@ public class ChargeBoss : BossBase
         chargeBeam.useWorldSpace = true;
         chargeBeam.numCapVertices = 4;
         chargeBeam.sortingOrder = beamSortingOrder;
+        // Without this the beam sits on the default sorting layer and can be hidden
+        // behind the background, which draws on the gameplay layer.
+        chargeBeam.sortingLayerID = GetVfxSortingLayerID();
         chargeBeam.material = new Material(Shader.Find("Sprites/Default"));
         chargeBeam.startWidth = beamStartWidth;
         chargeBeam.endWidth = beamStartWidth;
@@ -335,7 +475,7 @@ public class ChargeBoss : BossBase
             Instantiate(beamImpactPrefab, transform.position, Quaternion.identity);
         }
 
-        CastleHealth castle = FindAnyObjectByType<CastleHealth>();
+        CastleHealth castle = Castle;
         if (castle != null)
         {
             castle.TakeDamage(beamDamage);

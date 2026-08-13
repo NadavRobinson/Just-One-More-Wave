@@ -2782,12 +2782,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemySpawner: {fileID: 1181370172}
   enemyPrefab:
-  - {fileID: 5062783331932680264, guid: a6662a53113b67f4e9484a292009b3ca, type: 3}
-  - {fileID: 5062783331932680264, guid: 8942d9bad4cf06149bbdb76d8f632179, type: 3}
-  - {fileID: 5062783331932680264, guid: be5fa8e7cde868b4f9abb97a4ec513fb, type: 3}
   - {fileID: 6395471463117825170, guid: 9aca25b44f80fa44289c59864e22e9dc, type: 3}
   - {fileID: 5062783331932680264, guid: f11beb6cfde16814c8d68b12c2bfa8d3, type: 3}
+  - {fileID: 5062783331932680264, guid: be5fa8e7cde868b4f9abb97a4ec513fb, type: 3}
+  - {fileID: 5062783331932680264, guid: 8942d9bad4cf06149bbdb76d8f632179, type: 3}
+  - {fileID: 5062783331932680264, guid: a6662a53113b67f4e9484a292009b3ca, type: 3}
   bossPrefabs:
+  - {fileID: 1618438462696176790, guid: 0bb104523d05d3445a9b3d45b8a70f6e, type: 3}
   - {fileID: 6395471463117825170, guid: 551a24bdaf327ee469ddffd252e02bd6, type: 3}
   bossWaveInterval: 2
   enemyCount: 5

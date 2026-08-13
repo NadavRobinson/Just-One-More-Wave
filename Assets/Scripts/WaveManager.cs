@@ -184,6 +184,16 @@ public class WaveManager : MonoBehaviour
         RunProgressionManager.CommitPendingWaveGold();
 
         Debug.Log("Wave " + waveNumber + " completed! Next wave starts in " + timeBetweenWaves + " seconds.");
+
+        // The upgrade screen is what starts the next wave. Without it the run would
+        // stall here, so fall back to advancing directly.
+        if (upgradeManager == null)
+        {
+            Debug.LogWarning("WaveManager is missing UpgradeManager, skipping upgrade choices.");
+            StartCoroutine(StartNextWaveAfterDelay());
+            return;
+        }
+
         upgradeManager.ShowUpgradeChoices();
 
         //StartCoroutine(StartNextWaveAfterDelay());

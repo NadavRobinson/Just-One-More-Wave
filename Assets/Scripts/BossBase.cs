@@ -22,6 +22,26 @@ public class BossBase : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Renames the boss mid-fight (e.g. "Magician" becomes "Demon Magician").
+    /// Re-registering also snaps the big health bar to the new values instantly
+    /// instead of sliding, which is what a fresh phase should look like.
+    /// </summary>
+    public void SetBossDisplayName(string newName)
+    {
+        if (string.IsNullOrEmpty(newName))
+        {
+            return;
+        }
+
+        bossDisplayName = newName;
+
+        if (registeredHealth != null)
+        {
+            BossHealthBarUI.RegisterBoss(registeredHealth, this);
+        }
+    }
+
     protected virtual void OnDestroy()
     {
         // Unregister so the health bar hides when the boss is destroyed.

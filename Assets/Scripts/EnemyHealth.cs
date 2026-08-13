@@ -30,6 +30,7 @@ public class EnemyHealth : MonoBehaviour
 
     private int currentHealth;
     private bool isDead;
+    private System.Func<bool> fatalDamageHandler;
     private WaveManager waveManager;
     private int baseMaxHealth;
     private EnemyEffects effects;
@@ -131,6 +132,15 @@ public class EnemyHealth : MonoBehaviour
         // Destroy enemy when health reaches zero.
         if (currentHealth <= 0)
         {
+            // Multi-phase bosses get one chance to survive a killing blow, e.g.
+            // the Magician turning into its demon form with a brand new bar.
+            // The handler is responsible for refilling health if it returns true.
+            if (fatalDamageHandler != null && fatalDamageHandler.Invoke())
+            {
+                UpdateHealthBar();
+                return;
+            }
+
             Die();
         }
         else if (effects != null)
@@ -217,6 +227,16 @@ public class EnemyHealth : MonoBehaviour
             enemyAttack.enabled = false;
         }
     }
+    /// <summary>
+    /// Lets a multi-phase boss intercept the killing blow. Return true from the
+    /// handler to stay alive (and refill health yourself), false to die normally.
+    /// Pass null to clear it.
+    /// </summary>
+    public void SetFatalDamageHandler(System.Func<bool> handler)
+    {
+        fatalDamageHandler = handler;
+    }
+
     public void SetMaxHealth(int newMaxHealth)
     {
         maxHealth = Mathf.Max(1, newMaxHealth);

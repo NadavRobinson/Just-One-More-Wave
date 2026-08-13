@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class UpgradeManager : MonoBehaviour
@@ -150,7 +152,35 @@ public class UpgradeManager : MonoBehaviour
 
         hasSelectedUpgrade = true;
 
-        // Stop safely if the selected upgrade is missing.
+        // Applying the upgrade must never be able to abort this method: the card is
+        // already spent, so bailing out early would leave the panel open forever and
+        // the next wave would never start.
+        ApplyUpgrade(selectedUpgrade);
+
+        // Hide the upgrade panel after one card is selected.
+        if (upgradePanel != null)
+        {
+            upgradePanel.gameObject.SetActive(false);
+        }
+
+        IsUpgradeMenuOpen = false;
+
+        // Continue to the next wave after the upgrade selection.
+        if (waveManager == null)
+        {
+            Debug.LogError("UpgradeManager is missing WaveManager reference, the run cannot continue.");
+            return;
+        }
+
+        StartCoroutine(waveManager.StartNextWaveAfterDelay());
+    }
+
+    /// <summary>
+    /// Applies one upgrade. Missing targets are logged and skipped rather than
+    /// aborting, so a broken reference can never stall the wave loop.
+    /// </summary>
+    private void ApplyUpgrade(UpgradeData selectedUpgrade)
+    {
         if (selectedUpgrade == null)
         {
             Debug.LogWarning("Selected upgrade is null.");
@@ -159,14 +189,13 @@ public class UpgradeManager : MonoBehaviour
 
         Debug.Log("Selected upgrade: " + selectedUpgrade.upgradeName);
 
-        // Apply the selected upgrade based on its type.
         switch (selectedUpgrade.upgradeType)
         {
             case UpgradeType.DefenderDamage:
                 if (defenderAttack == null)
                 {
                     Debug.LogWarning("UpgradeManager is missing DefenderAttack reference.");
-                    return;
+                    break;
                 }
 
                 defenderAttack.IncreaseDamage(selectedUpgrade.amount);
@@ -176,7 +205,7 @@ public class UpgradeManager : MonoBehaviour
                 if (defenderAttack == null)
                 {
                     Debug.LogWarning("UpgradeManager is missing DefenderAttack reference.");
-                    return;
+                    break;
                 }
 
                 defenderAttack.IncreaseRange(selectedUpgrade.amount);
@@ -186,7 +215,7 @@ public class UpgradeManager : MonoBehaviour
                 if (castleHealth == null)
                 {
                     Debug.LogWarning("UpgradeManager is missing CastleHealth reference.");
-                    return;
+                    break;
                 }
 
                 castleHealth.IncreaseMaxHealth(selectedUpgrade.amount);
@@ -196,7 +225,7 @@ public class UpgradeManager : MonoBehaviour
                 if (castleHealth == null)
                 {
                     Debug.LogWarning("UpgradeManager is missing CastleHealth reference.");
-                    return;
+                    break;
                 }
 
                 castleHealth.Heal(selectedUpgrade.amount);
@@ -206,31 +235,20 @@ public class UpgradeManager : MonoBehaviour
                 if (defenderAttack == null)
                 {
                     Debug.LogWarning("UpgradeManager is missing DefenderAttack reference.");
-                    return;
+                    break;
                 }
 
                 defenderAttack.ReduceAttackDelay(selectedUpgrade.amount);
                 break;
+
             case UpgradeType.FreezeAbilityUnlock:
                 FreezeAbilityController.UnlockForRun();
                 break;
+
             default:
                 Debug.Log("Upgrade type not implemented yet: " + selectedUpgrade.upgradeType);
                 break;
         }
-
-        // Hide the upgrade panel after one card is selected.
-        upgradePanel.gameObject.SetActive(false);
-        IsUpgradeMenuOpen = false;
-
-        // Continue to the next wave after the upgrade selection.
-        if (waveManager == null)
-        {
-            Debug.LogWarning("UpgradeManager is missing WaveManager reference.");
-            return;
-        }
-
-        StartCoroutine(waveManager.StartNextWaveAfterDelay());
     }
 
     private bool EnsureUpgradePanel()
@@ -274,12 +292,27 @@ public class UpgradeManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// True when the object belongs to the DontDestroyOnLoad scene, i.e. it survived
+    /// a scene reload. Panels built during a previous run end up there and must never
+    /// be reused: they hang off a persistent canvas that is invisible to this run.
+    /// </summary>
+    private static bool IsLeftOverFromPreviousRun(GameObject candidate)
+    {
+        return candidate.scene != SceneManager.GetActiveScene();
+    }
+
     private Transform FindExistingUpgradePanel()
     {
         UpgradeCardUI[] existingCards = FindObjectsByType<UpgradeCardUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        if (existingCards.Length > 0)
+        for (int i = 0; i < existingCards.Length; i++)
         {
-            Transform commonParent = existingCards[0].transform.parent;
+            if (IsLeftOverFromPreviousRun(existingCards[i].gameObject))
+            {
+                continue;
+            }
+
+            Transform commonParent = existingCards[i].transform.parent;
             if (commonParent != null)
             {
                 return commonParent;
@@ -289,7 +322,7 @@ public class UpgradeManager : MonoBehaviour
         RectTransform[] rectTransforms = FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         for (int i = 0; i < rectTransforms.Length; i++)
         {
-            if (rectTransforms[i].name == "UpgradePanel")
+            if (rectTransforms[i].name == "UpgradePanel" && !IsLeftOverFromPreviousRun(rectTransforms[i].gameObject))
             {
                 return rectTransforms[i];
             }
@@ -300,7 +333,7 @@ public class UpgradeManager : MonoBehaviour
 
     private Transform CreateFallbackUpgradePanel()
     {
-        Canvas canvas = FindAnyObjectByType<Canvas>();
+        Canvas canvas = CreateUpgradeCanvas();
         if (canvas == null)
         {
             return null;
@@ -324,6 +357,48 @@ public class UpgradeManager : MonoBehaviour
         }
 
         return panelRect;
+    }
+
+    /// <summary>
+    /// Builds a canvas owned by this scene for the generated panel. Adopting whatever
+    /// canvas FindAnyObjectByType returned could attach the panel to a persistent
+    /// (DontDestroyOnLoad) canvas, which both leaks it into the next run and can hide
+    /// it behind that canvas's own fading/alpha.
+    /// </summary>
+    private Canvas CreateUpgradeCanvas()
+    {
+        GameObject canvasObject = new GameObject("UpgradeCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 200;
+
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        EnsureEventSystem();
+
+        return canvas;
+    }
+
+    /// <summary>
+    /// UI buttons silently stop responding without an EventSystem.
+    /// </summary>
+    private static void EnsureEventSystem()
+    {
+        if (EventSystem.current != null)
+        {
+            return;
+        }
+
+        if (FindAnyObjectByType<EventSystem>() != null)
+        {
+            return;
+        }
+
+        new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
     }
 
     private void CreateFallbackCard(RectTransform parent, int index)
