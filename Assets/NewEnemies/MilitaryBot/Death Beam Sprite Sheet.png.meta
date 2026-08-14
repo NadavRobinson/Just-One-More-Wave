@@ -285,7 +285,13 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Death Beam Sprite Sheet_0: -7558825878125570389
+      Death Beam Sprite Sheet_1: -1860969114976923
+      Death Beam Sprite Sheet_2: -1581461502574733860
+      Death Beam Sprite Sheet_3: -8872645876614865043
+      Death Beam Sprite Sheet_4: -2813609852222913877
+      Death Beam Sprite Sheet_5: -4826622753083939320
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

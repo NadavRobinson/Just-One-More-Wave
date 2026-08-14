@@ -735,7 +735,31 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      crystal_dark_32x32_24f_20d_no_light_no_border_0: -473685003791214667
+      crystal_dark_32x32_24f_20d_no_light_no_border_1: 8718800774351479793
+      crystal_dark_32x32_24f_20d_no_light_no_border_10: 8387761704880446930
+      crystal_dark_32x32_24f_20d_no_light_no_border_11: 7033158440690245037
+      crystal_dark_32x32_24f_20d_no_light_no_border_12: 5595516364419130482
+      crystal_dark_32x32_24f_20d_no_light_no_border_13: 1469590461769450539
+      crystal_dark_32x32_24f_20d_no_light_no_border_14: -7349665783154596486
+      crystal_dark_32x32_24f_20d_no_light_no_border_15: -4811692583067699396
+      crystal_dark_32x32_24f_20d_no_light_no_border_16: -3110685447472328662
+      crystal_dark_32x32_24f_20d_no_light_no_border_17: -8785367789443572225
+      crystal_dark_32x32_24f_20d_no_light_no_border_18: 6041686062240872362
+      crystal_dark_32x32_24f_20d_no_light_no_border_19: -1241507343332589476
+      crystal_dark_32x32_24f_20d_no_light_no_border_2: 294273349577991978
+      crystal_dark_32x32_24f_20d_no_light_no_border_20: 4952870252976353358
+      crystal_dark_32x32_24f_20d_no_light_no_border_21: 3743005887826560219
+      crystal_dark_32x32_24f_20d_no_light_no_border_22: 206173685851184282
+      crystal_dark_32x32_24f_20d_no_light_no_border_23: -5188416325864605948
+      crystal_dark_32x32_24f_20d_no_light_no_border_3: -1999129922436849678
+      crystal_dark_32x32_24f_20d_no_light_no_border_4: -1797176931218481436
+      crystal_dark_32x32_24f_20d_no_light_no_border_5: 1294434591533357332
+      crystal_dark_32x32_24f_20d_no_light_no_border_6: 6109983755098263476
+      crystal_dark_32x32_24f_20d_no_light_no_border_7: 8612422217900279090
+      crystal_dark_32x32_24f_20d_no_light_no_border_8: -8238367799334377966
+      crystal_dark_32x32_24f_20d_no_light_no_border_9: 4800880537032947382
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

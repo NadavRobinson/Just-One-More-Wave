@@ -735,7 +735,31 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      crystal_dark_32x32_24f_20d_normal_0: 2849012248032114830
+      crystal_dark_32x32_24f_20d_normal_1: 4682752192947629528
+      crystal_dark_32x32_24f_20d_normal_10: -3016897459190792945
+      crystal_dark_32x32_24f_20d_normal_11: -1972252485270488432
+      crystal_dark_32x32_24f_20d_normal_12: 4678202462540013511
+      crystal_dark_32x32_24f_20d_normal_13: -3336096377344118172
+      crystal_dark_32x32_24f_20d_normal_14: 1818896160700619786
+      crystal_dark_32x32_24f_20d_normal_15: -4523992819927900085
+      crystal_dark_32x32_24f_20d_normal_16: -4933772248324847369
+      crystal_dark_32x32_24f_20d_normal_17: -7697841683498992093
+      crystal_dark_32x32_24f_20d_normal_18: -2137524288388026329
+      crystal_dark_32x32_24f_20d_normal_19: -7750006624170903976
+      crystal_dark_32x32_24f_20d_normal_2: -7355592533150116192
+      crystal_dark_32x32_24f_20d_normal_20: 8887369557442536790
+      crystal_dark_32x32_24f_20d_normal_21: -4280243764377489055
+      crystal_dark_32x32_24f_20d_normal_22: 4156540232892069143
+      crystal_dark_32x32_24f_20d_normal_23: 7881417656076286897
+      crystal_dark_32x32_24f_20d_normal_3: 5250118201078033612
+      crystal_dark_32x32_24f_20d_normal_4: -473727944556536491
+      crystal_dark_32x32_24f_20d_normal_5: -6866601316503423896
+      crystal_dark_32x32_24f_20d_normal_6: 1033166632440429501
+      crystal_dark_32x32_24f_20d_normal_7: -6206301576860720377
+      crystal_dark_32x32_24f_20d_normal_8: -3767285720280925546
+      crystal_dark_32x32_24f_20d_normal_9: 4036848754173741318
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
