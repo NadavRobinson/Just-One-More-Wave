@@ -157,6 +157,15 @@ public class ShieldEnemy : MonoBehaviour
             unshieldedVisual.SetActive(!hasShield);
         }
 
+        // The shielded and unshielded visuals each carry their own Animator, so
+        // after swapping which one is active PlayerMovement must re-pick the live
+        // Animator — otherwise it keeps driving the now-inactive visual and the
+        // newly shown one never animates. Mirrors MagicianBoss's form swap.
+        if (movement != null)
+        {
+            movement.RefreshAnimator();
+        }
+
         if (shieldBarRoot != null)
         {
             shieldBarRoot.SetActive(hasShield && maxShield > 0);
