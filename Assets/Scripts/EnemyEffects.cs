@@ -90,7 +90,25 @@ public class EnemyEffects : MonoBehaviour
         baseScale = transform.localScale;
 
         // Cache an animator if the enemy has one (HeroKnight-based enemies do).
-        animator = GetComponentInChildren<Animator>();
+        animator = FindAnimatorWithController();
+    }
+
+    /// <summary>
+    /// EnemyBase leaves an empty Animator on the root, so the first one found is
+    /// often the wrong one. Prefer whichever Animator actually has a controller.
+    /// </summary>
+    private Animator FindAnimatorWithController()
+    {
+        Animator[] candidates = GetComponentsInChildren<Animator>(true);
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            if (candidates[i] != null && candidates[i].runtimeAnimatorController != null)
+            {
+                return candidates[i];
+            }
+        }
+
+        return GetComponentInChildren<Animator>();
     }
 
     private void Start()
@@ -339,6 +357,39 @@ public class EnemyEffects : MonoBehaviour
 
         flashRoutine = null;
     }
+
+    /// <summary>
+    /// Called by SupportEnemy when the heal/buff pulse fires.
+    /// Uses a green tint instead of the red hit flash so the player can
+    /// distinguish "casting support" from "taking damage."
+    /// </summary>
+    public void PlaySupportFlash()
+    {
+        if (flashRoutine != null)
+        {
+            StopCoroutine(flashRoutine);
+        }
+
+        flashRoutine = StartCoroutine(SupportFlashRoutine());
+    }
+
+    private IEnumerator SupportFlashRoutine()
+    {
+        // Bright green/teal tint to signal the support pulse.
+        Color supportColor = new Color(0.2f, 1f, 0.4f, 1f);
+
+        // Flash twice so it reads as "casting" rather than a single hit.
+        for (int i = 0; i < 2; i++)
+        {
+            SetAllColors(supportColor);
+            yield return new WaitForSeconds(flashDuration);
+            RestoreColors();
+            yield return new WaitForSeconds(flashDuration * 0.5f);
+        }
+
+        flashRoutine = null;
+    }
+
 
     private void StartPunch()
     {

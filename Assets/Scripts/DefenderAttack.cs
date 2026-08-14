@@ -112,7 +112,7 @@ public class DefenderAttack : MonoBehaviour
         if (!TryFireArrowAtTarget(target))
         {
             // Fall back to direct damage if the arrow setup is missing.
-            target.TakeDamage(damage);
+            target.TakeDamage(damage, DamageSourceType.Tower);
         }
 
         Debug.Log("Defender attacked enemy: " + target.name);
@@ -193,6 +193,12 @@ public class DefenderAttack : MonoBehaviour
         get => attackDelay;
         set => attackDelay = Mathf.Max(0.05f, value);
     }
+
+    /// <summary>
+    /// The trigger that defines this defender's firing range.
+    /// Used by ChargeBoss to spawn its crystal somewhere the player can actually shoot it.
+    /// </summary>
+    public Collider2D AttackRangeCollider => attackRangeCollider;
 
     public float AttackRange
     {

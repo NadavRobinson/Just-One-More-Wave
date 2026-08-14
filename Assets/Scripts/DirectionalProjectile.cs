@@ -59,7 +59,7 @@ public class DirectionalProjectile : MonoBehaviour
             
             if (enemyHealth != null && !enemyHealth.IsDead)
             {
-                enemyHealth.TakeDamage(damage);
+                enemyHealth.TakeDamage(damage, DamageSourceType.Tower);
                 Destroy(gameObject);
             }
         }

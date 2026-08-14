@@ -9,6 +9,19 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 1f;
 
+    [Header("Vertical Wander (optional — e.g. goblin)")]
+    [Tooltip("Occasionally drifts up/down while advancing. Only used in scenes " +
+             "without the castle, since the castle approach path already steers Y.")]
+    [SerializeField] private bool enableVerticalWander = false;
+    [SerializeField] private float verticalWanderSpeed = 0.55f;
+    [SerializeField] [Range(0f, 1f)] private float wanderStartChance = 0.4f;
+    [SerializeField] private float minWanderInterval = 0.7f;
+    [SerializeField] private float maxWanderInterval = 2.2f;
+    [SerializeField] private float minWanderDuration = 0.35f;
+    [SerializeField] private float maxWanderDuration = 1.1f;
+    [SerializeField] private float minY = -3.5f;
+    [SerializeField] private float maxY = 3.5f;
+
     [Header("Castle Approach Path")]
     [Tooltip("Spawn lane limits used to map each enemy to the angled castle collider.")]
     [SerializeField] private float spawnLaneBottomY = -5.75f;
@@ -53,11 +66,16 @@ public class PlayerMovement : MonoBehaviour
     private CastleHealth castleTargetHealth;
     private EnemyCheatType enemyType;
 
+    private float nextWanderDecisionTime;
+    private float wanderEndTime;
+    private float currentVerticalVelocity;
+    private bool isWandering;
+
     private void Awake()
     {
         // Gets required components from the root character object.
         rb = GetComponent<Rigidbody2D>();
-        animator = GetComponent<Animator>();
+        RefreshAnimator();
         sortingGroup = GetComponent<SortingGroup>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         rb.rotation = 0f;
@@ -70,6 +88,8 @@ public class PlayerMovement : MonoBehaviour
             moveSpeed = cheatStats.MoveSpeed;
             attackSpeedMultiplier = cheatStats.AttackSpeedMultiplier;
         }
+
+        nextWanderDecisionTime = Time.time + Random.Range(minWanderInterval, maxWanderInterval);
     }
 
     private void Start()
@@ -85,9 +105,28 @@ public class PlayerMovement : MonoBehaviour
         }
 
         // Updates the animation state based on whether the enemy is stopped.
-        animator.SetBool("isMoving", !isStop && !isFrozen);
-        animator.SetBool("isAttacking", isStop && !isFrozen);
-        animator.speed = isFrozen ? 0f : (isStop ? attackSpeedMultiplier : 1f);
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            // Old-style enemies (Skeleton, HeroKnight) use bool parameters.
+            SafeSetBool("isMoving", !isStop && !isFrozen);
+            SafeSetBool("isAttacking", isStop && !isFrozen);
+
+            // New-style enemies (Shield, Support) use a Speed float.
+            float currentSpeed = (!isStop && !isFrozen) ? Mathf.Abs(moveSpeed) : 0f;
+            SafeSetFloat("Speed", currentSpeed);
+
+            // Shield enemy: tell the animator whether the shield is still up.
+            ShieldEnemy shield = GetComponent<ShieldEnemy>();
+            if (shield != null)
+            {
+                SafeSetBool("ShieldUp", shield.HasShield);
+            }
+
+            // Attacking plays at its own speed so slow bosses do not look frantic.
+            animator.speed = isFrozen ? 0f : (isStop ? attackSpeedMultiplier : 1f);
+        }
+
+        UpdateVerticalWanderState();
     }
 
     private void LateUpdate()
@@ -114,8 +153,17 @@ public class PlayerMovement : MonoBehaviour
 
         if (!hasCastlePath)
         {
-            // Safe fallback for test scenes without the gameplay castle.
-            rb.linearVelocity = new Vector2(moveSpeed, 0f);
+            // Safe fallback for test scenes without the gameplay castle. The
+            // optional wander only applies here, because the castle approach
+            // path already decides the enemy's Y for itself.
+            float vertical = 0f;
+            if (enableVerticalWander && isWandering)
+            {
+                vertical = currentVerticalVelocity;
+                ClampVerticalPosition(ref vertical);
+            }
+
+            rb.linearVelocity = new Vector2(moveSpeed, vertical);
             return;
         }
 
@@ -128,19 +176,154 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    private void UpdateVerticalWanderState()
+    {
+        if (!enableVerticalWander || isStop || isFrozen)
+        {
+            isWandering = false;
+            currentVerticalVelocity = 0f;
+            return;
+        }
+
+        if (isWandering)
+        {
+            if (Time.time >= wanderEndTime)
+            {
+                isWandering = false;
+                currentVerticalVelocity = 0f;
+                nextWanderDecisionTime = Time.time + Random.Range(minWanderInterval, maxWanderInterval);
+            }
+
+            return;
+        }
+
+        if (Time.time < nextWanderDecisionTime)
+        {
+            return;
+        }
+
+        // Not always — only sometimes start a short vertical drift.
+        if (Random.value <= wanderStartChance)
+        {
+            isWandering = true;
+            wanderEndTime = Time.time + Random.Range(minWanderDuration, maxWanderDuration);
+            float direction = Random.value < 0.5f ? -1f : 1f;
+            currentVerticalVelocity = direction * verticalWanderSpeed;
+        }
+        else
+        {
+            nextWanderDecisionTime = Time.time + Random.Range(minWanderInterval, maxWanderInterval);
+        }
+    }
+
+    private void ClampVerticalPosition(ref float verticalVelocity)
+    {
+        float y = rb.position.y;
+        if (y <= minY && verticalVelocity < 0f)
+        {
+            verticalVelocity = Mathf.Abs(verticalWanderSpeed);
+            currentVerticalVelocity = verticalVelocity;
+        }
+        else if (y >= maxY && verticalVelocity > 0f)
+        {
+            verticalVelocity = -Mathf.Abs(verticalWanderSpeed);
+            currentVerticalVelocity = verticalVelocity;
+        }
+    }
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
         // Stops the enemy when it collides with an object tagged as Wall.
         if (collision.gameObject.CompareTag("Wall"))
         {
+            isWandering = false;
+            currentVerticalVelocity = 0f;
             StopAtCastle(collision.collider.GetComponentInParent<CastleHealth>());
         }
+    }
+
+    /// <summary>
+    /// Re-finds the Animator this script should drive. Call it after swapping
+    /// visuals (e.g. the Magician turning into its demon form) so the new
+    /// child's Animator starts receiving isMoving / isAttacking / Speed.
+    /// </summary>
+    public void RefreshAnimator()
+    {
+        // EnemyBase leaves an empty Animator on the root while animated art keeps
+        // its controller on a visual child, so "the first Animator we find" is
+        // usually the wrong one. Prefer a visible Animator that has a controller.
+        Animator[] candidates = GetComponentsInChildren<Animator>(true);
+        Animator inactiveMatch = null;
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            Animator candidate = candidates[i];
+            if (candidate == null || candidate.runtimeAnimatorController == null)
+            {
+                continue;
+            }
+
+            if (candidate.gameObject.activeInHierarchy)
+            {
+                animator = candidate;
+                return;
+            }
+
+            if (inactiveMatch == null)
+            {
+                inactiveMatch = candidate;
+            }
+        }
+
+        // Nothing visible has a controller — fall back so the field is never null
+        // on prefabs that use a plain static sprite.
+        animator = inactiveMatch != null ? inactiveMatch : GetComponent<Animator>();
     }
 
     public float MoveSpeed
     {
         get => moveSpeed;
         set => moveSpeed = Mathf.Max(0f, value);
+    }
+
+    public bool EnableVerticalWander
+    {
+        get => enableVerticalWander;
+        set => enableVerticalWander = value;
+    }
+
+    private void SafeSetBool(string parameterName, bool value)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Bool && parameter.name == parameterName)
+            {
+                animator.SetBool(parameterName, value);
+                return;
+            }
+        }
+    }
+
+    private void SafeSetFloat(string parameterName, float value)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Float && parameter.name == parameterName)
+            {
+                animator.SetFloat(parameterName, value);
+                return;
+            }
+        }
     }
 
     public float AttackSpeedMultiplier
@@ -293,7 +476,11 @@ public class PlayerMovement : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;
         rb.rotation = 0f;
-        animator.SetBool("isMoving", false);
+
+        // Shield/Support controllers drive a Speed float and have no isMoving bool,
+        // so go through the guarded setter instead of poking the animator directly.
+        SafeSetBool("isMoving", false);
+        SafeSetFloat("Speed", 0f);
 
         EnemyAttack enemyAttack = GetComponentInChildren<EnemyAttack>();
         if (enemyAttack != null)

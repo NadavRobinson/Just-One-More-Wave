@@ -248,6 +248,9 @@ public class CheatMenuController : MonoBehaviour
             case CheatTab.Enemies:
                 GUILayout.Label("Enemies");
                 DrawEnemySection();
+                GUILayout.Space(12f);
+                GUILayout.Label("Boss / Combat");
+                DrawBossSection();
                 break;
         }
     }
@@ -965,6 +968,43 @@ public class CheatMenuController : MonoBehaviour
     private void SetStatus(string message)
     {
         statusMessage = message;
+    }
+
+    private void DrawBossSection()
+    {
+        if (GUILayout.Button("Kill All Enemies"))
+        {
+            EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (enemies[i] != null && !enemies[i].IsDead)
+                {
+                    enemies[i].TakeDamage(enemies[i].MaxHealth + enemies[i].CurrentHealth, DamageSourceType.True);
+                }
+            }
+
+            Debug.Log("Cheat: killed " + enemies.Length + " enemies.");
+        }
+
+        if (GUILayout.Button("Test Boss Announcement"))
+        {
+            BossWaveAnnouncement.ShowAnnouncement("Test Boss");
+        }
+
+        BossBase activeBoss = FindAnyObjectByType<BossBase>(FindObjectsInactive.Exclude);
+        if (activeBoss != null)
+        {
+            EnemyHealth bossHp = activeBoss.GetComponentInChildren<EnemyHealth>();
+            if (bossHp != null)
+            {
+                GUILayout.Label("Active boss: " + activeBoss.BossDisplayName +
+                    " (" + bossHp.CurrentHealth + "/" + bossHp.MaxHealth + ")");
+            }
+        }
+        else
+        {
+            GUILayout.Label("No boss alive.");
+        }
     }
 
     private void RefreshReferences()
