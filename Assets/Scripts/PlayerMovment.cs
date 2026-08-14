@@ -476,7 +476,11 @@ public class PlayerMovement : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;
         rb.rotation = 0f;
-        animator.SetBool("isMoving", false);
+
+        // Shield/Support controllers drive a Speed float and have no isMoving bool,
+        // so go through the guarded setter instead of poking the animator directly.
+        SafeSetBool("isMoving", false);
+        SafeSetFloat("Speed", 0f);
 
         EnemyAttack enemyAttack = GetComponentInChildren<EnemyAttack>();
         if (enemyAttack != null)

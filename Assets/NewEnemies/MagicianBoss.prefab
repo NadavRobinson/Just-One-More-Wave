@@ -137,7 +137,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.43, y: 3.1, z: 0}
-  m_LocalScale: {x: -10, y: 10, z: 1}
+  m_LocalScale: {x: -5, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8152111653051497708}
@@ -313,7 +313,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bossDisplayName: Boss
-  skeletonPrefab: {fileID: 0}
+  skeletonPrefab: {fileID: 6395471463117825170, guid: 9aca25b44f80fa44289c59864e22e9dc, type: 3}
   skeletonsPerSummon: 4
   summonInterval: 8
   disableAbilityDuration: 5
@@ -323,6 +323,11 @@ MonoBehaviour:
   form1Visual: {fileID: 3965867084593898487}
   form2Visual: {fileID: 6385029307873500925}
   form2ScaleMultiplier: 1.3
+  overrideForm2Collider: 1
+  form2ColliderRadius: 0.9
+  form2ColliderSize: {x: 1.6, y: 1.8}
+  form2ColliderOffset: {x: 0, y: 0}
+  form2AttackRangeRadius: 0
   form2ColliderScale: 1.3
   form2HealthMultiplier: 1.5
   form2DisplayName: Demon Magician

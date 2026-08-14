@@ -18,6 +18,12 @@ public class EnemyAttack : MonoBehaviour
     private float freezeEndTime;
     private float nextTimedAttackTime;
 
+    // The castle's trigger collider is far wider than the castle itself, so simply
+    // overlapping it is not proof the enemy arrived. Timed attacks wait until the
+    // movement script confirms arrival, otherwise enemies damage the castle from
+    // across the map while still running.
+    private bool hasReachedCastle;
+
     private void Awake()
     {
         configuredDamage = damage;
@@ -47,7 +53,7 @@ public class EnemyAttack : MonoBehaviour
             isFrozen = false;
         }
 
-        if (currentTargetHealth == null)
+        if (!hasReachedCastle || currentTargetHealth == null)
         {
             return;
         }
@@ -100,6 +106,7 @@ public class EnemyAttack : MonoBehaviour
         if (leavingCastleHealth == currentTargetHealth)
         {
             currentTargetHealth = null;
+            hasReachedCastle = false;
 
             Debug.Log("Wall left enemy attack range: " + collision.gameObject.name);
         }
@@ -112,11 +119,23 @@ public class EnemyAttack : MonoBehaviour
         AttackTarget();
     }
 
+    /// <summary>
+    /// Called by the movement script once the enemy has actually stopped at the
+    /// castle. This is what unlocks timed attacks.
+    /// </summary>
     public void SetCastleTarget(CastleHealth castleHealth)
     {
         if (castleHealth != null)
         {
             currentTargetHealth = castleHealth;
+        }
+
+        if (!hasReachedCastle)
+        {
+            hasReachedCastle = true;
+
+            // Wind up rather than hitting on the very frame of arrival.
+            nextTimedAttackTime = Time.time + Mathf.Max(0f, firstAttackDelay);
         }
     }
 
