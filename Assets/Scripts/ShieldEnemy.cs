@@ -117,8 +117,11 @@ public class ShieldEnemy : MonoBehaviour
             BreakShield();
         }
 
-        // Leftover only if reduced damage exceeded remaining shield.
-        return reducedDamage - absorbed;
+        // The shield fully absorbs any tower hit that lands while it is up.
+        // Overkill damage that breaks the shield is discarded rather than
+        // spilling onto the red HP bar — the HP bar only starts taking tower
+        // damage from the next hit, once the shield is already gone.
+        return 0;
     }
 
     private void BreakShield()
