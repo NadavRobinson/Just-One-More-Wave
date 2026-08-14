@@ -297,8 +297,10 @@ public class MainMenuController : MonoBehaviour
         bodyText.lineSpacing = 6f;
         // Section headers are drawn larger and in the menu's gold accent so
         // they read as distinct headings above each block of body text.
-        const string headerOpen = "<size=42><b><color=#E9C978>";
-        const string headerClose = "</color></b></size>";
+        // Bangers has no real bold face, so <b> dilates the SDF and smears the
+        // thick strokes — size + gold accent already make these read as headings.
+        const string headerOpen = "<size=42><color=#E9C978>";
+        const string headerClose = "</color></size>";
         bodyText.text =
             headerOpen + "GOAL" + headerClose + "\n" +
             "Defend your castle from the waves of enemies marching in from the left. Survive as long as you can!\n\n" +
