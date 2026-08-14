@@ -30,6 +30,8 @@ public class BossHealthBarUI : MonoBehaviour
     private float _hideDelayTimer;
     private const float HIDE_DELAY = 2f;
 
+    private static Sprite _whiteSprite;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoCreate()
     {
@@ -141,10 +143,29 @@ public class BossHealthBarUI : MonoBehaviour
 
         image = go.GetComponent<Image>();
         image.color = color;
+        // A Filled image only clips to fillAmount when it has a sprite to clip.
+        // Without one, Unity draws a plain quad and fillAmount is ignored — which
+        // is why the bar's number changed but the fill never visibly moved.
+        image.sprite = GetWhiteSprite();
         image.type = Image.Type.Filled;
         image.fillMethod = Image.FillMethod.Horizontal;
         image.fillOrigin = (int)Image.OriginHorizontal.Left;
         image.fillAmount = 1f;
+    }
+
+    private static Sprite GetWhiteSprite()
+    {
+        if (_whiteSprite != null)
+        {
+            return _whiteSprite;
+        }
+
+        var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        texture.SetPixel(0, 0, Color.white);
+        texture.Apply();
+
+        _whiteSprite = Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+        return _whiteSprite;
     }
 
     public static void RegisterBoss(EnemyHealth bossHealth, BossBase bossBase)
