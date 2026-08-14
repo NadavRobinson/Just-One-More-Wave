@@ -661,6 +661,6 @@ MonoBehaviour:
   unshieldedSpeedMultiplier: 1.75
   shieldedVisual: {fileID: 577243874814232354}
   unshieldedVisual: {fileID: 747239169267510409}
-  shieldBarRoot: {fileID: 0}
-  shieldFill: {fileID: 957774254935608939}
-  healthBarRoot: {fileID: 6786659760236498533}
+  shieldBarRoot: {fileID: 6786659760236498533}
+  shieldFill: {fileID: 349192895041768957}
+  healthBarRoot: {fileID: 0}
