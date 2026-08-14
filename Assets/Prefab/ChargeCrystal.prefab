@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6773784280765380951}
   - component: {fileID: 806794474525414241}
   - component: {fileID: 1731436220360241607}
+  - component: {fileID: 1731436220360241608}
   m_Layer: 3
   m_Name: ChargeCrystal
   m_TagString: Enemy
@@ -146,3 +147,20 @@ MonoBehaviour:
   freezeOverlayPadding: {x: 0.2, y: 0.2}
   freezeOverlayOffset: {x: -0.24, y: 0}
   freezeOverlayExtraSize: {x: 1.5, y: 1.25}
+--- !u!114 &1731436220360241608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5990426458154705013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d97a6d84782b4225bca0322111c27680, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  barSize: {x: 0.75, y: 0.12}
+  verticalOffset: 0.25
+  backgroundColor: {r: 0.06, g: 0.06, b: 0.08, a: 0.85}
+  fillColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
+  border: 0.02
