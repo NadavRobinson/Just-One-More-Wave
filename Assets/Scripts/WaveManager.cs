@@ -333,6 +333,91 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Display names of every regular enemy prefab wired into this wave manager,
+    /// so the cheat menu can list one spawn button per prefab.
+    /// </summary>
+    public string[] GetEnemyPrefabNamesForCheat()
+    {
+        return GetPrefabNames(enemyPrefab);
+    }
+
+    /// <summary>
+    /// Display names of every boss prefab wired into this wave manager.
+    /// </summary>
+    public string[] GetBossPrefabNamesForCheat()
+    {
+        return GetPrefabNames(bossPrefabs);
+    }
+
+    private static string[] GetPrefabNames(GameObject[] prefabs)
+    {
+        if (prefabs == null)
+        {
+            return new string[0];
+        }
+
+        string[] names = new string[prefabs.Length];
+        for (int i = 0; i < prefabs.Length; i++)
+        {
+            names[i] = prefabs[i] != null ? prefabs[i].name : "(missing)";
+        }
+
+        return names;
+    }
+
+    /// <summary>
+    /// Spawns a specific regular enemy prefab by its index in <see cref="enemyPrefab"/>,
+    /// applying wave scaling and counting it toward the active wave.
+    /// </summary>
+    public bool SpawnEnemyByIndexForCheat(int index)
+    {
+        if (enemySpawner == null || enemyPrefab == null ||
+            index < 0 || index >= enemyPrefab.Length || enemyPrefab[index] == null)
+        {
+            return false;
+        }
+
+        GameObject spawnedEnemy = enemySpawner.SpawnEnemy(enemyPrefab[index]);
+        if (spawnedEnemy == null)
+        {
+            return false;
+        }
+
+        ApplyWaveScaling(spawnedEnemy);
+        enemiesSpawned++;
+        enemiesAlive++;
+        return true;
+    }
+
+    /// <summary>
+    /// Spawns a specific boss prefab by its index in <see cref="bossPrefabs"/>,
+    /// mirroring the boss-wave path (scaling, wave tracking and announcement).
+    /// </summary>
+    public bool SpawnBossByIndexForCheat(int index)
+    {
+        if (enemySpawner == null || bossPrefabs == null ||
+            index < 0 || index >= bossPrefabs.Length || bossPrefabs[index] == null)
+        {
+            return false;
+        }
+
+        GameObject spawnedBoss = enemySpawner.SpawnEnemy(bossPrefabs[index]);
+        if (spawnedBoss == null)
+        {
+            return false;
+        }
+
+        ApplyWaveScaling(spawnedBoss);
+        enemiesSpawned++;
+        enemiesAlive++;
+
+        BossBase boss = spawnedBoss.GetComponentInChildren<BossBase>();
+        string bossName = boss != null ? boss.BossDisplayName : null;
+        BossWaveAnnouncement.ShowAnnouncement(bossName);
+        return true;
+    }
+
     public bool SpawnEnemyForCheat(EnemyCheatType enemyType)
     {
         if (enemySpawner == null || enemyPrefab == null)
