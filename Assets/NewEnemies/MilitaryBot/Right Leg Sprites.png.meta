@@ -360,7 +360,16 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Right Leg Sprites_0: -1730766150553438200
+      Right Leg Sprites_1: -9215862816984089777
+      Right Leg Sprites_2: 3144579475060271554
+      Right Leg Sprites_3: 236517763228215998
+      Right Leg Sprites_4: 7203038714047268231
+      Right Leg Sprites_5: -8699481619391351648
+      Right Leg Sprites_6: 8422255158617721952
+      Right Leg Sprites_7: 3097724663349388790
+      Right Leg Sprites_8: 3969161043451427412
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

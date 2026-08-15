@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
 
 /// <summary>
@@ -19,12 +18,19 @@ public class SupportEnemy : MonoBehaviour
     private float nextSupportTime;
     private EnemyHealth selfHealth;
     private EnemyEffects selfEffects;
-    private readonly HashSet<PlayerMovement> buffedAllies = new HashSet<PlayerMovement>();
+    private SupportPulseEffect pulseEffect;
 
     private void Awake()
     {
         selfHealth = GetComponentInChildren<EnemyHealth>();
         selfEffects = GetComponentInChildren<EnemyEffects>();
+
+        pulseEffect = GetComponentInChildren<SupportPulseEffect>();
+        if (pulseEffect == null)
+        {
+            pulseEffect = gameObject.AddComponent<SupportPulseEffect>();
+        }
+
         nextSupportTime = Time.time + firstSupportDelay;
     }
 
@@ -37,49 +43,79 @@ public class SupportEnemy : MonoBehaviour
 
         if (Time.time >= nextSupportTime)
         {
-            ProvideSupport();
+            bool buffedAnyone = ProvideSupport();
             nextSupportTime = Time.time + supportInterval;
 
-            // Green flash to show the wizard is casting the support pulse.
-            if (selfEffects != null)
+            // Only react (flash + emanating ring) when the pulse actually reached
+            // an ally, so the wizard does nothing visible when no one is in range.
+            if (buffedAnyone)
             {
-                selfEffects.PlaySupportFlash();
+                if (selfEffects != null)
+                {
+                    selfEffects.PlaySupportFlash();
+                }
+
+                if (pulseEffect != null)
+                {
+                    pulseEffect.Play();
+                }
             }
         }
     }
 
-    private void ProvideSupport()
+    /// <summary>
+    /// Resolves a collider to a valid ally EnemyHealth (skipping self, bosses,
+    /// dead, and non-wave enemies), or null if it is not a supportable ally.
+    /// </summary>
+    private EnemyHealth IsSupportableAlly(Collider2D col)
+    {
+        if (col == null)
+        {
+            return null;
+        }
+
+        EnemyHealth allyHealth = col.GetComponentInParent<EnemyHealth>();
+        if (allyHealth == null)
+        {
+            allyHealth = col.GetComponentInChildren<EnemyHealth>();
+        }
+
+        if (allyHealth == null || allyHealth == selfHealth)
+        {
+            return null;
+        }
+
+        if (col.GetComponentInParent<BossBase>() != null)
+        {
+            return null;
+        }
+
+        if (allyHealth.IsDead || !allyHealth.CountsTowardWave)
+        {
+            return null;
+        }
+
+        return allyHealth;
+    }
+
+    /// <summary>
+    /// Runs a support pulse. Returns true if at least one ally was healed/buffed.
+    /// </summary>
+    private bool ProvideSupport()
     {
         Collider2D[] colliders = Physics2D.OverlapCircleAll(transform.position, supportRadius);
         HashSet<EnemyHealth> healedAllies = new HashSet<EnemyHealth>();
+        bool buffedAnyone = false;
 
         for (int i = 0; i < colliders.Length; i++)
         {
             Collider2D col = colliders[i];
-            if (col == null)
-            {
-                continue;
-            }
 
-            // Skip self
-            if (col.transform.root == transform.root)
-            {
-                continue;
-            }
-
-            // Never support bosses
-            if (col.GetComponentInParent<BossBase>() != null)
-            {
-                continue;
-            }
-
-            EnemyHealth allyHealth = col.GetComponentInParent<EnemyHealth>();
+            // Self, bosses, dead, and non-wave enemies are filtered here. Enemies
+            // can share a common scene-hierarchy root, so identity is by the owning
+            // EnemyHealth (see IsSupportableAlly), not transform.root.
+            EnemyHealth allyHealth = IsSupportableAlly(col);
             if (allyHealth == null)
-            {
-                allyHealth = col.GetComponentInChildren<EnemyHealth>();
-            }
-
-            if (allyHealth == null || allyHealth.IsDead || !allyHealth.CountsTowardWave)
             {
                 continue;
             }
@@ -88,36 +124,20 @@ public class SupportEnemy : MonoBehaviour
             {
                 int healedTo = Mathf.Min(allyHealth.MaxHealth, allyHealth.CurrentHealth + healAmount);
                 allyHealth.SetCurrentHealth(healedTo);
+                buffedAnyone = true;
             }
 
+            // The ally owns the buff timer/restoration, so it correctly expires
+            // even if this support enemy dies before the buff runs out.
             PlayerMovement allyMovement = col.GetComponentInParent<PlayerMovement>();
-            if (allyMovement != null && !buffedAllies.Contains(allyMovement))
+            if (allyMovement != null)
             {
-                StartCoroutine(SpeedBuffRoutine(allyMovement));
+                allyMovement.ApplySpeedBuff(speedBuffMultiplier, speedBuffDuration);
+                buffedAnyone = true;
             }
         }
-    }
 
-    private IEnumerator SpeedBuffRoutine(PlayerMovement movement)
-    {
-        if (movement == null)
-        {
-            yield break;
-        }
-
-        buffedAllies.Add(movement);
-        float originalSpeed = movement.MoveSpeed;
-        movement.MoveSpeed = originalSpeed * speedBuffMultiplier;
-
-        yield return new WaitForSeconds(speedBuffDuration);
-
-        if (movement != null)
-        {
-            // Restore only if we still own this buff (simple non-stacking design).
-            movement.MoveSpeed = originalSpeed;
-        }
-
-        buffedAllies.Remove(movement);
+        return buffedAnyone;
     }
 
     private void OnDrawGizmosSelected()

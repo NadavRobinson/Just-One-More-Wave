@@ -104,6 +104,11 @@ public class PlayerMovement : MonoBehaviour
             SetFrozen(false);
         }
 
+        if (hasActiveSpeedBuff && Time.time >= speedBuffEndTime)
+        {
+            RemoveSpeedBuff();
+        }
+
         // Updates the animation state based on whether the enemy is stopped.
         if (animator != null && animator.runtimeAnimatorController != null)
         {
@@ -286,6 +291,71 @@ public class PlayerMovement : MonoBehaviour
         set => moveSpeed = Mathf.Max(0f, value);
     }
 
+    // Active speed buff (e.g. from a SupportEnemy). Applied as a multiplier so it
+    // composes with base-speed changes that can happen mid-buff (shield break,
+    // cheat overrides). The timer runs on this enemy, so the buff always expires
+    // and restores even if the source that granted it is destroyed first.
+    private float activeSpeedBuffMultiplier = 1f;
+    private float speedBuffEndTime;
+    private bool hasActiveSpeedBuff;
+    private BuffArrowsEffect buffArrows;
+
+    /// <summary>
+    /// Applies (or refreshes) a temporary movement-speed buff. Non-stacking: a
+    /// second call replaces the current buff and restarts its timer.
+    /// </summary>
+    public void ApplySpeedBuff(float multiplier, float duration)
+    {
+        if (multiplier <= 0f || duration <= 0f)
+        {
+            return;
+        }
+
+        // Remove any buff currently in effect before applying the new one so the
+        // multiplier never compounds on top of itself.
+        RemoveSpeedBuff();
+
+        moveSpeed *= multiplier;
+        activeSpeedBuffMultiplier = multiplier;
+        speedBuffEndTime = Time.time + duration;
+        hasActiveSpeedBuff = true;
+
+        ShowBuffArrows();
+    }
+
+    private void RemoveSpeedBuff()
+    {
+        if (!hasActiveSpeedBuff)
+        {
+            return;
+        }
+
+        moveSpeed /= activeSpeedBuffMultiplier;
+        activeSpeedBuffMultiplier = 1f;
+        hasActiveSpeedBuff = false;
+
+        if (buffArrows != null)
+        {
+            buffArrows.Hide();
+        }
+    }
+
+    private void ShowBuffArrows()
+    {
+        // Lazily attach the cosmetic arrows the first time this enemy is buffed,
+        // so no prefab needs to carry the component up front.
+        if (buffArrows == null)
+        {
+            buffArrows = GetComponentInChildren<BuffArrowsEffect>();
+            if (buffArrows == null)
+            {
+                buffArrows = gameObject.AddComponent<BuffArrowsEffect>();
+            }
+        }
+
+        buffArrows.Show();
+    }
+
     public bool EnableVerticalWander
     {
         get => enableVerticalWander;
@@ -386,6 +456,21 @@ public class PlayerMovement : MonoBehaviour
         float bottomAmount = 1f - topAmount;
         float dipY = Mathf.Lerp(pathStart.y - TopLaneDip, BottomLaneDipY, bottomAmount);
         pathDip = new Vector2(PathDipX, dipY);
+
+        // The dip-based sweep is built for enemies that spawn at the far-left lane.
+        // Enemies that start already to the right of PathDipX (e.g. skeletons the
+        // magician boss summons next to the castle) would otherwise be dragged back
+        // out to the dip and down to BottomLaneDipY first. For them, skip the dip
+        // and glide straight from the spawn point to the attack target.
+        if (pathStart.x > PathDipX)
+        {
+            pathDip = pathStart;
+            descentProgressFraction = 0f;
+            pathLength = EstimateSmoothSegmentLength(pathStart, pathTarget);
+            pathProgress = 0f;
+            hasCastlePath = pathLength > 0.001f;
+            return;
+        }
 
         float descentLength = EstimateSmoothSegmentLength(pathStart, pathDip);
         float ascentLength = EstimateSmoothSegmentLength(pathDip, pathTarget);

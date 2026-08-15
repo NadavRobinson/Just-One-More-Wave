@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4906360371973992918}
   - component: {fileID: 1117108436306085770}
+  - component: {fileID: 8498324965198282897}
   m_Layer: 3
   m_Name: Visual_Shielded
   m_TagString: Enemy
@@ -76,7 +77,7 @@ SpriteRenderer:
   m_SortingLayerID: 2005255655
   m_SortingLayer: 4
   m_SortingOrder: 0
-  m_Sprite: {fileID: -1385925284452713728, guid: 6b48c5328ab66c345917559682b3d018, type: 3}
+  m_Sprite: {fileID: 412434694075372973, guid: 28d7912effb18bc4aa1ac88f6723032c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -87,6 +88,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!95 &8498324965198282897
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 577243874814232354}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b926f8b2561bf544a841866fc5661dab, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &747239169267510409
 GameObject:
   m_ObjectHideFlags: 0
@@ -97,6 +120,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4912284033777840024}
   - component: {fileID: 1934039949073114657}
+  - component: {fileID: 1934039949073114658}
   m_Layer: 3
   m_Name: Visual_Unshielded
   m_TagString: Enemy
@@ -174,6 +198,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!95 &1934039949073114658
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 747239169267510409}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cbcbfcda5b929944d9a2eca32dbb6b8f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1691426388008028800
 GameObject:
   m_ObjectHideFlags: 0
@@ -389,6 +435,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 5.2
       objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: useFadeDeath
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: useAnimatorDeath
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: deathFadeDuration
+      value: 1.1
+      objectReference: {fileID: 0}
     - target: {fileID: 1395648214570637696, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: moveSpeed
       value: 0.6
@@ -404,7 +462,7 @@ PrefabInstance:
     - target: {fileID: 2624233910643213681, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 3c2a5b7097b0fe44394328c0bdb9252e, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 3553907377469403179, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Constraints
       value: 2
@@ -428,6 +486,10 @@ PrefabInstance:
     - target: {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Offset.y
       value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6211993830717898621, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_LocalScale.x
@@ -591,11 +653,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9192044241259208350, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0.03
+      value: -0.154
       objectReference: {fileID: 0}
     - target: {fileID: 9192044241259208350, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 1.456
+      value: 1.073
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -619,17 +681,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 9192044241259208350, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
   m_PrefabInstance: {fileID: 8583920862726934351}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &957774254935608939 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8821008057876398372, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
-  m_PrefabInstance: {fileID: 8583920862726934351}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &2383910475562545202 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6211993830717898621, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
@@ -661,6 +712,6 @@ MonoBehaviour:
   unshieldedSpeedMultiplier: 1.75
   shieldedVisual: {fileID: 577243874814232354}
   unshieldedVisual: {fileID: 747239169267510409}
-  shieldBarRoot: {fileID: 0}
-  shieldFill: {fileID: 957774254935608939}
-  healthBarRoot: {fileID: 6786659760236498533}
+  shieldBarRoot: {fileID: 6786659760236498533}
+  shieldFill: {fileID: 349192895041768957}
+  healthBarRoot: {fileID: 0}

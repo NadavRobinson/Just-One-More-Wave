@@ -435,7 +435,19 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      crystal_dark_64x64_12f_20d_0: -6494602100015370040
+      crystal_dark_64x64_12f_20d_1: 7790692659861136590
+      crystal_dark_64x64_12f_20d_10: -7633816101852558350
+      crystal_dark_64x64_12f_20d_11: -4865808061413396333
+      crystal_dark_64x64_12f_20d_2: 9080063750647916696
+      crystal_dark_64x64_12f_20d_3: -6811927595005519386
+      crystal_dark_64x64_12f_20d_4: 2274729910904211424
+      crystal_dark_64x64_12f_20d_5: 3527287123828360642
+      crystal_dark_64x64_12f_20d_6: -37709509322326489
+      crystal_dark_64x64_12f_20d_7: -6941817587134084521
+      crystal_dark_64x64_12f_20d_8: 6022861973840989685
+      crystal_dark_64x64_12f_20d_9: -3060784333680976302
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

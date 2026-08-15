@@ -23,11 +23,18 @@ public class BowWeapon : Weapon
         defenderStats = GetComponent<DefenderAttack>();
     }
 
-    public override void Shoot(Vector3 fireDirection)
+    public override void Shoot(Vector3 targetPoint)
     {
         if (firePoint == null && presentationFirePoint == null) return;
 
         Vector3 projectileOrigin = GetProjectileOrigin();
+
+        // Aim from the actual spawn point toward the crosshair so the shot
+        // lands on the target even when the fire point is offset from the player.
+        targetPoint.z = 0f;
+        Vector3 aimOrigin = projectileOrigin;
+        aimOrigin.z = 0f;
+        Vector3 fireDirection = (targetPoint - aimOrigin).normalized;
 
         // Get the upgraded damage and range, or default to 1 and 5
         int currentDamage = defenderStats != null ? defenderStats.Damage : 1;

@@ -33,18 +33,13 @@ public class PlayerShooting : MonoBehaviour
     {
         if (equippedWeapon == null) return;
 
-        // 1. Find exactly where the mouse is in the world
+        // Find exactly where the mouse (crosshair) is in the world.
         Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         mousePosition.z = 0f;
 
-        // 2. Find exactly where we are
-        Vector3 myPosition = transform.position;
-        myPosition.z = 0f;
-
-        // 3. Calculate the direction from us to the mouse
-        Vector3 aimDirection = (mousePosition - myPosition).normalized;
-
-        // 4. Tell the equipped weapon to shoot in that direction!
-        equippedWeapon.Shoot(aimDirection);
+        // Tell the equipped weapon to shoot toward the crosshair. The weapon
+        // computes the aim direction from its own fire point so the shot lands
+        // on the crosshair regardless of where the muzzle sits.
+        equippedWeapon.Shoot(mousePosition);
     }
 }

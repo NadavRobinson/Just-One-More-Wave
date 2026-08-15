@@ -72,8 +72,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_UiScaleMode: 0
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
@@ -95,8 +95,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
   m_BlockingMask:
@@ -157,8 +157,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.7081224, g: 0.745283, b: 0, a: 1}
   m_RaycastTarget: 1
@@ -269,8 +269,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.23529413, g: 0.23529413, b: 0.23529413, a: 1}
   m_RaycastTarget: 1
@@ -401,7 +401,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -70352441756953482, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: healthFill
-      value:
+      value: 
       objectReference: {fileID: 6984194330454178295}
     - target: {fileID: -70352441756953482, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: freezeOverlayExtraSize.x
@@ -419,6 +419,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 5.2
       objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: useFadeDeath
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: useAnimatorDeath
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: deathFadeDuration
+      value: 1.1
+      objectReference: {fileID: 0}
     - target: {fileID: 1395648214570637696, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: moveSpeed
       value: 3
@@ -429,7 +441,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2624233910643213681, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Controller
-      value:
+      value: 
       objectReference: {fileID: 9100000, guid: 3c2a5b7097b0fe44394328c0bdb9252e, type: 2}
     - target: {fileID: 3558591469369097991, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Name

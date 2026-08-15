@@ -573,6 +573,62 @@ public class CheatMenuController : MonoBehaviour
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
         }
+
+        GUILayout.Space(12f);
+        DrawSpawnAnyPrefabSection();
+    }
+
+    private void DrawSpawnAnyPrefabSection()
+    {
+        GUILayout.Label("Spawn Any Prefab (debug)");
+
+        if (waveManager == null)
+        {
+            GUILayout.Label("Wave manager not found.");
+            return;
+        }
+
+        GUILayout.BeginVertical(GUI.skin.box);
+        GUILayout.Label("Enemies");
+        string[] enemyNames = waveManager.GetEnemyPrefabNamesForCheat();
+        if (enemyNames.Length == 0)
+        {
+            GUILayout.Label("No enemy prefabs assigned on the Wave Manager.");
+        }
+        else
+        {
+            for (int i = 0; i < enemyNames.Length; i++)
+            {
+                if (GUILayout.Button("Spawn " + enemyNames[i]))
+                {
+                    SetStatus(waveManager.SpawnEnemyByIndexForCheat(i)
+                        ? "Spawned " + enemyNames[i] + "."
+                        : "Could not spawn " + enemyNames[i] + ".");
+                }
+            }
+        }
+        GUILayout.EndVertical();
+
+        GUILayout.BeginVertical(GUI.skin.box);
+        GUILayout.Label("Bosses");
+        string[] bossNames = waveManager.GetBossPrefabNamesForCheat();
+        if (bossNames.Length == 0)
+        {
+            GUILayout.Label("No boss prefabs assigned on the Wave Manager.");
+        }
+        else
+        {
+            for (int i = 0; i < bossNames.Length; i++)
+            {
+                if (GUILayout.Button("Spawn " + bossNames[i]))
+                {
+                    SetStatus(waveManager.SpawnBossByIndexForCheat(i)
+                        ? "Spawned " + bossNames[i] + "."
+                        : "Could not spawn " + bossNames[i] + ".");
+                }
+            }
+        }
+        GUILayout.EndVertical();
     }
 
     private void ApplyWaveSettings()

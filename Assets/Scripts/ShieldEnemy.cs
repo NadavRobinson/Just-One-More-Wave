@@ -117,8 +117,11 @@ public class ShieldEnemy : MonoBehaviour
             BreakShield();
         }
 
-        // Leftover only if reduced damage exceeded remaining shield.
-        return reducedDamage - absorbed;
+        // The shield fully absorbs any tower hit that lands while it is up.
+        // Overkill damage that breaks the shield is discarded rather than
+        // spilling onto the red HP bar — the HP bar only starts taking tower
+        // damage from the next hit, once the shield is already gone.
+        return 0;
     }
 
     private void BreakShield()
@@ -152,6 +155,15 @@ public class ShieldEnemy : MonoBehaviour
         if (unshieldedVisual != null)
         {
             unshieldedVisual.SetActive(!hasShield);
+        }
+
+        // The shielded and unshielded visuals each carry their own Animator, so
+        // after swapping which one is active PlayerMovement must re-pick the live
+        // Animator — otherwise it keeps driving the now-inactive visual and the
+        // newly shown one never animates. Mirrors MagicianBoss's form swap.
+        if (movement != null)
+        {
+            movement.RefreshAnimator();
         }
 
         if (shieldBarRoot != null)

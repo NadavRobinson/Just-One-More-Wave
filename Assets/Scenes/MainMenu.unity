@@ -8268,27 +8268,28 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<size=34><b><color=#E9C978>DEVELOPMENT TEAM</color></b></size>\n\n<b><color=#F3E4B3>KoKaTiM1</color></b> 
+  m_text: "<size=34><color=#E9C978>DEVELOPMENT TEAM</color></size>\n\n<color=#F3E4B3>KoKaTiM1</color> 
     \u2014  Gameplay systems and UI\nAbilities and HUD, pause flow, defender roster,
-    unique defender attacks, shop and cheat-tool integration.\n\n<b><color=#F3E4B3>Nadav
-    Robinson</color></b>  \u2014  Menus, audio and presentation\nMain Menu, How to
-    Play, audio systems, effects and ongoing visual presentation work.\n\n<b><color=#F3E4B3>Yuval
-    Cohen</color></b>  \u2014  Combat and progression\nCrosshair shooting, settings,
-    upgrade-card mechanics, enemy additions and boss encounters.\n\n<b><color=#F3E4B3>Sawsan
-    Iyad</color></b>  \u2014  Game flow and transitions\nEndless-survival defeat
-    flow, end-state UI and screen/panel transition work.\n\n<b><color=#F3E4B3>YARDEN
-    BEN-TAL</color></b>  \u2014  VISUAL DESIGN AND ART DIRECTION\nENVIRONMENT DESIGN,
-    UI/UX POLISH, DEFENDER VISUALS, AMBIENT EFFECTS AND VISUAL INTEGRATION.\n\n<size=34><b><color=#E9C978>ART,
-    AUDIO & TOOLS</color></b></size>\n\nUnity Engine and TextMesh Pro  \u2014  Unity
+    unique defender attacks, shop and cheat-tool integration.\n\n<color=#F3E4B3>Nadav
+    Robinson</color>  \u2014  Menus, audio, enemies and polish\nMain Menu and How to
+    Play, audio and effects systems, enemy/boss animations, hitboxes and health bars,
+    plus combat and UI polish.\n\n<color=#F3E4B3>Yuval
+    Cohen</color>  \u2014  Combat and progression\nCrosshair shooting, settings,
+    upgrade-card mechanics, enemy additions and boss encounters.\n\n<color=#F3E4B3>Sawsan
+    Iyad</color>  \u2014  Game flow and transitions\nEndless-survival defeat flow,
+    end-state UI and screen/panel transition work.\n\n<color=#F3E4B3>YARDEN BEN-TAL</color> 
+    \u2014  VISUAL DESIGN AND ART DIRECTION\nENVIRONMENT DESIGN, UI/UX POLISH, DEFENDER
+    VISUALS, AMBIENT EFFECTS AND VISUAL INTEGRATION.\n\n<size=34><color=#E9C978>ART,
+    AUDIO & TOOLS</color></size>\n\nUnity Engine and TextMesh Pro  \u2014  Unity
     Technologies\n2D background package and Sofija font reference  \u2014  CraftPix
     / DaFont; license notes bundled with the project\nBow and Arrow Asset  \u2014 
     \xA9 2016 Digital Ruby, LLC (Jeff Johnson)\n2D Simple Cute Characters  \u2014 
     Jovial Games\n2D Mega Pack  \u2014  Brackeys\nAdditional character, environment,
     effect and audio packages are retained with their original project files and
-    documentation.\n\n<size=34><b><color=#E9C978>SPECIAL THANKS</color></b></size>\n\nAzrieli
+    documentation.\n\n<size=34><color=#E9C978>SPECIAL THANKS</color></size>\n\nAzrieli
     College of Engineering and the Unity course staff.\nEveryone who tested, reviewed
     and helped polish Just One More Wave.\n\nCredits reflect GitHub issue ownership
-    and completed work as of July 2026. Names, roles and third-party attribution
+    and completed work as of August 2026. Names, roles and third-party attribution
     details will be updated as remaining work is completed."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}

@@ -160,7 +160,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      CrosshairVisual_0: -2875521942695448375
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

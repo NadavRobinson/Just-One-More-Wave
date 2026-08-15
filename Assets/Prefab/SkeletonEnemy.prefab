@@ -1447,6 +1447,22 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 16.27
       objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: deathTrigger
+      value: DeathTrigger
+      objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: useFadeDeath
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: useAnimatorDeath
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1122334455667788990, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: deathFadeDuration
+      value: 1.1
+      objectReference: {fileID: 0}
     - target: {fileID: 1395648214570637696, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: moveSpeed
       value: 1

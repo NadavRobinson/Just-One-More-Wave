@@ -66,7 +66,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -285,7 +285,13 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Attack 2_0: -3504445768780078300
+      Attack 2_1: -4719016525697344907
+      Attack 2_2: -8162710234889106271
+      Attack 2_3: -3928759291754492119
+      Attack 2_4: -5776505670068589035
+      Attack 2_5: -8035047976743249100
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
