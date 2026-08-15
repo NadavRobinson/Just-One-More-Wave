@@ -61,8 +61,16 @@ public class SupportEnemy : MonoBehaviour
                 continue;
             }
 
-            // Skip self
-            if (col.transform.root == transform.root)
+            EnemyHealth allyHealth = col.GetComponentInParent<EnemyHealth>();
+            if (allyHealth == null)
+            {
+                allyHealth = col.GetComponentInChildren<EnemyHealth>();
+            }
+
+            // Skip self. Enemies can share a common scene-hierarchy root (they get
+            // parented under one spawn container), so transform.root is not a reliable
+            // identity check -- compare the owning EnemyHealth instead.
+            if (allyHealth == selfHealth)
             {
                 continue;
             }
@@ -71,12 +79,6 @@ public class SupportEnemy : MonoBehaviour
             if (col.GetComponentInParent<BossBase>() != null)
             {
                 continue;
-            }
-
-            EnemyHealth allyHealth = col.GetComponentInParent<EnemyHealth>();
-            if (allyHealth == null)
-            {
-                allyHealth = col.GetComponentInChildren<EnemyHealth>();
             }
 
             if (allyHealth == null || allyHealth.IsDead || !allyHealth.CountsTowardWave)
