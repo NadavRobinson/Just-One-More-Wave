@@ -298,6 +298,7 @@ public class PlayerMovement : MonoBehaviour
     private float activeSpeedBuffMultiplier = 1f;
     private float speedBuffEndTime;
     private bool hasActiveSpeedBuff;
+    private BuffArrowsEffect buffArrows;
 
     /// <summary>
     /// Applies (or refreshes) a temporary movement-speed buff. Non-stacking: a
@@ -318,6 +319,8 @@ public class PlayerMovement : MonoBehaviour
         activeSpeedBuffMultiplier = multiplier;
         speedBuffEndTime = Time.time + duration;
         hasActiveSpeedBuff = true;
+
+        ShowBuffArrows();
     }
 
     private void RemoveSpeedBuff()
@@ -330,6 +333,27 @@ public class PlayerMovement : MonoBehaviour
         moveSpeed /= activeSpeedBuffMultiplier;
         activeSpeedBuffMultiplier = 1f;
         hasActiveSpeedBuff = false;
+
+        if (buffArrows != null)
+        {
+            buffArrows.Hide();
+        }
+    }
+
+    private void ShowBuffArrows()
+    {
+        // Lazily attach the cosmetic arrows the first time this enemy is buffed,
+        // so no prefab needs to carry the component up front.
+        if (buffArrows == null)
+        {
+            buffArrows = GetComponentInChildren<BuffArrowsEffect>();
+            if (buffArrows == null)
+            {
+                buffArrows = gameObject.AddComponent<BuffArrowsEffect>();
+            }
+        }
+
+        buffArrows.Show();
     }
 
     public bool EnableVerticalWander

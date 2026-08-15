@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -77,8 +78,22 @@ public class EnemyEffects : MonoBehaviour
 
     private void Awake()
     {
-        // Collect every sprite renderer so the flash works on multi-part enemies.
-        spriteRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+        // Collect every sprite renderer so the flash works on multi-part enemies,
+        // but exclude cosmetic buff visuals (the support radius circle and the
+        // rising buff arrows): they manage their own color and must not be
+        // recolored by hit/support flashes.
+        List<SpriteRenderer> renderers = new List<SpriteRenderer>();
+        foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (sr.GetComponentInParent<SupportRadiusIndicator>() != null ||
+                sr.GetComponentInParent<BuffArrowsEffect>() != null ||
+                sr.GetComponentInParent<SupportPulseEffect>() != null)
+            {
+                continue;
+            }
+            renderers.Add(sr);
+        }
+        spriteRenderers = renderers.ToArray();
 
         // Remember each renderer's original color to restore after flashing.
         originalColors = new Color[spriteRenderers.Length];

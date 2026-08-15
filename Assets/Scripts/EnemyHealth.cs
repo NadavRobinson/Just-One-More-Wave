@@ -261,6 +261,14 @@ public class EnemyHealth : MonoBehaviour
         {
             enemyAttack.enabled = false;
         }
+
+        // Drop any buff visuals immediately; otherwise the rising arrows would
+        // keep floating over the corpse for the rest of the buff duration.
+        BuffArrowsEffect buffArrows = GetComponentInChildren<BuffArrowsEffect>();
+        if (buffArrows != null)
+        {
+            buffArrows.Hide();
+        }
     }
     /// <summary>
     /// Lets a multi-phase boss intercept the killing blow. Return true from the
