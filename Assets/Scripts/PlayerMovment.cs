@@ -433,6 +433,21 @@ public class PlayerMovement : MonoBehaviour
         float dipY = Mathf.Lerp(pathStart.y - TopLaneDip, BottomLaneDipY, bottomAmount);
         pathDip = new Vector2(PathDipX, dipY);
 
+        // The dip-based sweep is built for enemies that spawn at the far-left lane.
+        // Enemies that start already to the right of PathDipX (e.g. skeletons the
+        // magician boss summons next to the castle) would otherwise be dragged back
+        // out to the dip and down to BottomLaneDipY first. For them, skip the dip
+        // and glide straight from the spawn point to the attack target.
+        if (pathStart.x > PathDipX)
+        {
+            pathDip = pathStart;
+            descentProgressFraction = 0f;
+            pathLength = EstimateSmoothSegmentLength(pathStart, pathTarget);
+            pathProgress = 0f;
+            hasCastlePath = pathLength > 0.001f;
+            return;
+        }
+
         float descentLength = EstimateSmoothSegmentLength(pathStart, pathDip);
         float ascentLength = EstimateSmoothSegmentLength(pathDip, pathTarget);
         pathLength = descentLength + ascentLength;
