@@ -173,6 +173,14 @@ public class EnemyEffects : MonoBehaviour
         SpawnBlood(deathBloodScale);
         PlaySound(deathSound);
 
+        // Hide the health bar so it does not float over the dying body,
+        // regardless of whether we fade the corpse or play an authored clip.
+        Canvas healthBar = GetComponentInChildren<Canvas>();
+        if (healthBar != null)
+        {
+            healthBar.enabled = false;
+        }
+
         // Optionally fire an authored death animation for enemies that have one.
         if (useAnimatorDeath)
         {
@@ -189,13 +197,6 @@ public class EnemyEffects : MonoBehaviour
             if (animator != null)
             {
                 animator.enabled = false;
-            }
-
-            // Hide the health bar so a full bar does not float over the corpse.
-            Canvas healthBar = GetComponentInChildren<Canvas>();
-            if (healthBar != null)
-            {
-                healthBar.enabled = false;
             }
 
             StartCoroutine(DeathFadeRoutine());
@@ -221,22 +222,37 @@ public class EnemyEffects : MonoBehaviour
 
     private bool TriggerIfExists(string triggerName)
     {
-        if (animator == null || string.IsNullOrEmpty(triggerName) || !animator.isActiveAndEnabled)
+        if (string.IsNullOrEmpty(triggerName))
         {
             return false;
         }
 
-        // Only fire the trigger if the controller actually declares it.
-        foreach (AnimatorControllerParameter param in animator.parameters)
+        // ShieldEnemy carries two animators (shielded/unshielded) and only one is
+        // active at a time. The cached 'animator' is resolved once at Awake, so it
+        // can point at the currently-inactive visual. Fire the trigger on every
+        // active child animator that declares it instead of the stale cache.
+        bool fired = false;
+        Animator[] candidates = GetComponentsInChildren<Animator>(true);
+        for (int i = 0; i < candidates.Length; i++)
         {
-            if (param.type == AnimatorControllerParameterType.Trigger && param.name == triggerName)
+            Animator candidate = candidates[i];
+            if (candidate == null || !candidate.isActiveAndEnabled || candidate.runtimeAnimatorController == null)
             {
-                animator.SetTrigger(triggerName);
-                return true;
+                continue;
+            }
+
+            foreach (AnimatorControllerParameter param in candidate.parameters)
+            {
+                if (param.type == AnimatorControllerParameterType.Trigger && param.name == triggerName)
+                {
+                    candidate.SetTrigger(triggerName);
+                    fired = true;
+                    break;
+                }
             }
         }
 
-        return false;
+        return fired;
     }
 
     private void SpawnBlood(float scale)
