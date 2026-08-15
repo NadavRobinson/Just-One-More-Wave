@@ -483,6 +483,10 @@ PrefabInstance:
       propertyPath: moveSpeed
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 1987523942114414198, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2624233910643213681, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Controller
       value: 
@@ -589,11 +593,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9192044241259208350, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -0.459
+      value: -0.47
       objectReference: {fileID: 0}
     - target: {fileID: 9192044241259208350, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 5.371
+      value: 4.75
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
@@ -712,12 +716,15 @@ MonoBehaviour:
   beamDamage: 50
   firstChargeDelay: 8
   crystalPrefab: {fileID: 5990426458154705013, guid: 9fac21282212e324bb3bb9ce5928dfe1, type: 3}
+  keepCrystalOnScreen: 1
+  screenEdgeMargin: 0.12
   spawnCrystalInDefenderRange: 1
   defenderRangeFill: 0.85
   crystalSpawnArea: {fileID: 0}
   fallbackSpawnMin: {x: -7, y: -3}
   fallbackSpawnMax: {x: 1.5, y: 3}
   minDistanceFromBoss: 2.5
+  minDistanceFromCastle: 2
   maxSpawnAttempts: 12
   beamStartColor: {r: 0.3, g: 0.8, b: 1, a: 0.35}
   beamEndColor: {r: 1, g: 0.25, b: 0.1, a: 0.95}

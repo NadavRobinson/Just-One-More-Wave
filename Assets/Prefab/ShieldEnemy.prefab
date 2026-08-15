@@ -215,7 +215,7 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage:
+  m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -449,7 +449,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2624233910643213681, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Controller
-      value:
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 3553907377469403179, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Constraints
@@ -468,16 +468,16 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
-      propertyPath: m_IsTrigger
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Offset.x
       value: -0.2
       objectReference: {fileID: 0}
     - target: {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_Offset.y
       value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5986689893235060323, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6211993830717898621, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_LocalScale.x
@@ -641,11 +641,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9192044241259208350, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0.03
+      value: -0.154
       objectReference: {fileID: 0}
     - target: {fileID: 9192044241259208350, guid: 4f013d02bdb17ad49a195968388f4e13, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 1.456
+      value: 1.073
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
