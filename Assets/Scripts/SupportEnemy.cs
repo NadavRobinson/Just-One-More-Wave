@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
 
 /// <summary>
@@ -19,7 +18,6 @@ public class SupportEnemy : MonoBehaviour
     private float nextSupportTime;
     private EnemyHealth selfHealth;
     private EnemyEffects selfEffects;
-    private readonly HashSet<PlayerMovement> buffedAllies = new HashSet<PlayerMovement>();
 
     private void Awake()
     {
@@ -92,34 +90,14 @@ public class SupportEnemy : MonoBehaviour
                 allyHealth.SetCurrentHealth(healedTo);
             }
 
+            // The ally owns the buff timer/restoration, so it correctly expires
+            // even if this support enemy dies before the buff runs out.
             PlayerMovement allyMovement = col.GetComponentInParent<PlayerMovement>();
-            if (allyMovement != null && !buffedAllies.Contains(allyMovement))
+            if (allyMovement != null)
             {
-                StartCoroutine(SpeedBuffRoutine(allyMovement));
+                allyMovement.ApplySpeedBuff(speedBuffMultiplier, speedBuffDuration);
             }
         }
-    }
-
-    private IEnumerator SpeedBuffRoutine(PlayerMovement movement)
-    {
-        if (movement == null)
-        {
-            yield break;
-        }
-
-        buffedAllies.Add(movement);
-        float originalSpeed = movement.MoveSpeed;
-        movement.MoveSpeed = originalSpeed * speedBuffMultiplier;
-
-        yield return new WaitForSeconds(speedBuffDuration);
-
-        if (movement != null)
-        {
-            // Restore only if we still own this buff (simple non-stacking design).
-            movement.MoveSpeed = originalSpeed;
-        }
-
-        buffedAllies.Remove(movement);
     }
 
     private void OnDrawGizmosSelected()

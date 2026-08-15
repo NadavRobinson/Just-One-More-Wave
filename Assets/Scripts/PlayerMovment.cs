@@ -104,6 +104,11 @@ public class PlayerMovement : MonoBehaviour
             SetFrozen(false);
         }
 
+        if (hasActiveSpeedBuff && Time.time >= speedBuffEndTime)
+        {
+            RemoveSpeedBuff();
+        }
+
         // Updates the animation state based on whether the enemy is stopped.
         if (animator != null && animator.runtimeAnimatorController != null)
         {
@@ -284,6 +289,47 @@ public class PlayerMovement : MonoBehaviour
     {
         get => moveSpeed;
         set => moveSpeed = Mathf.Max(0f, value);
+    }
+
+    // Active speed buff (e.g. from a SupportEnemy). Applied as a multiplier so it
+    // composes with base-speed changes that can happen mid-buff (shield break,
+    // cheat overrides). The timer runs on this enemy, so the buff always expires
+    // and restores even if the source that granted it is destroyed first.
+    private float activeSpeedBuffMultiplier = 1f;
+    private float speedBuffEndTime;
+    private bool hasActiveSpeedBuff;
+
+    /// <summary>
+    /// Applies (or refreshes) a temporary movement-speed buff. Non-stacking: a
+    /// second call replaces the current buff and restarts its timer.
+    /// </summary>
+    public void ApplySpeedBuff(float multiplier, float duration)
+    {
+        if (multiplier <= 0f || duration <= 0f)
+        {
+            return;
+        }
+
+        // Remove any buff currently in effect before applying the new one so the
+        // multiplier never compounds on top of itself.
+        RemoveSpeedBuff();
+
+        moveSpeed *= multiplier;
+        activeSpeedBuffMultiplier = multiplier;
+        speedBuffEndTime = Time.time + duration;
+        hasActiveSpeedBuff = true;
+    }
+
+    private void RemoveSpeedBuff()
+    {
+        if (!hasActiveSpeedBuff)
+        {
+            return;
+        }
+
+        moveSpeed /= activeSpeedBuffMultiplier;
+        activeSpeedBuffMultiplier = 1f;
+        hasActiveSpeedBuff = false;
     }
 
     public bool EnableVerticalWander
